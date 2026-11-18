@@ -1,0 +1,202 @@
+# 叮咚移动端设计系统 · 基础与业务组件代码配方
+
+> 在 `prototype-shell.html` 中编写新页面时，优先调用内置的 `DDMC.*` 辅助函数或直接复用下方标准 HTML 结构，保证视觉 100% 还原叮咚原生质感。
+
+---
+
+## 一、 内置 JS 辅助函数速查（`window.DDMC`）
+
+`prototype-shell.html` 已内置以下开箱即用的渲染与交互函数：
+
+| 调用写法 | 作用与参数说明 |
+|---|---|
+| `DDMC.icon(name, size, className)` | 渲染内置矢量图标。常用 `name`：`'Left 2'`, `'Right 2'`, `'Down 2'`, `'Up 2'`, `'Close'`, `'Sheet Close'`, `'Cart'`, `'Share'`, `'Star'`, `'Scanner'`, `'Search'`, `'Location'`, `'locate'`, `'Headphones'`, `'Check 1'`, `'Check 2'`, `'circle-Check'`, `'circle-Close'`, `'Bell'`, `'Settings'`, `'Filter'`, `'Refresh'`, `'Plus'`, `'Minus'`, `'More'`；`size` 支持 `12 / 16 / 24 / 32`。 |
+| `DDMC.statusBar(theme, time)` | 渲染 59px 高 iOS 状态栏。`theme`: `'dark'`（浅色白底页头用深色字，夜间自动变白字）或 `'light'`（彩色/深色头图上固定白字）。 |
+| `DDMC.navBar(opts)` | 渲染 44px 高二级页导航栏。`opts`: `{ appearance: 'standard' \| 'immersive', title, leftAction: 'back' \| 'close' \| 'none', onBackAttr, showCart, cartCount, onCartAttr, showShare, onShareAttr, showService, rightText }`。 |
+| `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。 |
+| `DDMC.price(value, opts)` | 渲染叮咚专属拆分价格（`DdmcSans` 字体）。`opts`: `{ size: 'detail' \| 'card' \| 'compact' \| 'cart', tone: 'default' \| 'member', unit: '/份', originalPrice: '29.9', prefix: '预估到手', memberPrice: '16.8' }`。 |
+| `DDMC.cartButton(opts)` | 渲染商品卡右下角超椭圆绿底加购按钮。`opts`: `{ size: 'large'(26) \| 'medium'(22) \| 'small'(18), count: 0, outOfStock: false, disabled: false, onClickAttr: 'onclick="..."' }`。 |
+| `DDMC.toast(text, duration)` | 在手机屏幕中央弹出毛玻璃轻提示（默认 1800ms 自动消失）。 |
+| `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。 |
+| `DDMC.setupPrototype({ states, onRender })` | 注册页面状态列表（与顶部工具条「状态」下拉框自动同步），并在状态切换或数据变更时触发重绘。 |
+
+---
+
+## 二、 核心业务组件标准 HTML 写法
+
+### 1. 通用按钮（Button）
+- **4 种尺寸**：`ddmc-btn--xlarge`（42px 高，底部主操作栏专用）、`ddmc-btn--large`（30px 高）、`ddmc-btn--medium`（24px 高）、`ddmc-btn--small`（20px 高）。
+- **4 种变体**：`ddmc-btn--primary`（品牌绿渐变主按钮）、`ddmc-btn--secondary`（绿框白底）、`ddmc-btn--neutral`（灰框白底）、`ddmc-btn--danger`（红渐变抢购/支付按钮）。
+```html
+<button type="button" class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge ddmc-btn--full" onclick="...">
+  加入购物车
+</button>
+<button type="button" class="ddmc-btn ddmc-btn--neutral ddmc-btn--medium" onclick="...">
+  查看详情
+</button>
+```
+
+### 2. 顶部搜索栏（SearchBar）
+用于首页、分类页或专区页顶部，高 32px 胶囊：
+```html
+<div class="flex items-center gap-9 px-9 py-6 w-full">
+  <div class="flex flex-1 items-center gap-9 rounded-full bg-card" style="height:var(--search-bar-input-height);padding-inline:9px 2px;">
+    <span class="flex icon-primary">${DDMC.icon('Search', 16)}</span>
+    <span class="type-standard-14 text-secondary flex-1 truncate">有机高山小台农芒果</span>
+    <button type="button" onclick="DDMC.toast('正在搜索：有机高山小台农芒果')" class="rounded-full type-standard-14 text-inverse flex items-center justify-center shrink-0" style="width:var(--search-bar-btn-width);height:var(--search-bar-btn-height);background:var(--search-bar-btn-bg);">
+      搜索
+    </button>
+  </div>
+</div>
+```
+
+### 3. 商品卡片（ProductCard —— 双列瀑布流与单列列表）
+
+#### (a) 双列瀑布流卡片（`grid-cols-2 gap-9`）
+```html
+<div class="bg-card rounded-card overflow-hidden flex flex-col">
+  <!-- 1:1 商品主图容器 -->
+  <div class="relative w-full" style="aspect-ratio:1/1;background:var(--cart-item-group-image-overlay);">
+    <img src="https://images.unsplash.com/photo-1550258987-190a2d41a8ba?w=400&q=80" alt="" class="w-full h-full object-cover" />
+  </div>
+  <!-- 信息区 -->
+  <div class="p-9 flex flex-col flex-1 justify-between gap-6">
+    <div class="flex flex-col gap-4">
+      <p class="type-header-14 text-primary line-clamp-2">
+        <span class="inline-flex items-center px-3 rounded-3 type-header-10 text-inverse" style="background:var(--title-tag-color-frenzy);margin-right:3px;">疯抢</span>
+        海南树熟贵妃芒 约650g/盒
+      </p>
+      <span class="type-standard-11 text-tertiary truncate">皮薄核小｜果肉细腻无纤维</span>
+      <!-- 营销标签行 -->
+      <div class="flex flex-wrap gap-3">
+        <span class="type-standard-10 px-3 rounded-3" style="background:var(--tag-bg-red-subtle);color:var(--color-price-default);border:0.5px solid var(--color-status-error-border);">特价</span>
+        <span class="type-standard-10 px-3 rounded-3" style="background:var(--product-card-rank-tag-bg);color:var(--product-card-rank-tag-text);">热带水果榜 第1名</span>
+      </div>
+    </div>
+    <!-- 底部价格 + 加购车按钮 -->
+    <div class="flex items-end justify-between mt-3">
+      ${DDMC.price('15.9', { size: 'card', unit: '/盒', originalPrice: '22.8' })}
+      ${DDMC.cartButton({ size: 'large', count: item.cartCount, onClickAttr: `onclick="addCart('${item.id}')"` })}
+    </div>
+  </div>
+</div>
+```
+
+#### (b) 单列横排商品卡（分类页 / 活动专场常用）
+```html
+<div class="bg-card rounded-card p-9 flex gap-9 items-stretch">
+  <div class="relative rounded-8 overflow-hidden shrink-0" style="width:90px;height:90px;background:var(--cart-item-group-image-overlay);">
+    <img src="..." alt="" class="w-full h-full object-cover" />
+  </div>
+  <div class="flex flex-col flex-1 min-w-0 justify-between">
+    <div class="flex flex-col gap-3">
+      <p class="type-header-14 text-primary truncate">鲜活基围虾 约250g</p>
+      <span class="type-standard-11 text-tertiary truncate">充氧配送｜死虾包退</span>
+      <div class="flex gap-3">
+        <span class="type-standard-10 px-3 rounded-3" style="background:var(--product-card-tag-blue-bg);color:var(--product-card-tag-blue-text);border:0.5px solid var(--product-card-tag-blue-border);">鲜活到家</span>
+      </div>
+    </div>
+    <div class="flex items-end justify-between">
+      ${DDMC.price('19.9', { size: 'card', unit: '/袋', memberPrice: '17.9' })}
+      ${DDMC.cartButton({ size: 'medium', count: 0, onClickAttr: 'onclick="..."' })}
+    </div>
+  </div>
+</div>
+```
+
+### 4. 数量步进器（Stepper —— 购物车与已加购态）
+```html
+<div class="inline-flex items-center gap-2">
+  <button type="button" onclick="..." class="flex items-center justify-center rounded-3 border border-default" style="width:23px;height:23px;">
+    ${DDMC.icon('Minus', 12, 'icon-primary')}
+  </button>
+  <span class="flex items-center justify-center type-header-12 text-primary rounded-3" style="min-width:28px;height:23px;background:var(--stepper-box-bg);">
+    2
+  </span>
+  <button type="button" onclick="..." class="flex items-center justify-center rounded-3 border border-default" style="width:23px;height:23px;">
+    ${DDMC.icon('Plus', 12, 'icon-primary')}
+  </button>
+</div>
+```
+
+### 5. 优惠券卡片（CouponCard —— 普通红券 & 绿卡金券）
+```html
+<!-- 普通优惠券 -->
+<div class="flex items-center rounded-8 overflow-hidden" style="min-height:var(--coupon-card-content-min-height);background:var(--coupon-card-regular-bg);border:0.5px solid var(--coupon-card-regular-border);">
+  <div class="flex flex-col items-center justify-center shrink-0" style="width:var(--coupon-card-amount-width);">
+    ${DDMC.price('8', { size: 'detail', tone: 'default' })}
+    <span class="type-standard-11 text-price">满39元可用</span>
+  </div>
+  <div class="flex flex-1 min-w-0 items-center justify-between px-12 py-9" style="border-left:0.5px dashed var(--coupon-card-divider);">
+    <div class="flex flex-col gap-3 min-w-0">
+      <span class="type-header-14 text-primary truncate">生鲜水果专享券</span>
+      <span class="type-standard-11 text-tertiary">今日 23:59 到期 · 限指定商品</span>
+    </div>
+    <button type="button" onclick="..." class="rounded-full px-12 py-3 type-header-12 text-inverse shrink-0" style="background:var(--coupon-card-cta-bg);">
+      立即领取
+    </button>
+  </div>
+</div>
+```
+
+### 6. 吸底操作栏（3 种标准吸底栏）
+
+#### (a) 商详加购栏（`AddToCartBar`）
+```html
+<div class="flex w-full items-center gap-24 bg-card py-6 px-12 shrink-0 border-t">
+  <div class="flex shrink-0 items-center gap-12">
+    <button type="button" onclick="..." class="relative flex flex-col items-center hit-area-min">
+      ${DDMC.icon('Cart', 24, 'icon-primary')}
+      <span class="ddmc-badge absolute" style="top:-4px;right:-6px;">2</span>
+    </button>
+    <button type="button" onclick="..." class="relative flex flex-col items-center hit-area-min">
+      ${DDMC.icon('Star', 24, favorited ? 'text-price' : 'icon-primary')}
+    </button>
+  </div>
+  <div class="flex-1 min-w-0">
+    <button type="button" onclick="..." class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge ddmc-btn--full">
+      加入购物车
+    </button>
+  </div>
+</div>
+```
+
+#### (b) 购物车/凑单结算栏（`CartSettleBar`）
+```html
+<div class="flex w-full items-center justify-between bg-card px-12 py-6 shrink-0 border-t">
+  <button type="button" onclick="..." class="flex items-center gap-6">
+    ${DDMC.icon(allChecked ? 'circle-Check' : 'Check 1', 24, allChecked ? 'icon-brand' : 'icon-tertiary')}
+    <span class="type-standard-14 text-primary">全选</span>
+  </button>
+  <div class="flex items-center gap-9">
+    <div class="flex flex-col items-end">
+      <div class="flex items-baseline gap-3">
+        <span class="type-standard-12 text-primary">合计:</span>
+        ${DDMC.price(totalAmount, { size: 'card' })}
+      </div>
+      <span class="type-standard-10 text-price">已减 ¥6.00 · 优惠明细 &gt;</span>
+    </div>
+    <button type="button" onclick="..." class="ddmc-btn ddmc-btn--danger ddmc-btn--xlarge" style="min-width:var(--cart-settle-bar-button-width);">
+      去结算(3)
+    </button>
+  </div>
+</div>
+```
+
+### 7. 半屏浮层面板（`Sheet` —— 挂载到 `#app-sheets`）
+```html
+<div id="coupon-sheet" class="ddmc-sheet-backdrop" data-open="false" onclick="if(event.target===this)DDMC.closeSheet()">
+  <div class="ddmc-sheet-panel" data-height="max85">
+    <div class="ddmc-sheet-header">
+      <span class="type-header-16 text-primary">优惠明细</span>
+      <button type="button" class="ddmc-sheet-close" onclick="DDMC.closeSheet()" aria-label="关闭">
+        ${DDMC.icon('Sheet Close', 24)}
+      </button>
+    </div>
+    <div class="ddmc-sheet-body p-12 flex flex-col gap-9">
+      <!-- 半屏浮层内容卡片 -->
+    </div>
+    ${DDMC.homeIndicator('bg-card')}
+  </div>
+</div>
+```

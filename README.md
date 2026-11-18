@@ -1,92 +1,60 @@
-# ddds
+# ddds · 叮咚高保真原型技能包
 
+用一段文字需求，生成一个**双击就能打开、可以直接发给别人**的叮咚移动端高保真原型（单个 HTML 文件）。
 
+不需要装环境、不需要构建、不需要联网。设计变量、价格字体、图标、iPhone 预览外壳、状态/主题/屏宽切换工具栏都打包在这个仓库里。
 
-## Getting started
+## 这是什么
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+一份写给 AI 的操作手册（`SKILL.md`）+ 一个自带全部设计资源的母版（`assets/prototype-shell.html`）。
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+AI 读到手册、照着母版写页面，产出物是一个 `.html` 文件。发给同事，对方双击就能点点看——不用打开 Figma，不用等前端。
 
-## Add your files
+## 怎么用
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+把 `SKILL.md` 和 `assets/`、`references/` 放到你的 AI 工具能找到技能的地方：
 
-```
-cd existing_repo
-git remote add origin http://git.ddxq.mobi/liujiayuan/ddds.git
-git branch -M main
-git push -uf origin main
-```
+- **Claude Code**：整个仓库放到 `.claude/skills/ddmc-hifi/`
+- **其它工具**：直接对 AI 说「照这个仓库里 `SKILL.md` 的流程做」
 
-## Integrate with your tools
+然后像这样提需求：
 
-- [ ] [Set up project integrations](http://git.ddxq.mobi/liujiayuan/ddds/-/settings/integrations)
+> 做一个夏季西瓜节的会场页，要有头图、专场券、限时抢购和双列商品流，能加到购物车凑单。
 
-## Collaborate with your team
+AI 会先给楼层蓝图（有哪些区块、几个状态），确认后生成文件。
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+## 里面有什么
 
-## Test and Deploy
+| 文件 | 作用 |
+|---|---|
+| `SKILL.md` | 主手册：什么时候用、5 步流程、自查清单、常见失误 |
+| `assets/prototype-shell.html` | **母版**。每次生成都从它复制，只改标题和脚本段 |
+| `demo-fresh-fruit-prototype.html` | 做完的完整示例（时令鲜果专场），不知道怎么写的先看它 |
+| `references/01-design-tokens.md` | 颜色、字号、间距、圆角、暗黑模式规则 |
+| `references/02-ui-and-biz-specs.md` | `window.DDMC` API 速查 + 按钮/商品卡/步进器/优惠券/吸底栏/半屏层的标准写法 |
+| `references/03-block-and-page-patterns.md` | 三类页面骨架 + 8 个高频场景的楼层配方 |
 
-Use the built-in continuous integration in GitLab.
+## 直接看示例
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+双击 `demo-fresh-fruit-prototype.html`，在浏览器里打开。顶部的工具栏可以切：
 
-***
+- **状态**：默认 / 已领券 / 已满免运费 / 优惠明细展开 / 爆款售罄
+- **深浅色**：浅色、深色、跟随系统
+- **屏宽**：390 / 375
 
-# Editing this README
+试试点「领券」「去结算」「加购物车」——它们是真实交互，会改变金额、商品流和购物车，不是弹个提示就算完。
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 几条硬规矩
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+写在 `SKILL.md` 里，也说一遍：
 
-## Name
-Choose a self-explaining name for your project.
+- **零硬编码样式**。不写 `#fff`、不写 `padding: 15px`。颜色和尺寸一律走设计变量，否则切深色模式会翻车。
+- **真交互，不是空壳**。加购要让购物车数量变、领券要改合计、结算要打开面板并能提交。
+- **文案和计算一致**。说「已抵扣」就得真算了门槛；不够就说「还差多少」。
+- **不依赖网络**。图片用内联 SVG，发给别人、断网也能看。
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## 和设计系统仓库的关系
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+这里是**独立可携带**的原型工具：拿到这一个仓库就能出图，不依赖任何其它项目。
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+设计系统的正式组件、页面配置、校验流程在另一个仓库里，那边有自己的规则；本仓库只负责「用文字需求快速出一版能讨论的高保真」。
