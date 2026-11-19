@@ -12,10 +12,20 @@ AI 读到手册、照着母版写页面，产出物是一个 `.html` 文件。�
 
 ## 怎么用
 
-把 `SKILL.md` 和 `assets/`、`references/` 放到你的 AI 工具能找到技能的地方：
+推荐使用内置的一键安装脚本（支持 **19 种主流 AI 工具**，自动命名为 `ddapp`、排除原始大图保持轻量、并自动固化 `SKILL.md` 中的脚本路径）：
 
-- **Claude Code**：整个仓库放到 `.claude/skills/ddmc-hifi/`
-- **其它工具**：直接对 AI 说「照这个仓库里 `SKILL.md` 的流程做」
+```bash
+# 查看全部 19 个支持的 AI 工具及对应路径
+python3 scripts/install_skill.py --list-targets
+
+# 安装到指定工具（支持逗号多选：claude / cursor / codex / qoder / trae / workbuddy / codebuddy / windsurf / antigravity / opencode / copilot 等）
+python3 scripts/install_skill.py --target codex,workbuddy,trae --global --force
+
+# 安装到某个具体项目目录
+python3 scripts/install_skill.py --target claude,cursor --project-dir /path/to/your-project
+```
+
+也可以手动把 `SKILL.md`、`assets/`、`references/`、`scripts/` 复制到对应工具的技能目录（**目录名必须叫 `ddapp`**），或直接对 AI 说「照这个仓库里 `SKILL.md` 的流程做」。
 
 然后像这样提需求：
 
@@ -28,11 +38,18 @@ AI 会先给楼层蓝图（有哪些区块、几个状态），确认后生成�
 | 文件 | 作用 |
 |---|---|
 | `SKILL.md` | 主手册：什么时候用、5 步流程、自查清单、常见失误 |
-| `assets/prototype-shell.html` | **母版**。每次生成都从它复制，只改标题和脚本段 |
+| `assets/prototype-shell.html` | **公共底座**。含完整 CSS 变量、工具类、字体、图标、iPhone 外壳与 `window.DDMC` 运行时 |
+| `assets/scenes/` | **1:1 黄金场景设计稿库**。按 Figma 全链路页面沉淀的 12 大高保真场景脚本（`home` / `promo-venue` / `category` / `search-overlay` / `search-result` / `product-detail` / `cart` / `checkout` / `order-detail` / `profile` / `vip-club` / `recipe-ai`） |
+| `assets/fresh-media-pack.json` | **离线生鲜实拍图素材包**。由 `scripts/build_media_pack.py` 将 `assets/商品图素材/` 压缩为轻量 WebP Base64，脚手架按需注入，零外链且体积小 |
 | `demo-fresh-fruit-prototype.html` | 做完的完整示例（时令鲜果专场），不知道怎么写的先看它 |
 | `references/01-design-tokens.md` | 颜色、字号、间距、圆角、暗黑模式规则 |
 | `references/02-ui-and-biz-specs.md` | `window.DDMC` API 速查 + 按钮/商品卡/步进器/优惠券/吸底栏/半屏层的标准写法 |
-| `references/03-block-and-page-patterns.md` | 三类页面骨架 + 8 个高频场景的楼层配方 |
+| `references/03-block-and-page-patterns.md` | 三类页面骨架 + 高频场景的楼层配方与 `--scene` 映射 |
+| `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes` 与 `--scene <id>`，一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
+| `scripts/build_media_pack.py` | 素材包构建器：将 `assets/商品图素材/` 批量裁剪压缩为 WebP Base64（`280×280`） |
+| `scripts/inline_images.py` | 本地图片离线内联器：将原型中引用的本地图片一键压缩转为 WebP Base64 |
+| `scripts/validate_prototype.py` | 交付校验器：机器裁决零硬编码样式/字号、CSS 变量与图标真伪、零外链、状态数等硬规矩 |
+| `scripts/tests/` | 脚手架、校验器与全部黄金场景母版的回归测试 |
 
 ## 直接看示例
 
@@ -44,6 +61,17 @@ AI 会先给楼层蓝图（有哪些区块、几个状态），确认后生成�
 
 试试点「领券」「去结算」「加购物车」——它们是真实交互，会改变金额、商品流和购物车，不是弹个提示就算完。
 
+## 脚本自检
+
+技能自带两个 python3 标准库脚本（无第三方依赖；产出的原型依然零环境要求）：
+
+```bash
+python3 scripts/new_prototype.py --list-scenes                                                  # 查看全部黄金场景母版
+python3 scripts/new_prototype.py watermelon-fest --scene promo-venue --title "夏季西瓜节会场"    # 克隆会场场景母版
+python3 scripts/validate_prototype.py demo-fresh-fruit-prototype.html                           # 校验原型（demo 应通过）
+python3 -m unittest discover -s scripts/tests                                                   # 回归测试（含全部场景）
+```
+
 ## 几条硬规矩
 
 写在 `SKILL.md` 里，也说一遍：
@@ -52,6 +80,8 @@ AI 会先给楼层蓝图（有哪些区块、几个状态），确认后生成�
 - **真交互，不是空壳**。加购要让购物车数量变、领券要改合计、结算要打开面板并能提交。
 - **文案和计算一致**。说「已抵扣」就得真算了门槛；不够就说「还差多少」。
 - **不依赖网络**。图片用内联 SVG，发给别人、断网也能看。
+
+其中零硬编码样式、不依赖网络、多状态由 `scripts/validate_prototype.py` 机器裁决；真交互与文案计算仍需人工判断。
 
 ## 和设计系统仓库的关系
 

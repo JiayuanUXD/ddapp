@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""叮咚高保真原型技能（ddapp）跨平台一键安装脚本（仅用 python3 标准库）。
+
+支持将技能安装到 19 种常见 AI 编程/设计工具（项目级或全局级）：
+  - 自动创建规范目录名 `ddapp`
+  - 仅复制运行必需文件（排除原始大尺寸 `assets/商品图素材/` 与 `__pycache__`，保持轻量）
+  - 自动将目标 `SKILL.md` 中的 `<本技能目录>` 替换为实际安装路径
+
+用法：
+  python3 scripts/install_skill.py --list-targets
+  python3 scripts/install_skill.py --target codex,workbuddy,trae --global --force
+  python3 scripts/install_skill.py --target claude --project-dir /path/to/your-project
+  python3 scripts/install_skill.py --target all --global --force
+"""
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SKILL_NAME = 'ddapp'
+
+# platform -> (显示名称, 项目级相对目录, 全局级相对用户主目录)
+TARGETS = {
+    'claude':      ('Claude Code',          '.claude/skills',      '.claude/skills'),
+    'cursor':      ('Cursor',               '.cursor/skills',      '.cursor/skills'),
+    'codex':       ('OpenAI Codex',         '.codex/skills',       '.codex/skills'),
+    'qoder':       ('Qoder',                '.qoder/skills',       '.qoder-cn/skills'),
+    'trae':        ('Trae',                 '.trae/skills',        '.trae/skills'),
+    'workbuddy':   ('WorkBuddy',            '.workbuddy/skills',   '.workbuddy/skills'),
+    'codebuddy':   ('CodeBuddy',            '.codebuddy/skills',   '.codebuddy/skills'),
+    'windsurf':    ('Windsurf',             '.windsurf/skills',    '.windsurf/skills'),
+    'antigravity': ('Antigravity',          '.gemini/skills',      '.gemini/config/skills'),
+    'gemini':      ('Gemini CLI',           '.gemini/skills',      '.gemini/skills'),
+    'agents':      ('Universal (.agents)',  '.agents/skills',      '.agents/skills'),
+    'opencode':    ('OpenCode',             '.opencode/skills',    '.opencode/skills'),
+    'copilot':     ('GitHub Copilot',       '.github/skills',      '.copilot/skills'),
+    'kiro':        ('Kiro',                 '.kiro/steering',      '.kiro/steering'),
+    'roocode':     ('Roo Code',             '.roo/skills',         '.roo/skills'),
+    'kilocode':    ('KiloCode',             '.kilocode/skills',    '.kilocode/skills'),
+    'continue':    ('Continue',             '.continue/skills',    '.continue/skills'),
+    'augment':     ('Augment',              '.augment/skills',     '.augment/skills'),
+    'warp':        ('Warp',                 '.warp/skills',        '.warp/skills'),
+}
+
+COPY_FILES = ['SKILL.md', 'demo-fresh-fruit-prototype.html']
+COPY_DIRS = ['references', 'scripts']
+ASSET_ITEMS = ['prototype-shell.html', 'fresh-media-pack.json', 'scenes']
+
+
+def _ignore_junk(_dir, names):
+    return [n for n in names if n in ('__pycache__', '.DS_Store') or n.endswith('.pyc')]
+
+
+def install_to(dest_skill_dir: Path, force: bool = False) -> Path:
+    if dest_skill_dir.exists():
+        if not force:
+            raise FileExistsError(f'目标已存在：{dest_skill_dir}（如需覆盖请加 --force）')
+        shutil.rmtree(dest_skill_dir)
+
+    dest_skill_dir.mkdir(parents=True, exist_ok=True)
+
+    for fname in COPY_FILES:
+        src = REPO_ROOT / fname
+        if src.exists():
+            shutil.copy2(src, dest_skill_dir / fname)
+
+    for dname in COPY_DIRS:
+        src = REPO_ROOT / dname
+        if src.exists():
+            shutil.copytree(src, dest_skill_dir / dname, ignore=_ignore_junk)
+
+    dest_assets = dest_skill_dir / 'assets'
+    dest_assets.mkdir(parents=True, exist_ok=True)
+    for item in ASSET_ITEMS:
+        src = REPO_ROOT / 'assets' / item
+        if not src.exists():
+            continue
+        if src.is_dir():
+            shutil.copytree(src, dest_assets / item, ignore=_ignore_junk)
+        else:
+            shutil.copy2(src, dest_assets / item)
+
+    skill_md = dest_skill_dir / 'SKILL.md'
+    if skill_md.exists():
+        text = skill_md.read_text(encoding='utf-8')
+        skill_md.write_text(text.replace('<本技能目录>', str(dest_skill_dir)), encoding='utf-8')
+
+    return dest_skill_dir
+
+
+def resolve_target_dir(target: str, is_global: bool, project_dir: Path) -> Path:
+    _display, local_rel, global_rel = TARGETS[target]
+    base = Path.home() if is_global else project_dir
+    rel = global_rel if is_global else local_rel
+    return (base / rel / SKILL_NAME).resolve()
+
+
+def parse_targets(raw: str):
+    tokens = [t.strip().lower() for t in raw.split(',') if t.strip()]
+    if 'all' in tokens:
+        return list(TARGETS.keys())
+    unknown = [t for t in tokens if t not in TARGETS]
+    if unknown:
+        avail = ', '.join(TARGETS.keys())
+        raise ValueError(f'不支持的平台：{", ".join(unknown)}（可用：{avail}, all）')
+    return list(dict.fromkeys(tokens))
+
+
+def print_targets():
+    print(f'支持一键安装的 AI 工具平台（共 {len(TARGETS)} 个）：\n')
+    for key, (display, local_rel, global_rel) in TARGETS.items():
+        print(f'  • {key:12s} {display:20s}  项目级: {local_rel}/{SKILL_NAME}   全局: ~/{global_rel}/{SKILL_NAME}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='叮咚高保真原型技能（ddapp）一键安装器')
+    parser.add_argument(
+        '--target', '-t',
+        help='目标平台（支持逗号多选如 codex,workbuddy,trae，或填 all；用 --list-targets 查看全部）',
+    )
+    parser.add_argument('--list-targets', action='store_true', help='列出所有支持的 AI 工具平台与安装路径')
+    parser.add_argument('--global', dest='is_global', action='store_true', help='安装到用户主目录（全局可用）')
+    parser.add_argument('--project-dir', default='.', help='项目根目录（非全局模式下有效，默认当前目录）')
+    parser.add_argument('--force', '-f', action='store_true', help='覆盖已存在的安装目录')
+    args = parser.parse_args()
+
+    if args.list_targets:
+        print_targets()
+        return
+
+    if not args.target:
+        parser.error('请指定 --target <平台名> 或使用 --list-targets 查看全部平台')
+
+    try:
+        selected = parse_targets(args.target)
+    except ValueError as exc:
+        print(f'错误：{exc}', file=sys.stderr)
+        sys.exit(1)
+
+    project_dir = Path(args.project_dir).resolve()
+
+    installed = []
+    for t in selected:
+        dest = resolve_target_dir(t, args.is_global, project_dir)
+        try:
+            install_to(dest, force=args.force)
+            installed.append((t, dest))
+            print(f'  ✓ [{t:11s}] 已安装到 {dest}')
+        except FileExistsError as exc:
+            print(f'  ✗ [{t:11s}] {exc}', file=sys.stderr)
+            sys.exit(1)
+
+    print(f'\n完成：已安装 {SKILL_NAME} 到 {len(installed)} 个平台（SKILL.md 脚本路径已自动固化）。')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,29 @@
+{
+  "name": "ddapp",
+  "description": "叮咚移动端高保真单文件 HTML 原型生成器：内置 12 大 Figma 全链路黄金场景母版、完整浅/暗黑设计变量、DdmcSans 价格字体、离线生鲜实拍图包与交付校验器。",
+  "version": "1.2.0",
+  "keywords": [
+    "ddapp",
+    "ddmc",
+    "叮咚买菜",
+    "生鲜电商",
+    "即时零售",
+    "fresh-grocery",
+    "instant-retail",
+    "prototype",
+    "hifi",
+    "高保真原型",
+    "交互原型",
+    "移动端UI",
+    "mobile-ui",
+    "design-system",
+    "single-file-html",
+    "商详页",
+    "会场页",
+    "购物车",
+    "提单结算",
+    "绿卡会员",
+    "菜谱"
+  ],
+  "skills": ["./"]
+}

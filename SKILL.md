@@ -1,6 +1,8 @@
 ---
-name: ddmc-hifi
-description: Use when the user describes a mobile app feature, product requirement, user flow, promotional campaign, or page idea in text and wants a standalone single-file HTML high-fidelity prototype they can double-click open or hand to someone else, with no repo checkout needed (e.g., "帮我搭个…原型，能发给同事看", "设计一个…活动页/详情页/弹窗，出一个单文件 demo", "根据这段需求出高保真，双击就能打开"). 产出物是一个自包含的 .html 文件，不依赖任何仓库、构建或网络；要改仓库里的页面配置或有其它工程流程的，不要用本技能。
+name: ddapp
+description: Use when the user wants a standalone single-file HTML high-fidelity mobile app prototype, interactive demo, or UI mockup for instant fresh grocery / O2O retail (叮咚买菜、生鲜电商、即时零售、前置仓到家、买菜 App) or general mobile commerce flows—with no repo checkout needed. Trigger on mobile App design & prototyping requests (高保真原型、交互原型、App 页面、移动端 UI、单文件 HTML、可交互 demo、评审稿、mockup、深色/暗黑模式、半屏弹窗/Bottom Sheet、吸底栏、双列瀑布流、金刚区、SKU 规格弹窗、多状态切换) and instant fresh e-commerce scenarios (生鲜首页、时令/大促会场、秒杀、分类导购、搜索浮层与结果页、商详页、购物车/加购/凑单、我常买/复购、结算提单/配送时段预约、订单履约与骑手轨迹、绿卡会员/省钱月卡、个人中心/领券/优惠券、菜谱/一键买齐食材/AI 饮食管家，以及果蔬、肉禽蛋、水产海鲜、乳品烘焙、快手菜等品类活动). Example prompts: "帮我搭个…原型，能发给同事看", "画一个生鲜秒杀会场/商详/凑单购物车/提单页高保真 demo", "根据这段 PRD 出移动端交互原型，双击就能打开". 产出物是零依赖自包含 .html 文件；若需修改特定业务仓库内的页面配置（如 page.json）或走项目工程构建流程，不要用本技能。
+metadata:
+  version: "1.2.0"
 ---
 
 # 叮咚移动端设计系统 · 独立高保真原型生成技能
@@ -13,51 +15,63 @@ description: Use when the user describes a mobile app feature, product requireme
 ## Overview
 
 本技能包是一套**零外部仓库依赖、可随身携带**的叮咚买菜移动端高保真原型生成器。
-它已将叮咚移动端设计系统的完整设计变量（浅色 + 暗黑模式）、`DdmcSans` 专属价格字体、100+ 矢量图标、iPhone 16 Pro 预览外壳、顶部多状态/主题/屏宽切换工具栏打包在技能目录内。
+它已将叮咚移动端设计系统的完整设计变量（浅色 + 暗黑模式）、`DdmcSans` 专属价格字体、26 个原生矢量图标（12/16/24/32 四尺寸）、iPhone 16 Pro 预览外壳、顶部多状态/主题/屏宽切换工具栏打包在技能目录内。
 
 收到用户的文字需求后，直接基于内置底座编写**全新的、可交互的单文件 HTML 原型**，双击即可在任意浏览器中体验。
 
 ## 技能包内置文件地图
 
-- `assets/prototype-shell.html`：**单文件高保真原型底座**（含完整 CSS 变量、工具类、iPhone 16 Pro 外壳、顶部状态/深浅色/屏宽工具栏、`window.DDMC` 运行时辅助函数）。**每次生成新原型时，必须以该文件为母版**。
-- `references/01-design-tokens.md`：语义颜色、字号排版类、间距阶梯（`3/6/9/12px` 与 `16/24/32px`）、圆角阶梯（`3/6/12/full`）与暗黑模式 5 条铁律。
-- `references/02-ui-and-biz-specs.md`：`window.DDMC` 内置 API 速查，以及按钮、搜索栏、价格、加购车按钮、双列/单列商品卡、步进器、优惠券、吸底栏、半屏浮层的标准 HTML 代码片段。
-- `references/03-block-and-page-patterns.md`：三大页面骨架（一级页 / 二级页 / 半屏浮层）与 8 大高频业务场景的楼层搭配蓝图、新楼层创作规范。
-- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。自查清单要求的行为它都实现了：领券会真实改变商品流与合计、去结算会打开确认订单面板并在提交后清空购物车、门槛不够时提示「还差多少」而不是谎称已抵扣。不确定该怎么写时，先看它对应的那段。
+- `assets/prototype-shell.html`：**单文件高保真原型公共底座**（含完整 CSS 变量、工具类、iPhone 16 Pro 外壳、顶部状态/深浅色/屏宽工具栏、`window.DDMC` 运行时辅助函数）。**严禁全文读取本文件**，始终通过 `scripts/new_prototype.py` 复制生成。
+- `assets/scenes/`：**1:1 黄金场景设计稿库**（基于 Figma `App全链路页面` 收敛，由 `manifest.json` 索引，每个 `.js` 仅 200~350 行三段式业务代码）。命中既有场景时**优先用 `--scene <id>` 直接克隆，再做差量修改**，最大程度还原设计稿。
+- `references/01-design-tokens.md`：语义颜色、字号排版类、间距白名单（`0/1/2/3/4/6/8/9/12/16/18/24/32px`）、圆角阶梯（`3/6/8/12/18/full`）与暗黑模式 5 条铁律。
+- `references/02-ui-and-biz-specs.md`：`window.DDMC` 内置 API 速查（含 `productImage` / `sceneBanner` / `stepper` / `tabBar`），以及按钮、搜索栏、价格、加购车按钮、商品卡、优惠券、吸底栏、半屏浮层的标准 HTML 代码片段。
+- `references/03-block-and-page-patterns.md`：三大页面骨架（一级页 / 二级页 / 半屏浮层）与高频业务场景的楼层搭配蓝图、新楼层创作规范。
+- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2066 行之后的业务脚本段**（切勿从第 1 行读取前 2065 行重复底座）。
+- `scripts/new_prototype.py`：**脚手架**。支持 `--list-scenes` 查看全部黄金场景，一条命令从底座 + 场景设计稿拼装新原型（第 3 步用）。
+- `scripts/validate_prototype.py`：**交付校验器**。机器裁决零硬编码颜色/间距/圆角/字号、CSS 变量真伪、图标名真伪、零远程资源、状态数 ≥ 3、楼层标记、母版完整性（第 4 步用）。
+- `scripts/tests/test_prototype_tools.py`：脚手架、校验器与全部黄金场景母版的回归测试（`python3 -m unittest discover -s scripts/tests`）。
 
 ---
 
 ## 生成高保真原型的 5 步标准流程
 
-### 第 1 步：需求解析与蓝图推导
-阅读用户的文字需求，在动笔写代码前先明确 4 件事（若需求极其模糊影响主干结构，用 1~2 个简短问题跟用户确认；若需求清晰，直接给出蓝图并生成）：
-1. **顶层骨架**：是一级 Tab 页（`PrimaryTemplate`）还是二级页（`SecondaryTemplate`：标准白底顶栏 / 沉浸式大图顶栏 / 顶部绿渐变氛围顶栏）？
-2. **楼层拆解**：从上到下包含哪几个视觉楼层（`data-ddmc-block`）？底部是否有常驻吸底操作栏（加购栏 / 结算栏 / 支付栏）？
-3. **多状态设计（`states`）**：至少规划 **3~4 个有业务意义的页面状态**（例如：`default` 默认态、已领券/已勾选态、缺货/空状态、半屏浮层展开态），注册到顶部工具栏的「状态」下拉框中。
-4. **真交互闭环**：页面上的主按钮、加购车、领券、Tab 切换、勾选框、促销行点击后分别改变什么数据或打开哪个半屏浮层（`Sheet`）？
+### 第 1 步：需求解析与黄金场景匹配
+阅读用户的文字需求，先跑 `python3 <本技能目录>/scripts/new_prototype.py --list-scenes`（或查阅 `assets/scenes/manifest.json`）判断是否命中已有黄金场景设计稿：
+- **命中已知场景（优先走「克隆 + 差量修改」）**：全链路已内置 **12 大黄金场景**——`home`（首页）、`promo-venue`（会场/大促）、`category`（分类导购）、`search-overlay`（搜索浮层/联想）、`search-result`（搜索结果双列/单列）、`product-detail`（商品详情）、`cart`（购物车/我常买）、`checkout`（提单/支付成功）、`order-detail`（订单履约/列表）、`profile`（个人中心/优惠券/客服）、`vip-club`（绿卡会员主页）、`recipe-ai`（灵魂菜谱/AI饮食管家） → 直接用 `--scene <场景ID>` 克隆 1:1 设计稿，再基于用户需求改数据/增删楼层/调交互。
+- **跨场景组合**：以主场景 `--scene` 启动，参考另一场景的独立楼层渲染函数插入。
+- **全新创意页**：使用 `--scene blank` 空白骨架，按 `references/01~03` 从零拼装。
+
+动笔写代码前明确 4 件事（需求极其模糊时用 1~2 个简短问题确认；清晰则直接给蓝图并生成）：
+1. **命中场景与顶层骨架**：复用哪个 `--scene`（或 `PrimaryTemplate` / `SecondaryTemplate`）？
+2. **楼层拆解**：沿用哪些既有楼层，新增或调整哪些 `data-ddmc-block`？
+3. **多状态设计（`states`）**：至少规划 **3~4 个有业务意义的页面状态**，注册到顶部工具栏的「状态」下拉框中。
+4. **真交互闭环**：点击主按钮、加购、领券、筛选排序、勾选或 Tab 后，分别改变什么数据或打开哪个 `Sheet`？
 
 ### 第 2 步：查阅内置规范与组件配方
-动手写代码前，先读取：
+动手修改或编写代码前，按需查阅：
 - `references/01-design-tokens.md`（确认颜色、字号、间距、圆角与暗黑模式规则）
-- `references/02-ui-and-biz-specs.md`（复用 `DDMC.price`、`DDMC.cartButton`、`DDMC.navBar` 等标准组件结构）
-- `references/03-block-and-page-patterns.md`（参考对应场景的骨架与楼层组织方式）
+- `references/02-ui-and-biz-specs.md`（复用 `DDMC.price`、`DDMC.cartButton`、`DDMC.productImage`、`DDMC.sceneBanner`、`DDMC.stepper`、`DDMC.tabBar`、`DDMC.navBar`）
+- `references/03-block-and-page-patterns.md`（参考场景骨架与楼层组织）
 
-### 第 3 步：基于母版生成单文件 HTML 原型
-1. **原样复制，不要重写母版**：`cp <本技能目录>/assets/prototype-shell.html <页面英文名>-prototype.html`。母版 2000 多行、上千个 CSS 变量，读一遍再凭记忆敲一遍必然丢变量、丢工具类。
-2. 只改两个位置：`<title>` 换成当前原型中文名称；`<script id="prototype-app-script">` 里面的示例脚本整体替换成当前页面的业务状态机、楼层渲染与交互函数。其余部分（变量、工具类、图标、外壳、工具栏）原样保留。
-3. 需要对照写法时，读同目录的 `demo-fresh-fruit-prototype.html` 里对应段落，而不是把整份示例读一遍。写完后按第 4 步自查。要点：
-   - 每个独立业务区块根节点加上 `data-ddmc-block="<BlockName>"`（支持工具栏「楼层轮廓」一键高亮）；
-   - 所有价格一律用 `DDMC.price(value, opts)` 渲染（自动拆分整数与小数位并应用 `DdmcSans` 字体）；
-   - 所有加购按钮一律用 `DDMC.cartButton(opts)` 或 `ddmc-btn` 渲染；
-   - 半屏弹窗写在 `#app-sheets` 中，通过 `DDMC.openSheet('<id>')` / `DDMC.closeSheet()` 控制。
+### 第 3 步：基于底座与黄金场景生成单文件 HTML 原型
+1. **一条命令克隆底座 + 黄金场景**：
+   `python3 <本技能目录>/scripts/new_prototype.py <页面英文名> --scene <场景ID或blank> --title "<页面中文名>" --out-dir <输出目录>`
+   脚本会将 `assets/prototype-shell.html` 与 `assets/scenes/<场景ID>.js` 拼装为完整单文件 HTML。
+2. **三段式差量修改**（编辑 `<script id="prototype-app-script">`）：
+   - **换主题/换商品/改门槛**：优先只改第 1 段 `SCENE_CONFIG` 与商品数组，保留第 3 段设计稿楼层 DOM 零走样；
+   - **新增/调整模块**：在第 3 段新增或编辑独立 `renderBlockXxx()` 函数（根节点加 `data-ddmc-block="<BlockName>"`）；
+   - **所有价格**用 `DDMC.price(value, opts)`，**所有加购按钮**用 `DDMC.cartButton(opts)`，**所有生鲜商品/菜谱图**优先用 `DDMC.media(key, fallbackOpts)`（自动注入真实 WebP 实拍图，未命中则回退到 `DDMC.productImage`）；若使用自定义本地图，交付前跑 `python3 <本技能目录>/scripts/inline_images.py <原型.html>` 一键压缩内联；
+   - **半屏弹窗**写在 `#app-sheets` 中，通过 `DDMC.openSheet('<id>')` / `DDMC.closeSheet()` 控制。
+3. 写完后按第 4 步运行校验器。
 
 ### 第 4 步：自查清单（生成后必核）
-- [ ] **零硬编码样式**：没有写死十六进制颜色（`#xxx`），全部走 `.bg-card`、`.bg-page`、`.text-primary`、`var(--color-*)` 等设计变量，确保顶部切换「深色」主题时页面完美适配暗黑模式；
+**先跑脚本裁决机器可查项**：`python3 <本技能目录>/scripts/validate_prototype.py <原型.html>`。报错就逐条修复重跑，直到通过；再核其余需要人工判断的条目：
+- [ ] **零硬编码样式**：没有写死十六进制颜色（`#xxx`），全部走 `.bg-card`、`.bg-page`、`.text-primary`、`var(--color-*)` 等设计变量，确保顶部切换「深色」主题时页面完美适配暗黑模式（颜色/间距/圆角已由脚本裁决，字号仍须走 `.type-*` 工具类）；
 - [ ] **真交互而非空壳提示**：点击加购、领券、勾选、切换分类或打开明细时，页面数据（购物车角标、合计金额、按钮文字、列表内容）发生真实变化，绝不只弹一个 `DDMC.toast` 敷衍；
 - [ ] **主流程走到底**：页面上最关键的那个按钮（去结算 / 立即购买 / 提交）必须能走完一段真实流程——打开确认面板 → 提交 → 页面出现订单结果或状态改变，不能以弹提示收尾；没有下一步可走的按钮就别放；
 - [ ] **文案与计算一致**：任何「已抵扣 / 已省 / 还差多少」的提示，都从当前合计和门槛真算出来，不是写死的字符串；不满足门槛就不说已抵扣（示例的领券提示就是这么算的）；
-- [ ] **多状态可切换**：顶部工具栏「状态」下拉框包含至少 3 个状态，切换时页面或半屏弹层立即响应；
-- [ ] **390 / 375 双屏宽无横向溢出**：切换顶部 375 与 390 按钮时，卡片与文字自适应不破版。
+- [ ] **多状态可切换**：顶部工具栏「状态」下拉框包含至少 3 个状态（数量已由脚本裁决），切换时页面或半屏弹层立即响应；
+- [ ] **390 / 375 双屏宽无横向溢出**：切换顶部 375 与 390 按钮时，卡片与文字自适应不破版（脚本查不了这条，需在浏览器里实际切换确认）。
 
 ### 第 5 步：向用户交付说明
 用通俗、面向设计师友好的中文汇报：
@@ -71,8 +85,9 @@ description: Use when the user describes a mobile app feature, product requireme
 
 | 错误念头 / 常见失误 | 正确做法（叮咚设计系统标准） |
 |---|---|
-| “我直接手写一个普通 HTML + Tailwind CDN 吧” | **禁止**。必须基于 `assets/prototype-shell.html` 生成，否则会丢失 `DdmcSans` 价格字体、100+ 原生图标、iPhone 16 Pro 外壳、NightDim 夜间蒙层与全部叮咚语义变量。 |
+| “我直接手写一个普通 HTML + Tailwind CDN 吧” | **禁止**。必须基于 `assets/prototype-shell.html` 生成，否则会丢失 `DdmcSans` 价格字体、26 个原生图标、iPhone 16 Pro 外壳、NightDim 夜间蒙层与全部叮咚语义变量。 |
 | “价格直接写 `<span>¥19.90</span>` 就行” | **禁止**。叮咚价格有严格的字号配比与小数点拆分规则，必须调用 `DDMC.price('19.9', { size: 'card', unit: '/份' })`。 |
 | “卡片背景写 `background: #fff`，文字写 `#333`” | **禁止**。写死白底黑字会导致切到「深色」模式时变成刺眼白块。卡片一律用 `.bg-card`，页面底用 `.bg-page`，文字用 `.text-primary` / `.text-secondary` / `.text-tertiary`。 |
+| “商品图先写个 Unsplash 链接，回头再换” | **禁止**。原型要断网可看：图片一律内联 SVG 占位（`data:image/svg+xml;charset=utf-8,` + `encodeURIComponent`，写法见 `references/02` 商品卡示例）；用户给的产品图压到单张 500KB 内再转 Base64 内联。 |
 | “点击按钮弹个 `DDMC.toast('操作成功')` 就算有交互了” | **禁止只弹 Toast**。点击加购必须让购物车数量 `+1`；点击领券必须把按钮变成“已领取/去使用”；点击促销行/明细必须拉起真实的 `Sheet` 半屏面板。 |
-| “间距随便写 `15px`、`22px`，圆角写 `10px`” | **禁止**。紧凑间距只用 `3 / 6 / 9 / 12px`，容器留白用 `16 / 24 / 32px`；圆角小标签用 `3px`（`rounded-3`）、中控件 `6px`（`rounded-6`）、大卡片 `12px`（`rounded-card`）、胶囊 `rounded-full`。 |
+| “间距随便写 `15px`、`22px`，圆角写 `10px`” | **禁止**。间距只允许白名单 `0/1/2/3/4/6/8/9/12/16/18/24/32px`（微间距 1~6、紧凑 3/6/9/12、楼层 8/9、容器 16/18/24/32）；圆角只允许 `3/6/8/12/18px` 与 `rounded-full`：小标签 3、中控件 6/8、大卡片 12、半屏/弹窗 18。 |

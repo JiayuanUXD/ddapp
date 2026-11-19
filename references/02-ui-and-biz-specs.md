@@ -10,12 +10,17 @@
 
 | 调用写法 | 作用与参数说明 |
 |---|---|
-| `DDMC.icon(name, size, className)` | 渲染内置矢量图标。常用 `name`：`'Left 2'`, `'Right 2'`, `'Down 2'`, `'Up 2'`, `'Close'`, `'Sheet Close'`, `'Cart'`, `'Share'`, `'Star'`, `'Scanner'`, `'Search'`, `'Location'`, `'locate'`, `'Headphones'`, `'Check 1'`, `'Check 2'`, `'circle-Check'`, `'circle-Close'`, `'Bell'`, `'Settings'`, `'Filter'`, `'Refresh'`, `'Plus'`, `'Minus'`, `'More'`；`size` 支持 `12 / 16 / 24 / 32`。 |
+| `DDMC.icon(name, size, className)` | 渲染内置矢量图标。常用 `name`：`'Left 2'`, `'Right 2'`, `'Down 2'`, `'Up 2'`, `'Close'`, `'Sheet Close'`, `'Cart'`, `'Share'`, `'Star'`, `'Scanner'`, `'Search'`, `'Location'`, `'locate'`, `'Headphones'`, `'Check 1'`, `'Check 2'`, `'circle-Check'`, `'circle-Close'`, `'Bell'`, `'Settings'`, `'Filter'`, `'Refresh'`, `'Plus'`, `'Minus'`, `'More'`, `'Trash'`, `'Play'`, `'Clock'`, `'Fire'`, `'Home'`, `'Category'`, `'Recipe'`, `'User'`；`size` 支持 `12 / 16 / 24 / 32`。 |
 | `DDMC.statusBar(theme, time)` | 渲染 59px 高 iOS 状态栏。`theme`: `'dark'`（浅色白底页头用深色字，夜间自动变白字）或 `'light'`（彩色/深色头图上固定白字）。 |
-| `DDMC.navBar(opts)` | 渲染 44px 高二级页导航栏。`opts`: `{ appearance: 'standard' \| 'immersive', title, leftAction: 'back' \| 'close' \| 'none', onBackAttr, showCart, cartCount, onCartAttr, showShare, onShareAttr, showService, rightText }`。 |
+| `DDMC.navBar(opts)` | 渲染 44px 高二级页导航栏。`opts`: `{ appearance: 'standard' \| 'immersive', title, leftAction: 'back' \| 'close' \| 'none', onBackAttr, showCart, cartCount, onCartAttr, showShare, onShareAttr, showService, rightText, onRightTextAttr }`。 |
 | `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。 |
 | `DDMC.price(value, opts)` | 渲染叮咚专属拆分价格（`DdmcSans` 字体）。`opts`: `{ size: 'detail' \| 'card' \| 'compact' \| 'cart', tone: 'default' \| 'member', unit: '/份', originalPrice: '29.9', prefix: '预估到手', memberPrice: '16.8' }`。 |
 | `DDMC.cartButton(opts)` | 渲染商品卡右下角超椭圆绿底加购按钮。`opts`: `{ size: 'large'(26) \| 'medium'(22) \| 'small'(18), count: 0, outOfStock: false, disabled: false, onClickAttr: 'onclick="..."' }`。 |
+| `DDMC.media(key, fallbackOpts)` | **首选商品图 API**：自动读取按需注入的真实生鲜 WebP 实拍图（内置 30+ 品类：`strawberry`、`blueberry`、`cherry`、`dragonfruit`、`mangosteen`、`orange`、`banana`、`apricot`、`cabbage`、`spinach`、`greens`、`tomato`、`cherry-tomato`、`carrot`、`eggplant`、`green-pepper`、`enoki`、`steak`、`beef`、`egg`、`shrimp`、`grouper`、`yogurt`、`bakery`、`recipe-beef` 等，也支持直接传中文名如 `'草莓'`）；未命中时自动回退到 `DDMC.productImage(fallbackOpts)`。 |
+| `DDMC.productImage(opts)` | 兜底生成高质感柔光商品图离线 SVG Data URI。`opts`: `{ glyph: '🍒', tone: 'red' \| 'green' \| 'amber' \| 'purple' \| 'blue' \| 'rose' \| 'warm', badge: '智利空运' }`。 |
+| `DDMC.sceneBanner(opts)` | 生成多层渐变场景横幅 / 菜谱封面离线 SVG Data URI。`opts`: `{ glyphs: ['🥩','🥦','🍄'], tone: 'green' \| 'warm' \| 'red' \| 'gold' \| 'dark', width: 360, height: 220 }`。 |
+| `DDMC.stepper(opts)` | 渲染标准 23×23px 数量步进器（`rounded-3`）。`opts`: `{ count: 1, onMinusAttr: 'onclick="..."', onPlusAttr: 'onclick="..."' }`。 |
+| `DDMC.tabBar(opts)` | 渲染一级页底部 5 格导航栏（含 `HomeIndicator`）。`opts`: `{ activeKey: 'home' \| 'category' \| 'recipe' \| 'cart' \| 'profile', cartCount: 0, onSelectFn: 'handleTab' }`。 |
 | `DDMC.toast(text, duration)` | 在手机屏幕中央弹出毛玻璃轻提示（默认 1800ms 自动消失）。 |
 | `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。 |
 | `DDMC.setupPrototype({ states, onRender })` | 注册页面状态列表（与顶部工具条「状态」下拉框自动同步），并在状态切换或数据变更时触发重绘。 |
@@ -55,9 +60,9 @@
 #### (a) 双列瀑布流卡片（`grid-cols-2 gap-9`）
 ```html
 <div class="bg-card rounded-card overflow-hidden flex flex-col">
-  <!-- 1:1 商品主图容器 -->
+  <!-- 1:1 商品主图容器。占位图一律内联 SVG（断网可看）：'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG 字符串)，色块 + 字形即可，禁止 Unsplash 等远程地址 -->
   <div class="relative w-full" style="aspect-ratio:1/1;background:var(--cart-item-group-image-overlay);">
-    <img src="https://images.unsplash.com/photo-1550258987-190a2d41a8ba?w=400&q=80" alt="" class="w-full h-full object-cover" />
+    <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23FFE9E9%22%2F%3E%3Ctext%20x%3D%22100%22%20y%3D%22104%22%20font-size%3D%2296%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%3E%F0%9F%8D%89%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" class="w-full h-full object-cover" />
   </div>
   <!-- 信息区 -->
   <div class="p-9 flex flex-col flex-1 justify-between gap-6">
@@ -86,7 +91,7 @@
 ```html
 <div class="bg-card rounded-card p-9 flex gap-9 items-stretch">
   <div class="relative rounded-8 overflow-hidden shrink-0" style="width:90px;height:90px;background:var(--cart-item-group-image-overlay);">
-    <img src="..." alt="" class="w-full h-full object-cover" />
+    <img src="${item.image}" alt="" class="w-full h-full object-cover" /><!-- image 字段为内联 SVG data URI，写法见双列卡示例与 03 手册§三.4 -->
   </div>
   <div class="flex flex-col flex-1 min-w-0 justify-between">
     <div class="flex flex-col gap-3">

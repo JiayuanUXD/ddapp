@@ -1,0 +1,114 @@
+{
+  "version": "1.2.0",
+  "source": "Figma AJikPirZmrpaP59L6Gqhnn · App全链路页面 (25699:12512)",
+  "scenes": [
+    {
+      "id": "home",
+      "title": "首页主频道",
+      "file": "home.js",
+      "figmaNodes": ["25699:12981", "25699:12513", "25699:15296", "25699:19402", "25699:55933"],
+      "triggers": ["首页", "生鲜首页", "频道页", "金刚位", "金刚区", "今日疯抢", "首页弹窗", "选地址", "前置仓定位"],
+      "states": ["default", "scrolled", "iconSwiped", "promoDialog", "addressSheet"],
+      "summary": "定位搜索顶栏 + 5列双页金刚位 + 今日疯抢 + 猜你喜欢双列流 + 首页营销弹窗/切地址半屏 + 5格TabBar"
+    },
+    {
+      "id": "promo-venue",
+      "title": "主题活动会场页",
+      "file": "promo-venue.js",
+      "figmaNodes": ["25708:78288", "25708:79093", "25699:23339", "25723:193261"],
+      "triggers": ["会场页", "活动页", "大促", "秒杀", "限时抢购", "疯抢", "专场", "时令尝鲜", "新品落地页", "满折活动", "N元任选", "主题节"],
+      "states": ["default", "claimed", "freeShipping", "discountSheet", "soldOut"],
+      "summary": "顶部氛围绿渐变头图 + 专场神券 + 限时疯抢横滑 + 分类筛选双列商品流 + 吸底凑单结算栏 + 优惠明细/确认订单半屏面板"
+    },
+    {
+      "id": "category",
+      "title": "分类导购页",
+      "file": "category.js",
+      "figmaNodes": ["25708:87526", "25708:87741", "25708:88231", "25708:152376"],
+      "triggers": ["分类", "分类页", "类目导购", "三级分类", "生鲜品类", "果蔬水产肉禽", "最佳搭配"],
+      "states": ["default", "subCategoryExpanded", "categoryPanel", "bundleSheet"],
+      "summary": "顶部一级分类横滑/聚合面板 + 左85px二级导航独立滚动 + 右三级胶囊展开与单列商品流 + 最佳搭配半屏弹窗"
+    },
+    {
+      "id": "search-overlay",
+      "title": "搜索浮层与联想页",
+      "file": "search-overlay.js",
+      "figmaNodes": ["25708:91243", "25708:91059"],
+      "triggers": ["搜索浮层", "搜索发现", "热搜榜", "搜索历史", "搜索联想", "搜索页", "猜你想搜"],
+      "states": ["default", "typing", "historyCleared", "keyboardHidden"],
+      "summary": "搜索框 + 历史搜索胶囊(支持清空) + 猜你想搜换一换 + 叮咚热搜榜 + 输入态实时联想词列表 + iOS 虚拟键盘"
+    },
+    {
+      "id": "search-result",
+      "title": "搜索结果页",
+      "file": "search-result.js",
+      "figmaNodes": ["25708:91092", "25708:91178"],
+      "triggers": ["搜索结果", "筛选列表", "排序筛选", "双列搜索", "单列搜索", "找商品", "无结果空态"],
+      "states": ["waterfall", "list", "filterSheet", "empty"],
+      "summary": "搜索词胶囊顶栏 + 综合/销量/价格排序 + 快筛词胶囊 + 双列/单列切换 + 筛选半屏面板 + 无结果兜底推荐"
+    },
+    {
+      "id": "product-detail",
+      "title": "商品详情页（PDP）",
+      "file": "product-detail.js",
+      "figmaNodes": ["25708:142879", "25708:144098", "25708:151509", "25708:150943"],
+      "triggers": ["商详", "商品详情", "PDP", "SKU", "规格选择", "斤两规格", "品控溯源", "保质期", "搭配购买", "评价晒单"],
+      "states": ["default", "couponSheet", "bundleBuy", "addSuccessSheet", "outOfStock"],
+      "summary": "沉浸主图 + 心智腰封 + 多规格切换 + Vega品控溯源 + 促销领券 + 服务保障 + 评价 + 吸底加购栏 + 优惠/加购成功弹窗"
+    },
+    {
+      "id": "cart",
+      "title": "购物车页",
+      "file": "cart.js",
+      "figmaNodes": ["25723:195126", "25708:105045", "25708:106019", "25708:106344", "25708:109455"],
+      "triggers": ["购物车", "我常买", "复购清单", "去凑单", "满减凑单", "加价换购", "结算栏", "步进器加购"],
+      "states": ["default", "frequentBuy", "estimateSheet", "addonSheet", "empty"],
+      "summary": "购物车/我常买切换 + 满减凑单条 + 勾选步进实时重算 + 优惠明细/凑单半屏弹窗 + 空车态 + 5格TabBar"
+    },
+    {
+      "id": "checkout",
+      "title": "提单确认与支付结果页",
+      "file": "checkout.js",
+      "figmaNodes": ["25720:188895", "25720:191016", "25720:189272", "25720:191939"],
+      "triggers": ["提单", "确认订单", "结算页", "支付成功", "选择送达时间", "配送时段预约", "极速达", "门店自提", "订单备注"],
+      "states": ["default", "selfPickup", "timeSheet", "remarkSheet", "paySuccess"],
+      "summary": "顶部氛围绿渐变 + 上门/自提切换 + 商品泳道 + 绿卡勾选立省联动 + 余额开关 + 时间/备注半屏 + 支付成功结果页"
+    },
+    {
+      "id": "order-detail",
+      "title": "订单履约与订单列表页",
+      "file": "order-detail.js",
+      "figmaNodes": ["25708:175918", "25708:175995", "25708:176057", "25708:176170"],
+      "triggers": ["订单详情", "订单履约", "配送中", "待分拣", "订单列表", "骑手地图", "骑手轨迹", "极速售后", "缺货退款"],
+      "states": ["sorting", "delivering", "mapExpanded", "orderList"],
+      "summary": "待分拣/配送中履约状态 + 配送地图展开收起 + 骑手联系卡片 + 商品清单 + 极速售后弹窗 + 订单列表切换"
+    },
+    {
+      "id": "profile",
+      "title": "个人中心与客服/优惠券",
+      "file": "profile.js",
+      "figmaNodes": ["25708:112235", "25723:196433", "25721:192567", "25708:163111"],
+      "triggers": ["我的", "个人中心", "我的优惠券", "领券中心", "红包", "客服与帮助", "余额积分"],
+      "states": ["nonMember", "vipMember", "couponList", "serviceHelp"],
+      "summary": "会员/非会员头部 + 资产4等分栏 + 5格订单入口 + 服务宫格 + 我的优惠券/客服帮助子页切换 + 5格TabBar"
+    },
+    {
+      "id": "vip-club",
+      "title": "绿卡会员主页",
+      "file": "vip-club.js",
+      "figmaNodes": ["25699:43007"],
+      "triggers": ["绿卡主页", "绿卡会员", "省钱月卡", "开通会员", "免费领菜", "省钱计算器", "VIP主页"],
+      "states": ["default", "calculatorSheet", "freeVegClaimed", "vipCouponClaimed"],
+      "summary": "绿卡尊享金卡头图 + 省钱计算器明细弹窗 + 今日0元免费领菜 + 每周专享神券"
+    },
+    {
+      "id": "recipe-ai",
+      "title": "灵魂菜谱与AI饮食管家",
+      "file": "recipe-ai.js",
+      "figmaNodes": ["25708:143149", "25704:74493"],
+      "triggers": ["菜谱", "灵魂菜谱", "吃什么", "推荐做法", "一键买齐", "买菜清单", "AI饮食管家", "配菜", "快手菜"],
+      "states": ["recipeDetail", "ingredientCustom", "aiButler", "nutritionSheet"],
+      "summary": "沉浸式菜谱封面 + 灵魂食材条 + 主辅料勾选实时重算 + 烹饪步骤 + AI饮食管家对话配菜态 + 吸底一键买齐栏"
+    }
+  ]
+}
