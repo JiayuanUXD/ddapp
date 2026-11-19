@@ -708,6 +708,7 @@
     .pt-8 { padding-top: var(--space-8); }
     .pt-9 { padding-top: var(--space-9); }
     .pt-12 { padding-top: var(--space-12); }
+    .pb-4 { padding-bottom: var(--space-4); }
     .pb-6 { padding-bottom: var(--space-6); }
     .pb-8 { padding-bottom: var(--space-8); }
     .pb-9 { padding-bottom: var(--space-9); }
@@ -1116,6 +1117,102 @@
       min-width: var(--toast-min-width);
       max-width: var(--toast-max-width);
       text-align: center;
+    }
+
+    /* ==========================================================================
+     * 6b. 叮咚高频电商富视觉表面样式（TabBar AI 球 / 绿卡大卡 / 粉红神券 / 榜单胶囊 / 浅绿氛围头）
+     * ========================================================================== */
+    .ddmc-ai-tab-orb {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, #4B6BFB 0%, #6A44FF 55%, #3B82F6 100%);
+      color: var(--color-text-inverse);
+      font: 700 13px/1 DdmcSans, PingFang SC, -apple-system, sans-serif;
+      letter-spacing: 0.3px;
+      box-shadow: 0 3px 10px rgba(90, 80, 250, 0.36);
+    }
+    .ddmc-mint-header {
+      background: linear-gradient(180deg, #DDF8E7 0%, #EFFBF4 55%, var(--color-bg-page) 100%);
+    }
+    [data-theme="dark"] .ddmc-mint-header {
+      background: linear-gradient(180deg, #0D2919 0%, #091B11 55%, var(--color-bg-page) 100%);
+    }
+    .ddmc-hero-scrim {
+      background: linear-gradient(180deg, rgba(16, 18, 16, 0.56) 0%, rgba(16, 18, 16, 0.32) 48%, rgba(16, 18, 16, 0.72) 100%);
+    }
+    .ddmc-vip-strip {
+      background: linear-gradient(90deg, #E8FAEE 0%, #F2FCF5 100%);
+      color: #0D7A36;
+    }
+    [data-theme="dark"] .ddmc-vip-strip {
+      background: linear-gradient(90deg, #102C1B 0%, #163322 100%);
+      color: #6CE095;
+    }
+    .ddmc-vip-card {
+      background: linear-gradient(135deg, #0AA648 0%, #15B853 58%, #0E9643 100%);
+      color: var(--color-text-inverse);
+    }
+    [data-theme="dark"] .ddmc-vip-card {
+      background: linear-gradient(135deg, #0E5D2D 0%, #146E36 58%, #0B4D25 100%);
+    }
+    .ddmc-vip-cta {
+      background: linear-gradient(90deg, #FFF5CC 0%, #FFE48A 100%);
+      color: #6B3E00;
+    }
+    .ddmc-coupon-belt {
+      background: linear-gradient(90deg, #FFF0F2 0%, #FFE3E8 100%);
+      border: 0.5px solid #FFD0D8;
+    }
+    [data-theme="dark"] .ddmc-coupon-belt {
+      background: linear-gradient(90deg, #35181E 0%, #411D25 100%);
+      border: 0.5px solid #5E2833;
+    }
+    .ddmc-coupon-ticket {
+      background-color: var(--color-bg-card);
+      border: 0.5px solid #FFD4DB;
+    }
+    [data-theme="dark"] .ddmc-coupon-ticket {
+      border-color: #5E2833;
+    }
+    .ddmc-frenzy-coupon-card {
+      background: linear-gradient(180deg, #FFF7DC 0%, #FFEBB5 100%);
+      border: 0.5px solid #F7D47A;
+      color: #8A4500;
+    }
+    [data-theme="dark"] .ddmc-frenzy-coupon-card {
+      background: linear-gradient(180deg, #3A2C10 0%, #2C210C 100%);
+      border: 0.5px solid #63491A;
+      color: #FFD27A;
+    }
+    .ddmc-rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: var(--radius-3);
+      background-color: #FFF6E6;
+      color: #9A5B13;
+      font: var(--text-standard-10);
+    }
+    [data-theme="dark"] .ddmc-rank-pill {
+      background-color: #332512;
+      color: #F0B66A;
+    }
+    .ddmc-promo-pill-red {
+      background-color: var(--color-price-default);
+      color: var(--color-text-inverse);
+    }
+    .ddmc-promo-pill-pink {
+      background-color: var(--tag-bg-red-subtle);
+      color: var(--color-price-default);
+    }
+    .ddmc-promo-pill-green {
+      background-color: var(--color-brand-default);
+      color: var(--color-text-inverse);
     }
   </style>
 </head>
@@ -1733,51 +1830,228 @@
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
 
-      /** 12. 渲染标准数量步进器（23×23px，rounded-3） */
+      /** 12. 渲染标准数量步进器（紧凑 - 1 +，干净描边不重影） */
       function stepper(opts = {}) {
         const { count = 1, onMinusAttr = '', onPlusAttr = '' } = opts;
         return (
           '<div class="inline-flex items-center gap-2 shrink-0">' +
-            '<button type="button" ' + onMinusAttr + ' class="flex items-center justify-center rounded-3 border border-default" style="width:23px;height:23px;" aria-label="减少">' +
-              icon('Minus', 12, 'icon-primary') +
+            '<button type="button" ' + onMinusAttr + ' class="flex items-center justify-center rounded-full bg-page text-primary" style="width:22px;height:22px;" aria-label="减少">' +
+              '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5H8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
             '</button>' +
-            '<span class="flex items-center justify-center type-header-12 text-primary rounded-3" style="min-width:28px;height:23px;background:var(--stepper-box-bg);">' + count + '</span>' +
-            '<button type="button" ' + onPlusAttr + ' class="flex items-center justify-center rounded-3 border border-default" style="width:23px;height:23px;" aria-label="增加">' +
-              icon('Plus', 12, 'icon-primary') +
+            '<span class="flex items-center justify-center type-header-12 text-primary rounded-3" style="min-width:24px;height:22px;">' + count + '</span>' +
+            '<button type="button" ' + onPlusAttr + ' class="flex items-center justify-center rounded-full bg-page text-primary" style="width:22px;height:22px;" aria-label="增加">' +
+              '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5H8M5 2V8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
             '</button>' +
           '</div>'
         );
       }
 
-      /** 13. 渲染一级页底部 5 格导航栏（TabBar + HomeIndicator） */
+      /** 13. 渲染一级页底部 5 格导航栏（含叮咚标志性紫蓝 AI 球 + 实心选中图标 + HomeIndicator） */
       function tabBar(opts = {}) {
         const { activeKey = 'home', cartCount = 0, onSelectFn = '' } = opts;
+        const filledIcons = {
+          home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11.35 3.24a1 1 0 0 1 1.3 0l8 6.86a1 1 0 0 1 .35.76V19a2 2 0 0 1-2 2h-4.5v-5.5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1V21H5a2 2 0 0 1-2-2v-8.14a1 1 0 0 1 .35-.76l8-6.86Z"/></svg>',
+          category: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2.2"/></svg>',
+          cart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.2 4a1 1 0 0 1 1-.8h1.35a2 2 0 0 1 1.96 1.62l.24 1.18h11.6a1.8 1.8 0 0 1 1.74 2.26l-1.45 5.6A2.6 2.6 0 0 1 17.12 15.8H9.26a2.6 2.6 0 0 1-2.55-2.1L5.1 5.2H4.2a1 1 0 0 1-1-1.2ZM9.2 19.8a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Zm8 0a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z"/></svg>',
+          profile: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4.5 19.6C5.4 16 8.3 14 12 14s6.6 2 7.5 5.6a1.1 1.1 0 0 1-1.06 1.4H5.56a1.1 1.1 0 0 1-1.06-1.4Z"/></svg>'
+        };
         const tabs = [
           { key: 'home', label: '首页', icon: 'Home' },
           { key: 'category', label: '分类', icon: 'Category' },
-          { key: 'recipe', label: '吃什么', icon: 'Recipe' },
+          { key: 'recipe', label: 'AI', isAi: true },
           { key: 'cart', label: '购物车', icon: 'Cart' },
           { key: 'profile', label: '我的', icon: 'User' }
         ];
         const itemsHtml = tabs.map(t => {
           const active = t.key === activeKey;
-          const icCls = active ? 'icon-brand' : 'icon-secondary';
-          const txCls = active ? 'text-brand type-header-10' : 'text-secondary type-standard-10';
-          const badge = t.key === 'cart' && cartCount > 0
-            ? '<span class="ddmc-badge absolute" style="top:-2px;right:-6px;">' + (cartCount > 99 ? '99+' : cartCount) + '</span>'
-            : '';
           const clickAttr = onSelectFn ? 'onclick="' + onSelectFn + '(\'' + t.key + '\')"' : 'onclick="DDMC.toast(\'切换到' + t.label + '\')"';
+          if (t.isAi) {
+            return (
+              '<button type="button" ' + clickAttr + ' class="flex-1 flex items-center justify-center" aria-label="叮咚AI">' +
+                '<span class="ddmc-ai-tab-orb">AI</span>' +
+              '</button>'
+            );
+          }
+          const badge = t.key === 'cart' && cartCount > 0
+            ? '<span class="ddmc-badge absolute" style="top:-3px;right:-7px;">' + (cartCount > 99 ? '99+' : cartCount) + '</span>'
+            : '';
+          const iconHtml = active && filledIcons[t.key]
+            ? '<span class="inline-flex items-center justify-center shrink-0 icon-brand" style="width:22px;height:22px;">' + filledIcons[t.key] + '</span>'
+            : icon(t.icon, 22, 'icon-secondary');
+          const txCls = active ? 'text-brand type-header-10' : 'text-secondary type-standard-10';
           return (
             '<button type="button" ' + clickAttr + ' class="flex-1 flex flex-col items-center justify-center gap-2">' +
-              '<span class="relative flex">' + icon(t.icon, 24, icCls) + badge + '</span>' +
+              '<span class="relative flex">' + iconHtml + badge + '</span>' +
               '<span class="' + txCls + '">' + t.label + '</span>' +
             '</button>'
           );
         }).join('');
         return (
           '<div class="shrink-0 bg-card border-t">' +
-            '<div class="flex items-center w-full" style="height:44px;">' + itemsHtml + '</div>' +
+            '<div class="flex items-center w-full" style="height:48px;">' + itemsHtml + '</div>' +
             homeIndicator('bg-card') +
+          '</div>'
+        );
+      }
+
+      /** 14. 电商富组件：标准满赠/换购/满减活动引导条 */
+      function promoStrip(opts = {}) {
+        const { tag = '满减', text = '', actionText = '去凑单 >', onActionAttr = '', tone = 'red' } = opts;
+        const pillCls = tone === 'green' ? 'ddmc-promo-pill-green' : (tone === 'pink' ? 'ddmc-promo-pill-pink' : 'ddmc-promo-pill-red');
+        const actCls = tone === 'green' ? 'text-brand' : 'text-price';
+        return (
+          '<div class="flex items-center justify-between gap-6 py-4">' +
+            '<div class="flex items-center gap-6 min-w-0 flex-1">' +
+              '<span class="type-header-10 px-4 py-2 rounded-3 shrink-0 ' + pillCls + '">' + tag + '</span>' +
+              '<span class="type-standard-12 text-primary truncate">' + text + '</span>' +
+            '</div>' +
+            (actionText ? '<button type="button" ' + onActionAttr + ' class="type-header-11 shrink-0 ' + actCls + '">' + actionText + '</button>' : '') +
+          '</div>'
+        );
+      }
+
+      /** 15. 电商富组件：高转化商品卡（支持 list 单列 / grid 双列，内置角标、卖点、双色标签、销量与 TOP 榜单胶囊） */
+      function richProductCard(item = {}, opts = {}) {
+        const {
+          layout = 'list',
+          cartCount = 0,
+          onAddAttr = '',
+          actionHtml = ''
+        } = opts;
+        const cornerBadge = item.cornerBadge
+          ? '<span class="absolute top-0 left-0 px-4 py-2 type-header-10 rounded-3 ddmc-promo-pill-green">' + item.cornerBadge + '</span>'
+          : '';
+        const titleTag = item.titleTag
+          ? '<span class="inline-block px-3 rounded-3 type-header-10 ddmc-promo-pill-green" style="margin-right:4px;">' + item.titleTag + '</span>'
+          : '';
+        const tagsHtml = (item.tags || []).map(t => (
+          '<span class="type-standard-10 px-4 py-2 rounded-3 ' + (t.tone === 'green' ? 'bg-brand-subtle text-brand' : 'ddmc-promo-pill-pink') + '">' + t.label + '</span>'
+        )).join('');
+        const rankHtml = item.rankText
+          ? '<span class="ddmc-rank-pill truncate max-w-full"><strong>TOP</strong><span>' + item.rankText + '</span></span>'
+          : '';
+        const rightCtrl = actionHtml || cartButton({ size: layout === 'grid' ? 'large' : 'medium', count: cartCount, onClickAttr: onAddAttr });
+
+        if (layout === 'grid') {
+          return (
+            '<div class="bg-card rounded-card overflow-hidden flex flex-col">' +
+              '<div class="relative w-full overflow-hidden" style="aspect-ratio:1/1;background:var(--cart-item-group-image-overlay);">' +
+                '<img src="' + (item.image || '') + '" alt="" class="w-full h-full object-cover" />' +
+                cornerBadge +
+              '</div>' +
+              '<div class="p-9 flex flex-col flex-1 justify-between gap-6">' +
+                '<div class="flex flex-col gap-3">' +
+                  '<p class="type-header-14 text-primary line-clamp-2">' + titleTag + (item.title || '') + '</p>' +
+                  (item.benefit ? '<span class="type-standard-10 text-tertiary truncate">' + item.benefit + '</span>' : '') +
+                  (tagsHtml ? '<div class="flex items-center flex-wrap gap-3">' + tagsHtml + '</div>' : '') +
+                  rankHtml +
+                '</div>' +
+                '<div class="flex items-end justify-between mt-3">' +
+                  price(item.price, { size: 'card', unit: item.unit || '', originalPrice: item.originalPrice || '' }) +
+                  rightCtrl +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        return (
+          '<div class="flex gap-8 items-stretch pb-9 border-b">' +
+            '<div class="relative rounded-8 overflow-hidden shrink-0" style="width:94px;height:94px;background:var(--cart-item-group-image-overlay);">' +
+              '<img src="' + (item.image || '') + '" alt="" class="w-full h-full object-cover" />' +
+              cornerBadge +
+            '</div>' +
+            '<div class="flex flex-col flex-1 min-w-0 justify-between gap-4">' +
+              '<div class="flex flex-col gap-3">' +
+                '<p class="type-header-14 text-primary line-clamp-2">' + titleTag + (item.title || '') + '</p>' +
+                (item.benefit ? '<span class="type-standard-10 text-tertiary truncate">' + item.benefit + '</span>' : '') +
+                (tagsHtml ? '<div class="flex items-center flex-wrap gap-3">' + tagsHtml + '</div>' : '') +
+                (item.salesText ? '<span class="type-standard-10 text-tertiary">' + item.salesText + '</span>' : '') +
+              '</div>' +
+              '<div class="flex flex-col gap-3">' +
+                '<div class="flex items-end justify-between">' +
+                  price(item.price, { size: 'card', unit: item.unit || '', originalPrice: item.originalPrice || '' }) +
+                  rightCtrl +
+                '</div>' +
+                rankHtml +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /** 16. 电商富组件：个人中心深绿渐变绿卡大卡（内嵌 3 张白底权益小卡） */
+      function vipBannerCard(opts = {}) {
+        const {
+          isVip = false,
+          subText = '8大会员权益，平均省1728元/年',
+          ctaText = '¥73开卡 >',
+          onCtaAttr = '',
+          freeVegImage = ''
+        } = opts;
+        return (
+          '<div class="ddmc-vip-card rounded-card p-9 flex flex-col gap-8">' +
+            '<div class="flex items-center justify-between gap-6 px-3">' +
+              '<div class="flex items-center gap-6 min-w-0">' +
+                '<span class="type-header-14 text-inverse shrink-0">绿卡会员</span>' +
+                '<span class="type-standard-10 text-inverse truncate" style="opacity:0.88;">' + (isVip ? '已为您累计节省 ¥368.5 · 8大权益生效中' : subText) + '</span>' +
+              '</div>' +
+              '<button type="button" ' + onCtaAttr + ' class="ddmc-vip-cta rounded-full px-8 py-3 type-header-10 shrink-0">' + (isVip ? '续费享礼 >' : ctaText) + '</button>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-6">' +
+              '<div class="bg-card rounded-8 p-6 flex flex-col justify-between gap-4">' +
+                '<div class="flex items-center justify-between"><span class="type-header-11 text-primary">领开卡礼</span><span class="type-standard-10 text-tertiary">7天后过期</span></div>' +
+                '<div class="flex items-center gap-4">' +
+                  '<div class="rounded-6 bg-brand-subtle flex items-center justify-center shrink-0" style="width:28px;height:28px;">' + icon('Star', 14, 'icon-brand') + '</div>' +
+                  '<div class="flex flex-col min-w-0"><span class="type-header-10 text-primary truncate">¥139.9好礼</span><span class="type-standard-10 text-tertiary truncate">60天会员</span></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="bg-card rounded-8 p-6 flex flex-col justify-between gap-4">' +
+                '<span class="type-header-11 text-primary">限时福利</span>' +
+                '<div class="flex items-baseline gap-2">' + price('15', { size: 'card' }) + '</div>' +
+                '<span class="type-standard-10 text-price truncate">满49立可用</span>' +
+              '</div>' +
+              '<div class="bg-card rounded-8 p-6 flex flex-col justify-between gap-4">' +
+                '<span class="type-header-11 text-primary">免费领菜</span>' +
+                '<div class="flex items-center justify-between gap-3">' +
+                  '<span class="type-header-14 text-price">¥0</span>' +
+                  (freeVegImage ? '<img src="' + freeVegImage + '" alt="" class="rounded-6 shrink-0" style="width:32px;height:32px;object-fit:cover;" />' : '') +
+                '</div>' +
+                '<span class="type-standard-10 text-brand truncate">每日1份免费领</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /** 17. 电商富组件：个人中心/会场粉红渐变神券横条 */
+      function couponBelt(opts = {}) {
+        const {
+          tickets = [
+            { amount: '3', label: '全场券' },
+            { amount: '4', label: '全场券' },
+            { amount: '5', label: '全场券' }
+          ],
+          highlightTitle = '最高省¥66',
+          ctaText = '一单回本!',
+          subText = '超500万人已开通',
+          onActionAttr = ''
+        } = opts;
+        return (
+          '<div class="ddmc-coupon-belt rounded-card p-6 flex items-center justify-between gap-6">' +
+            '<div class="grid grid-cols-3 gap-4 flex-1 min-w-0">' +
+              tickets.map(t => (
+                '<div class="ddmc-coupon-ticket rounded-6 py-6 px-4 flex flex-col items-center justify-center gap-2">' +
+                  '<div class="flex items-baseline text-price"><span class="type-header-10">¥</span><span class="type-price-16">' + t.amount + '</span></div>' +
+                  '<span class="type-standard-10 text-secondary truncate">' + t.label + '</span>' +
+                '</div>'
+              )).join('') +
+            '</div>' +
+            '<button type="button" ' + onActionAttr + ' class="flex flex-col items-center justify-center gap-3 shrink-0 px-6">' +
+              '<span class="type-header-12 text-price">' + highlightTitle + '</span>' +
+              '<span class="rounded-full px-8 py-3 type-header-10 text-inverse ddmc-promo-pill-red">' + ctaText + '</span>' +
+              '<span class="type-standard-10 text-tertiary">' + subText + '</span>' +
+            '</button>' +
           '</div>'
         );
       }
@@ -1799,7 +2073,11 @@
         media,
         sceneBanner,
         stepper,
-        tabBar
+        tabBar,
+        promoStrip,
+        richProductCard,
+        vipBannerCard,
+        couponBelt
       };
     })();
   </script>

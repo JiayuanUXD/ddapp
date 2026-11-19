@@ -1,24 +1,44 @@
     // =========================================================================
-    // 场景母版：profile（个人中心 · 会员/非会员态 + 我的优惠券 + 客服与帮助）
+    // 场景母版：profile（个人中心 · 浅绿氛围顶/深绿3合1绿卡大卡/粉红神券条/彩色互动行/双行服务宫格）
     // 对应 Figma：我的页-非会员 (25708:112235) / 我的页-会员 (25723:196433) / 优惠券 (25721:192567) / 客服与帮助 (25708:163111)
     // 三段式结构：1. 数据配置区 → 2. 状态机与交互区 → 3. 独立楼层渲染区
     // =========================================================================
 
     // 【第 1 段：场景数据与文案配置区】
     const SCENE_CONFIG = {
-      userName: '叮咚美食家',
-      memberYears: '第 4 年',
+      userName: '豆芽儿',
+      phoneMasked: '130****8876',
+      avatarImage: DDMC.media('user-avatar'),
+      freeVegImage: DDMC.media('greens'),
       assets: [
-        { key: 'coupons', label: '优惠券', val: '6' },
-        { key: 'points', label: '积分', val: '1,280' },
-        { key: 'balance', label: '余额(元)', val: '42.5' },
-        { key: 'giftCard', label: '礼品卡', val: '1' }
+        { key: 'coupons', label: '优惠券', val: '30', badge: '' },
+        { key: 'balance', label: '余额·充值', val: '¥1000.9', badge: '' },
+        { key: 'points', label: '福利·积分', val: '80', badge: '+15 签到领' }
       ],
-      orderEntries: ['待支付', '待收货', '待评价', '售后/退款', '全部订单'],
+      orderEntries: [
+        { label: '待支付', icon: 'Clock' },
+        { label: '待发货', icon: 'Category' },
+        { label: '待评价', icon: 'Star' },
+        { label: '售后/退款', icon: 'Refresh' },
+        { label: '我的订单', icon: 'Cart' }
+      ],
+      promoRow: [
+        { label: '叮咚果园', image: DDMC.media('ad-orchard') },
+        { label: '叮咚鱼塘', image: DDMC.media('ad-pond') },
+        { label: '免费领绿卡', image: DDMC.media('ad-vip') },
+        { label: '邀友领奖', image: DDMC.media('ad-invite') },
+        { label: '福利中心', image: DDMC.media('ad-welfare') }
+      ],
       services: [
         { label: '收货地址', icon: 'Location' },
+        { label: '开具发票', icon: 'Filter' },
         { label: '客服与帮助', icon: 'Headphones', action: 'service' },
-        { label: '我的收藏', icon: 'Star' },
+        { label: '商品收藏', icon: 'Star' },
+        { label: '菜谱', icon: 'Recipe' },
+        { label: '扫一扫', icon: 'Scanner' },
+        { label: '消息通知', icon: 'Bell' },
+        { label: '分享好物', icon: 'Share' },
+        { label: '意见反馈', icon: 'More' },
         { label: '系统设置', icon: 'Settings' }
       ],
       coupons: [
@@ -68,29 +88,31 @@
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
     function renderBlockProfileHeader() {
       return (
-        '<div data-ddmc-block="ProfileHeader" class="px-9 flex flex-col gap-9">' +
-          '<div class="flex items-center justify-between px-4 pt-6">' +
-            '<div class="flex items-center gap-9">' +
-              '<div class="rounded-full bg-card flex items-center justify-center" style="width:48px;height:48px;">' + DDMC.icon('User', 24, 'icon-brand') + '</div>' +
-              '<div class="flex flex-col gap-3">' +
+        '<div data-ddmc-block="ProfileHeader" class="ddmc-mint-header flex flex-col gap-9 pb-6">' +
+          DDMC.statusBar('dark') +
+          '<div class="flex items-center justify-between px-12">' +
+            '<div class="flex items-center gap-9 min-w-0">' +
+              '<img src="' + SCENE_CONFIG.avatarImage + '" alt="" class="rounded-full shrink-0 object-cover border border-default" style="width:46px;height:46px;" />' +
+              '<div class="flex flex-col gap-2 min-w-0">' +
                 '<div class="flex items-center gap-6">' +
-                  '<span class="type-header-18 text-primary">' + SCENE_CONFIG.userName + '</span>' +
-                  '<span class="type-header-10 px-6 py-2 rounded-full ' + (state.isVip ? 'text-member-text' : 'bg-card text-secondary') + '" style="' + (state.isVip ? 'background:var(--gradient-member-gold);' : '') + '">' + (state.isVip ? '绿卡VIP · ' + SCENE_CONFIG.memberYears : '普通用户') + '</span>' +
+                  '<span class="type-header-18 text-primary truncate">' + SCENE_CONFIG.userName + '</span>' +
+                  (state.isVip ? '<span class="type-header-10 px-6 py-2 rounded-full ddmc-vip-cta">绿卡VIP</span>' : '') +
                 '</div>' +
-                '<span class="type-standard-11 text-secondary">' + (state.isVip ? '绿卡已累计为您省下 ¥' + state.savedTotal : '开通绿卡，预计每年可省 ¥820') + '</span>' +
+                '<span class="type-standard-11 text-secondary">' + SCENE_CONFIG.phoneMasked + '</span>' +
               '</div>' +
             '</div>' +
-            '<div class="flex items-center gap-12">' +
-              '<button type="button" onclick="handleProfileSubPage(\'service\')" aria-label="客服">' + DDMC.icon('Headphones', 24, 'icon-primary') + '</button>' +
-              '<button type="button" onclick="DDMC.toast(\'打开消息通知\')" aria-label="消息">' + DDMC.icon('Bell', 24, 'icon-primary') + '</button>' +
+            '<div class="flex items-center gap-12 shrink-0">' +
+              '<button type="button" onclick="handleProfileSubPage(\'service\')" aria-label="客服">' + DDMC.icon('Headphones', 20, 'icon-primary') + '</button>' +
+              '<button type="button" onclick="DDMC.toast(\'打开消息通知\')" aria-label="消息">' + DDMC.icon('Bell', 20, 'icon-primary') + '</button>' +
+              '<button type="button" onclick="DDMC.toast(\'打开系统设置\')" aria-label="设置">' + DDMC.icon('Settings', 20, 'icon-primary') + '</button>' +
             '</div>' +
           '</div>' +
-          '<div class="rounded-card p-12 flex items-center justify-between" style="background:' + (state.isVip ? 'var(--gradient-member-gold)' : 'var(--checkout-member-card-bg)') + ';border:0.5px solid var(--color-border-brand);">' +
-            '<div class="flex flex-col gap-4">' +
-              '<span class="type-header-16 text-member-text">' + (state.isVip ? '叮咚绿卡尊享权益生效中' : '开通叮咚绿卡 · 天天免费领菜') + '</span>' +
-              '<span class="type-standard-11 text-secondary">' + (state.isVip ? '今日可领免费菜 1 份 · 3 张专享券待用' : '首季仅 ¥12 · 享会员价 + 每周专享神券') + '</span>' +
-            '</div>' +
-            '<button type="button" onclick="' + (state.isVip ? 'DDMC.toast(\'进入绿卡会员中心\')' : 'handleToggleVipStatus()') + '" class="ddmc-btn ddmc-btn--primary ddmc-btn--medium shrink-0">' + (state.isVip ? '去领菜' : '立即开通') + '</button>' +
+          '<div class="px-9">' +
+            DDMC.vipBannerCard({
+              isVip: state.isVip,
+              freeVegImage: SCENE_CONFIG.freeVegImage,
+              onCtaAttr: 'onclick="handleToggleVipStatus()"'
+            }) +
           '</div>' +
         '</div>'
       );
@@ -99,10 +121,13 @@
     function renderBlockBenefitBar() {
       return (
         '<div data-ddmc-block="ProfileBenefitBar" class="px-9">' +
-          '<div class="bg-card rounded-card p-12 grid grid-cols-4 gap-6 text-center">' +
+          '<div class="bg-card rounded-card pt-12 pb-9 px-8 grid grid-cols-3 gap-6 text-center">' +
             SCENE_CONFIG.assets.map(a => (
-              '<button type="button" onclick="' + (a.key === 'coupons' ? 'handleProfileSubPage(\'coupons\')' : 'DDMC.toast(\'查看' + a.label + '\')') + '" class="flex flex-col items-center gap-4">' +
-                '<span class="type-price-16 text-primary">' + a.val + '</span>' +
+              '<button type="button" onclick="' + (a.key === 'coupons' ? 'handleProfileSubPage(\'coupons\')' : 'DDMC.toast(\'查看' + a.label + '\')') + '" class="flex flex-col items-center gap-3 relative">' +
+                '<div class="flex items-center justify-center gap-3">' +
+                  '<span class="type-price-16 text-primary">' + a.val + '</span>' +
+                  (a.badge ? '<span class="type-header-10 px-4 py-2 rounded-full ddmc-promo-pill-red shrink-0">' + a.badge + '</span>' : '') +
+                '</div>' +
                 '<span class="type-standard-11 text-secondary">' + a.label + '</span>' +
               '</button>'
             )).join('') +
@@ -114,34 +139,44 @@
     function renderBlockOrderBelt() {
       return (
         '<div data-ddmc-block="ProfileOrderBelt" class="px-9">' +
-          '<div class="bg-card rounded-card p-12 flex flex-col gap-9">' +
-            '<div class="flex items-center justify-between"><span class="type-header-14 text-primary">我的订单</span><span class="type-standard-11 text-tertiary">全部订单 &gt;</span></div>' +
-            '<div class="grid grid-cols-5 gap-4 text-center">' +
-              SCENE_CONFIG.orderEntries.map(label => (
-                '<button type="button" onclick="DDMC.toast(\'查看「' + label + '」\')" class="flex flex-col items-center gap-4">' +
-                  '<div class="rounded-full bg-page flex items-center justify-center" style="width:32px;height:32px;">' + DDMC.icon('Cart', 16, 'icon-primary') + '</div>' +
-                  '<span class="type-standard-10 text-secondary">' + label + '</span>' +
-                '</button>'
-              )).join('') +
-            '</div>' +
+          '<div class="bg-card rounded-card p-12 grid grid-cols-5 gap-4 text-center">' +
+            SCENE_CONFIG.orderEntries.map(entry => (
+              '<button type="button" onclick="DDMC.toast(\'查看「' + entry.label + '」\')" class="flex flex-col items-center gap-4">' +
+                DDMC.icon(entry.icon, 22, 'icon-primary') +
+                '<span class="type-standard-10 text-primary">' + entry.label + '</span>' +
+              '</button>'
+            )).join('') +
           '</div>' +
         '</div>'
       );
     }
 
-    function renderBlockServiceGrid() {
+    function renderBlockCouponBelt() {
       return (
-        '<div data-ddmc-block="ProfileServiceGrid" class="px-9 pb-16">' +
-          '<div class="bg-card rounded-card p-12 flex flex-col gap-9">' +
-            '<span class="type-header-14 text-primary">常用功能与服务</span>' +
-            '<div class="grid grid-cols-4 gap-8 text-center">' +
-              SCENE_CONFIG.services.map(s => (
-                '<button type="button" onclick="' + (s.action === 'service' ? 'handleProfileSubPage(\'service\')' : 'DDMC.toast(\'进入' + s.label + '\')') + '" class="flex flex-col items-center gap-4">' +
-                  DDMC.icon(s.icon, 24, 'icon-primary') +
-                  '<span class="type-standard-11 text-secondary">' + s.label + '</span>' +
-                '</button>'
-              )).join('') +
-            '</div>' +
+        '<div data-ddmc-block="ProfileCouponBelt" class="px-9">' +
+          DDMC.couponBelt({ onActionAttr: 'onclick="handleProfileSubPage(\'coupons\')"' }) +
+        '</div>'
+      );
+    }
+
+    function renderBlockPromoAndServiceGrid() {
+      return (
+        '<div data-ddmc-block="ProfileServiceGrid" class="px-9 pb-16 flex flex-col gap-9">' +
+          '<div class="bg-card rounded-card p-12 grid grid-cols-5 gap-6 text-center">' +
+            SCENE_CONFIG.promoRow.map(p => (
+              '<button type="button" onclick="DDMC.toast(\'进入「' + p.label + '」\')" class="flex flex-col items-center gap-4">' +
+                '<img src="' + p.image + '" alt="" style="width:36px;height:36px;object-fit:contain;" />' +
+                '<span class="type-standard-10 text-primary truncate w-full">' + p.label + '</span>' +
+              '</button>'
+            )).join('') +
+          '</div>' +
+          '<div class="bg-card rounded-card p-12 grid grid-cols-5 gap-8 text-center">' +
+            SCENE_CONFIG.services.map(s => (
+              '<button type="button" onclick="' + (s.action === 'service' ? 'handleProfileSubPage(\'service\')' : 'DDMC.toast(\'进入' + s.label + '\')') + '" class="flex flex-col items-center gap-4">' +
+                DDMC.icon(s.icon, 20, 'icon-primary') +
+                '<span class="type-standard-10 text-secondary truncate w-full">' + s.label + '</span>' +
+              '</button>'
+            )).join('') +
           '</div>' +
         '</div>'
       );
@@ -201,14 +236,14 @@
         root.innerHTML = renderServiceSubPage();
       } else {
         root.innerHTML =
-          '<div class="ddmc-page-scroll bg-page flex flex-col gap-9">' +
-            DDMC.statusBar('dark') +
+          '<div class="ddmc-page-scroll bg-page flex flex-col gap-8">' +
             renderBlockProfileHeader() +
             renderBlockBenefitBar() +
             renderBlockOrderBelt() +
-            renderBlockServiceGrid() +
+            renderBlockCouponBelt() +
+            renderBlockPromoAndServiceGrid() +
           '</div>' +
-          DDMC.tabBar({ activeKey: 'profile', cartCount: 2 });
+          DDMC.tabBar({ activeKey: 'profile', cartCount: 4 });
       }
       document.getElementById('app-sheets').innerHTML = '';
     }

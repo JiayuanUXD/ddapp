@@ -16,14 +16,18 @@
 | `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。 |
 | `DDMC.price(value, opts)` | 渲染叮咚专属拆分价格（`DdmcSans` 字体）。`opts`: `{ size: 'detail' \| 'card' \| 'compact' \| 'cart', tone: 'default' \| 'member', unit: '/份', originalPrice: '29.9', prefix: '预估到手', memberPrice: '16.8' }`。 |
 | `DDMC.cartButton(opts)` | 渲染商品卡右下角超椭圆绿底加购按钮。`opts`: `{ size: 'large'(26) \| 'medium'(22) \| 'small'(18), count: 0, outOfStock: false, disabled: false, onClickAttr: 'onclick="..."' }`。 |
-| `DDMC.media(key, fallbackOpts)` | **首选商品图 API**：自动读取按需注入的真实生鲜 WebP 实拍图（内置 30+ 品类：`strawberry`、`blueberry`、`cherry`、`dragonfruit`、`mangosteen`、`orange`、`banana`、`apricot`、`cabbage`、`spinach`、`greens`、`tomato`、`cherry-tomato`、`carrot`、`eggplant`、`green-pepper`、`enoki`、`steak`、`beef`、`egg`、`shrimp`、`grouper`、`yogurt`、`bakery`、`recipe-beef` 等，也支持直接传中文名如 `'草莓'`）；未命中时自动回退到 `DDMC.productImage(fallbackOpts)`。 |
+| `DDMC.media(key, fallbackOpts)` | **首选视觉素材 API**：自动读取按需注入的 61 张官方压缩 WebP/SVG 素材——含 30+ 生鲜商品实拍（`strawberry`、`blueberry`、`cherry`、`cabbage`、`spinach`、`greens`、`steak`、`beef`、`egg`、`shrimp`、`grouper`、`yogurt`、`bakery`、`recipe-beef` 等）、12 类透明去背金刚位/分类图标（`cat-veg`、`cat-meat`、`cat-seafood`、`cat-fruit`、`cat-dairy`、`cat-deli`、`cat-quick`、`cat-grain`、`cat-drink`、`cat-hotpot`、`cat-frozen`、`cat-clean`）、首页氛围图与心智卡（`home-hero`、`home-outing-banner`、`home-tab-1`~`5`）、购物车换购/赠品图（`cart-soda`、`cart-gift`、`cart-swap-1`~`4`）及我的页头像/彩色活动图标（`user-avatar`、`ad-orchard`、`ad-pond`、`ad-vip`、`ad-invite`、`ad-welfare`）；未命中时回退到 `DDMC.productImage(fallbackOpts)`。 |
 | `DDMC.productImage(opts)` | 兜底生成高质感柔光商品图离线 SVG Data URI。`opts`: `{ glyph: '🍒', tone: 'red' \| 'green' \| 'amber' \| 'purple' \| 'blue' \| 'rose' \| 'warm', badge: '智利空运' }`。 |
 | `DDMC.sceneBanner(opts)` | 生成多层渐变场景横幅 / 菜谱封面离线 SVG Data URI。`opts`: `{ glyphs: ['🥩','🥦','🍄'], tone: 'green' \| 'warm' \| 'red' \| 'gold' \| 'dark', width: 360, height: 220 }`。 |
-| `DDMC.stepper(opts)` | 渲染标准 23×23px 数量步进器（`rounded-3`）。`opts`: `{ count: 1, onMinusAttr: 'onclick="..."', onPlusAttr: 'onclick="..."' }`。 |
-| `DDMC.tabBar(opts)` | 渲染一级页底部 5 格导航栏（含 `HomeIndicator`）。`opts`: `{ activeKey: 'home' \| 'category' \| 'recipe' \| 'cart' \| 'profile', cartCount: 0, onSelectFn: 'handleTab' }`。 |
+| `DDMC.stepper(opts)` | 渲染紧凑数量步进器（`- 1 +`，`22×22px` 轻底圆角按钮）。`opts`: `{ count: 1, onMinusAttr: 'onclick="..."', onPlusAttr: 'onclick="..."' }`。 |
+| `DDMC.tabBar(opts)` | 渲染一级页底部 5 格导航栏（含叮咚标志性紫蓝渐变「AI」圆形按钮 + 选中态实心品牌绿图标 + `HomeIndicator`）。`opts`: `{ activeKey: 'home' \| 'category' \| 'recipe' \| 'cart' \| 'profile', cartCount: 0, onSelectFn: 'handleTab' }`。 |
+| `DDMC.richProductCard(item, opts)` | **首选电商富商卡**：`opts`: `{ layout: 'list' \| 'grid', cartCount, onAddAttr, actionHtml }`。`item` 支持 `cornerBadge`、`titleTag`、`title`、`benefit`、`tags: [{ label, tone: 'green' \| 'pink' }]`、`salesText`、`rankText`（自动渲染 TOP 榜单胶囊）、`price`、`originalPrice`、`unit`、`image`。 |
+| `DDMC.promoStrip(opts)` | 渲染标准满赠/全场换购/满折活动条。`opts`: `{ tag: '满赠活动', text, actionText: '去凑单 >', onActionAttr, tone: 'red' \| 'pink' \| 'green' }`。 |
+| `DDMC.vipBannerCard(opts)` | 渲染个人中心深绿渐变绿卡会员大卡（内嵌开卡礼 / ¥15 限时福利 / ¥0 免费领菜 3 张白底权益小卡）。`opts`: `{ isVip, subText, ctaText, onCtaAttr, freeVegImage }`。 |
+| `DDMC.couponBelt(opts)` | 渲染个人中心/会场粉红渐变神券横条（3 张面额券 + 最高省¥66 红色 CTA）。`opts`: `{ tickets, highlightTitle, ctaText, subText, onActionAttr }`。 |
 | `DDMC.toast(text, duration)` | 在手机屏幕中央弹出毛玻璃轻提示（默认 1800ms 自动消失）。 |
 | `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。 |
-| `DDMC.setupPrototype({ states, onRender })` | 注册页面状态列表（与顶部工具条「状态」下拉框自动同步），并在状态切换或数据变更时触发重绘。 |
+| `DDMC.setupPrototype({ states, onRender })` | 注册页面状态列表（与顶部工具条「状态 Tab」自动同步），并在状态切换或数据变更时触发重绘。 |
 
 ---
 

@@ -1,50 +1,64 @@
     // =========================================================================
-    // 场景母版：cart（购物车页 · 分组勾选/我常买/优惠明细/去凑单/空车态）
+    // 场景母版：cart（购物车页 · 绿卡省钱条/多阶梯满赠换购/4列换购泳道/分组勾选/我常买/优惠明细）
     // 对应 Figma：购物车 (25723:195126) / 我常买 (25708:105045) / 明细弹窗 (25708:106019) / 凑单弹窗 (25708:106344) / 全场换购 (25708:109455)
     // 三段式结构：1. 数据配置区 → 2. 状态机与交互区 → 3. 独立楼层渲染区
     // =========================================================================
 
     // 【第 1 段：场景数据与文案配置区】
     const SCENE_CONFIG = {
+      addressText: '配送至：鑫智汇科技产业园2号楼8楼',
       freeShippingThreshold: 49,
       promoThreshold: 39,
       promoDiscount: 8,
-      stationText: '静安前置仓 · 29分钟鲜活送达',
+      vipExtraSave: '10.26',
+      swapItems: [
+        { id: 'sw1', badge: '7折', title: '海鲜卤汁(升级版) 500ml', price: 19.9, originalPrice: '26.8', image: DDMC.media('cart-swap-1') },
+        { id: 'sw2', badge: '7折', title: '原酿特级生抽酱油 500ml', price: 14.9, originalPrice: '20.8', image: DDMC.media('cart-swap-2') },
+        { id: 'sw3', badge: '8折', title: '鲜榨低温复合果汁 300ml', price: 9.9, originalPrice: '13.9', image: DDMC.media('cart-swap-3') },
+        { id: 'sw4', badge: '7折', title: '黑松露风味拌饭酱 220g', price: 16.9, originalPrice: '23.8', image: DDMC.media('cart-swap-4') }
+      ],
+      giftItem: {
+        title: '【指定风味】艾草精美小锤1个',
+        price: '0',
+        originalPrice: '12.8',
+        image: DDMC.media('cart-gift')
+      },
       items: [
-        { id: 'k1', title: '丹东红颜奶油草莓 约300g/盒', spec: '约300g/盒', tag: '满39减8', price: 20.9, originalPrice: '26.8', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
-        { id: 'k2', title: '鲜活青壳基围虾 约250g/份', spec: '充氧配送', tag: '死虾包退', price: 19.9, originalPrice: '24.9', image: DDMC.media('shrimp', { glyph: '🦐', tone: 'blue' }) },
-        { id: 'k3', title: '简爱0%蔗糖高蛋白酸奶 400g', spec: '400g/杯', tag: '满39减8', price: 15.9, originalPrice: '19.9', image: DDMC.media('yogurt', { glyph: '🥛', tone: 'purple' }) }
+        { id: 'k1', group: 'swap', badge: '换购', title: '元气森林气泡水乳酸菌味 480ml', spec: '仅今日可配送', estPrice: '', price: 8.9, originalPrice: '12.8', image: DDMC.media('cart-soda') },
+        { id: 'k2', group: 'discount', badge: '', title: '丹东红颜奶油草莓 约300g/盒', spec: '约300g/盒 · 满3件8折', estPrice: '16.7', price: 20.9, originalPrice: '26.8', image: DDMC.media('strawberry') },
+        { id: 'k3', group: 'discount', badge: '', title: '鲜活青壳基围虾 约250g/份', spec: '充氧鲜活配送', estPrice: '15.9', price: 19.9, originalPrice: '24.9', image: DDMC.media('shrimp') },
+        { id: 'k4', group: 'discount', badge: '', title: '简爱0%蔗糖高蛋白酸奶 400g', spec: '400g/杯 · 冷链直达', estPrice: '12.7', price: 15.9, originalPrice: '19.9', image: DDMC.media('yogurt') }
       ],
       addonItems: [
-        { id: 'a1', title: '崇明有机鸡毛菜 300g', price: 4.9, image: DDMC.media('greens', { glyph: '🥬', tone: 'green' }) },
-        { id: 'a2', title: '保萝工坊黄油可颂 4只装', price: 9.9, image: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }) }
+        { id: 'a1', title: '崇明有机鸡毛菜 300g', price: 4.9, image: DDMC.media('greens') },
+        { id: 'a2', title: '保萝工坊黄油可颂 4只装', price: 9.9, image: DDMC.media('bakery') }
       ]
     };
 
     // 【第 2 段：状态机与交互事件区】
     let state = {
       activeTab: 'cart', // 'cart' | 'frequent'
-      checked: { k1: true, k2: true, k3: false },
-      qty: { k1: 1, k2: 1, k3: 1 }
+      checked: { k1: true, k2: true, k3: true, k4: true },
+      qty: { k1: 1, k2: 1, k3: 1, k4: 1 }
     };
 
     function resetByStateName(stateName) {
       DDMC.closeSheet();
       if (stateName === 'default') {
-        state = { activeTab: 'cart', checked: { k1: true, k2: true, k3: true }, qty: { k1: 1, k2: 1, k3: 1 } };
+        state = { activeTab: 'cart', checked: { k1: true, k2: true, k3: true, k4: true }, qty: { k1: 1, k2: 1, k3: 1, k4: 1 } };
       } else if (stateName === 'frequentBuy') {
-        state = { activeTab: 'frequent', checked: { k1: true, k2: true, k3: false }, qty: { k1: 1, k2: 1, k3: 1 } };
+        state = { activeTab: 'frequent', checked: { k1: true, k2: true, k3: true, k4: true }, qty: { k1: 1, k2: 1, k3: 1, k4: 1 } };
       } else if (stateName === 'estimateSheet') {
-        state = { activeTab: 'cart', checked: { k1: true, k2: true, k3: true }, qty: { k1: 1, k2: 1, k3: 1 } };
+        state = { activeTab: 'cart', checked: { k1: true, k2: true, k3: true, k4: true }, qty: { k1: 1, k2: 1, k3: 1, k4: 1 } };
       } else if (stateName === 'addonSheet') {
-        state = { activeTab: 'cart', checked: { k1: true, k2: false, k3: false }, qty: { k1: 1, k2: 1, k3: 1 } };
+        state = { activeTab: 'cart', checked: { k1: true, k2: false, k3: false, k4: false }, qty: { k1: 1, k2: 1, k3: 1, k4: 1 } };
       } else if (stateName === 'empty') {
         state = { activeTab: 'cart', checked: {}, qty: {} };
       }
     }
 
     function getAllProducts() {
-      return [...SCENE_CONFIG.items, ...SCENE_CONFIG.addonItems];
+      return [...SCENE_CONFIG.items, ...SCENE_CONFIG.swapItems, ...SCENE_CONFIG.addonItems];
     }
 
     function calcCartSummary() {
@@ -119,14 +133,54 @@
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
     function renderBlockCartHeader(summary) {
       return (
-        '<div data-ddmc-block="CartHeader" class="shrink-0 bg-card border-b flex flex-col">' +
+        '<div data-ddmc-block="CartHeader" class="shrink-0 bg-card flex flex-col">' +
           DDMC.statusBar('dark') +
-          '<div class="flex items-center justify-between px-12 pb-8">' +
-            '<div class="flex items-center gap-16">' +
-              '<button type="button" onclick="handleCartTab(\'cart\')" class="' + (state.activeTab === 'cart' ? 'type-header-18 text-primary' : 'type-standard-16 text-secondary') + '">购物车(' + summary.totalCount + ')</button>' +
-              '<button type="button" onclick="handleCartTab(\'frequent\')" class="' + (state.activeTab === 'frequent' ? 'type-header-18 text-primary' : 'type-standard-16 text-secondary') + '">我常买</button>' +
+          '<div class="px-12 pb-4 flex items-center gap-3">' +
+            '<span class="type-standard-10 text-secondary truncate">' + SCENE_CONFIG.addressText + ' &gt;</span>' +
+          '</div>' +
+          '<div class="flex items-center justify-between px-12 pb-6">' +
+            '<div class="flex items-center gap-12">' +
+              '<button type="button" onclick="handleCartTab(\'cart\')" class="' + (state.activeTab === 'cart' ? 'type-header-18 text-primary' : 'type-standard-14 text-secondary') + '">购物车(' + summary.totalCount + ')</button>' +
+              '<button type="button" onclick="handleCartTab(\'frequent\')" class="flex items-center gap-4 ' + (state.activeTab === 'frequent' ? 'type-header-18 text-primary' : 'type-standard-14 text-secondary') + '">' +
+                '<span>我常买</span>' +
+                '<span class="type-header-10 px-4 py-2 rounded-full ddmc-promo-pill-red">2件降价</span>' +
+              '</button>' +
             '</div>' +
-            '<span class="type-standard-11 text-tertiary">' + SCENE_CONFIG.stationText + '</span>' +
+            '<div class="flex items-center gap-9 type-standard-12 text-secondary">' +
+              '<button type="button" onclick="DDMC.toast(\'查看3张可用优惠券\')">优惠券(3)</button>' +
+              '<button type="button" onclick="DDMC.toast(\'进入购物车批量管理\')">管理</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="px-9 pb-8">' +
+            '<button type="button" onclick="DDMC.toast(\'进入绿卡会员开通页\')" class="ddmc-vip-strip rounded-8 px-9 py-6 w-full flex items-center justify-between">' +
+              '<span class="type-header-11">开通绿卡会员，本单预计多省 ' + SCENE_CONFIG.vipExtraSave + ' 元</span>' +
+              '<span class="type-header-11 shrink-0">去看看 &gt;</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderCartRow(item) {
+      const checked = !!state.checked[item.id];
+      const q = state.qty[item.id] || 0;
+      return (
+        '<div class="flex items-center gap-8 py-6 border-b">' +
+          '<button type="button" onclick="handleToggleCartItem(\'' + item.id + '\')" class="shrink-0">' + DDMC.icon(checked ? 'circle-Check' : 'Check 1', 20, checked ? 'icon-brand' : 'icon-tertiary') + '</button>' +
+          '<img src="' + item.image + '" alt="" class="rounded-8 shrink-0" style="width:68px;height:68px;object-fit:cover;background:var(--cart-item-group-image-overlay);" />' +
+          '<div class="flex flex-col flex-1 min-w-0 justify-between gap-3">' +
+            '<div class="flex items-center gap-4 min-w-0">' +
+              (item.badge ? '<span class="type-header-10 px-3 rounded-3 shrink-0 ddmc-promo-pill-pink">' + item.badge + '</span>' : '') +
+              '<span class="type-header-12 text-primary truncate">' + item.title + '</span>' +
+            '</div>' +
+            '<span class="type-standard-10 text-tertiary truncate">' + (item.spec || '产地直采') + '</span>' +
+            '<div class="flex items-center justify-between gap-4">' +
+              '<div class="flex flex-col">' +
+                DDMC.price(item.price, { size: 'compact', originalPrice: item.originalPrice }) +
+                (item.estPrice ? '<span class="type-standard-10 text-price">¥' + item.estPrice + ' 预估到手价</span>' : '') +
+              '</div>' +
+              DDMC.stepper({ count: q, onMinusAttr: 'onclick="handleCartStep(\'' + item.id + '\',-1)"', onPlusAttr: 'onclick="handleCartStep(\'' + item.id + '\',1)"' }) +
+            '</div>' +
           '</div>' +
         '</div>'
       );
@@ -140,39 +194,55 @@
             '<div class="bg-card rounded-card p-24 flex flex-col items-center gap-9 text-center">' +
               '<span class="type-header-16 text-primary">购物车还是空的</span>' +
               '<span class="type-standard-12 text-tertiary">去逛逛当季鲜果或复购常买好物吧</span>' +
-              '<button type="button" onclick="handleCartStep(\'k1\', 1)" class="ddmc-btn ddmc-btn--primary ddmc-btn--large">一键加购热销草莓</button>' +
+              '<button type="button" onclick="handleCartStep(\'k2\', 1)" class="ddmc-btn ddmc-btn--primary ddmc-btn--large">一键加购热销草莓</button>' +
             '</div>' +
           '</div>'
         );
       }
+
+      const firstGroup = activeItems.slice(0, 1);
+      const secondGroup = activeItems.slice(1);
+
       return (
-        '<div data-ddmc-block="CartItemGroup" class="p-9 flex flex-col gap-9">' +
-          '<div class="bg-card rounded-card p-12 flex flex-col gap-9">' +
-            '<div class="flex items-center justify-between pb-6 border-b">' +
-              '<div class="flex items-center gap-6">' +
-                '<span class="type-header-10 text-inverse px-4 py-2 rounded-3" style="background:var(--color-price-default);">满减</span>' +
-                '<span class="type-standard-12 text-primary">' + (parseFloat(summary.diffPromo) > 0 ? '再买 ¥' + summary.diffPromo + ' 可减 ¥' + SCENE_CONFIG.promoDiscount : '已满足满39减8，自动抵扣 ¥8') + '</span>' +
-              '</div>' +
-              '<button type="button" onclick="DDMC.openSheet(\'addon-sheet\')" class="type-header-12 text-price">去凑单 &gt;</button>' +
-            '</div>' +
-            activeItems.map(item => {
-              const checked = !!state.checked[item.id];
-              const q = state.qty[item.id] || 0;
-              return (
-                '<div class="flex items-center gap-8 py-6 border-b">' +
-                  '<button type="button" onclick="handleToggleCartItem(\'' + item.id + '\')" class="shrink-0">' + DDMC.icon(checked ? 'circle-Check' : 'Check 1', 24, checked ? 'icon-brand' : 'icon-tertiary') + '</button>' +
-                  '<img src="' + item.image + '" alt="" class="rounded-8 shrink-0" style="width:72px;height:72px;object-fit:cover;" />' +
-                  '<div class="flex flex-col flex-1 min-w-0 justify-between gap-4">' +
-                    '<span class="type-header-14 text-primary truncate">' + item.title + '</span>' +
-                    '<span class="type-standard-11 text-tertiary">' + (item.spec || '产地直采') + '</span>' +
-                    '<div class="flex items-center justify-between">' +
-                      DDMC.price(item.price, { size: 'cart' }) +
-                      DDMC.stepper({ count: q, onMinusAttr: 'onclick="handleCartStep(\'' + item.id + '\',-1)"', onPlusAttr: 'onclick="handleCartStep(\'' + item.id + '\',1)"' }) +
-                    '</div>' +
+        '<div data-ddmc-block="CartItemGroup" class="p-9 flex flex-col gap-8">' +
+          '<div class="bg-card rounded-card p-9 flex flex-col gap-6">' +
+            DDMC.promoStrip({ tag: '满赠活动', text: '已满29元，可获得免费赠品', actionText: '选择赠品 >', onActionAttr: 'onclick="DDMC.toast(\'已自动加入满赠好礼\')"' }) +
+            DDMC.promoStrip({
+              tag: '全场换购',
+              text: parseFloat(summary.diffPromo) > 0 ? '满39元享超值换购，还差¥' + summary.diffPromo : '已满39元，以下好物享7折起换购',
+              actionText: '去凑单 >',
+              onActionAttr: 'onclick="DDMC.openSheet(\'addon-sheet\')"'
+            }) +
+            '<div class="grid grid-cols-4 gap-6 py-4 border-b">' +
+              SCENE_CONFIG.swapItems.map(sw => (
+                '<div class="flex flex-col gap-3 min-w-0">' +
+                  '<div class="relative rounded-6 overflow-hidden w-full" style="aspect-ratio:1/1;background:var(--cart-item-group-image-overlay);">' +
+                    '<img src="' + sw.image + '" alt="" class="w-full h-full object-cover" />' +
+                    '<span class="absolute top-0 right-0 px-3 rounded-3 type-header-10 ddmc-promo-pill-red">' + sw.badge + '</span>' +
+                  '</div>' +
+                  '<span class="type-standard-10 text-primary truncate">' + sw.title + '</span>' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    DDMC.price(sw.price, { size: 'compact' }) +
+                    DDMC.cartButton({ size: 'small', count: state.qty[sw.id] || 0, onClickAttr: 'onclick="handleCartStep(\'' + sw.id + '\',1)"' }) +
                   '</div>' +
                 '</div>'
-              );
-            }).join('') +
+              )).join('') +
+            '</div>' +
+            firstGroup.map(renderCartRow).join('') +
+            DDMC.promoStrip({ tag: '全场满赠', text: '满40元，赠以下商品（赠完即止）', actionText: '查看活动 >', onActionAttr: 'onclick="DDMC.toast(\'满40元自动随单赠送\')"', tone: 'pink' }) +
+            '<div class="flex items-center gap-8 py-4 border-b">' +
+              '<span class="shrink-0" style="width:20px;"></span>' +
+              '<img src="' + SCENE_CONFIG.giftItem.image + '" alt="" class="rounded-6 shrink-0" style="width:52px;height:52px;object-fit:cover;" />' +
+              '<div class="flex flex-col flex-1 min-w-0 gap-2">' +
+                '<div class="flex items-center gap-4"><span class="type-header-10 px-3 rounded-3 ddmc-promo-pill-pink">赠品</span><span class="type-standard-12 text-primary truncate">' + SCENE_CONFIG.giftItem.title + '</span></div>' +
+                '<div class="flex items-center justify-between">' +
+                  DDMC.price(SCENE_CONFIG.giftItem.price, { size: 'compact', unit: '/份', originalPrice: SCENE_CONFIG.giftItem.originalPrice }) +
+                  '<span class="type-standard-11 text-tertiary">x1</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            DDMC.promoStrip({ tag: '满折', text: '满3件立享8折，已享8折优惠', actionText: '查看活动 >', onActionAttr: 'onclick="DDMC.openSheet(\'estimate-sheet\')"' }) +
+            secondGroup.map(renderCartRow).join('') +
           '</div>' +
         '</div>'
       );
@@ -246,7 +316,7 @@
         (state.activeTab === 'cart' && summary.totalCount > 0
           ? '<div data-ddmc-block="CartSettleBar" class="shrink-0 bg-card border-t px-12 py-6 flex items-center justify-between">' +
               '<button type="button" onclick="handleToggleAllCart()" class="flex items-center gap-6">' +
-                DDMC.icon(summary.allChecked ? 'circle-Check' : 'Check 1', 24, summary.allChecked ? 'icon-brand' : 'icon-tertiary') +
+                DDMC.icon(summary.allChecked ? 'circle-Check' : 'Check 1', 20, summary.allChecked ? 'icon-brand' : 'icon-tertiary') +
                 '<span class="type-standard-14 text-primary">全选</span>' +
               '</button>' +
               '<div class="flex items-center gap-9">' +
@@ -254,7 +324,7 @@
                   '<div class="flex items-baseline gap-3"><span class="type-standard-12 text-primary">合计:</span>' + DDMC.price(summary.finalTotal, { size: 'card' }) + '</div>' +
                   '<span class="type-standard-10 text-price">' + (parseFloat(summary.discount) > 0 ? '已减 ¥' + summary.discount + ' · 明细 >' : '还差 ¥' + summary.diffShip + ' 免运费') + '</span>' +
                 '</button>' +
-                '<button type="button" onclick="handleCartCheckout()" ' + (summary.checkedCount === 0 ? 'disabled' : '') + ' class="ddmc-btn ddmc-btn--danger ddmc-btn--xlarge" style="min-width:var(--cart-settle-bar-button-width);">去结算(' + summary.checkedCount + ')</button>' +
+                '<button type="button" onclick="handleCartCheckout()" ' + (summary.checkedCount === 0 ? 'disabled' : '') + ' class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge" style="min-width:var(--cart-settle-bar-button-width);">去结算(' + summary.checkedCount + ')</button>' +
               '</div>' +
             '</div>'
           : '') +

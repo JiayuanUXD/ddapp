@@ -1,53 +1,91 @@
     // =========================================================================
-    // 场景母版：home（首页主频道 · 定位搜索/金刚位/今日疯抢/品质之爱/双列猜你喜欢）
+    // 场景母版：home（首页主频道 · 实拍氛围头图/心智专区/10格实拍金刚位/出游横幅/今日疯抢补贴卡/双列流）
     // 对应 Figma：首页 (25699:12981) / 首页-上滑后 (25699:12513) / 金刚位左滑 (25699:15296) / 首页弹窗 (25699:19402) / 选择地址 (25699:55933)
     // 三段式结构：1. 数据配置区 → 2. 状态机与交互区 → 3. 独立楼层渲染区
     // =========================================================================
 
     // 【第 1 段：场景数据与文案配置区】
     const SCENE_CONFIG = {
-      searchHotWord: '有机高山小台农芒果',
+      searchHotWord: '有机鸡蛋',
+      heroImage: DDMC.media('home-hero'),
+      outingBannerImage: DDMC.media('home-outing-banner'),
       addresses: [
-        { id: 'a1', title: '静安嘉里中心 2号楼', detail: '南京西路1266号 · 29分钟达', tag: '公司' },
-        { id: 'a2', title: '仁恒河滨花园 18栋', detail: '长宁区水城南路 · 28分钟达', tag: '家' },
-        { id: 'a3', title: '张江科学城软件园', detail: '浦东新区博云路 · 35分钟达', tag: '常用' }
+        { id: 'a1', title: '张江创意工坊·集镇站', detail: '浦东新区申江路5005号 · 29分钟达', tag: '公司' },
+        { id: 'a2', title: '静安嘉里中心 2号楼', detail: '南京西路1266号 · 28分钟达', tag: '常用' },
+        { id: 'a3', title: '仁恒河滨花园 18栋', detail: '长宁区水城南路 · 30分钟达', tag: '家' }
+      ],
+      featureStrips: [
+        { label: '寻味中国', image: DDMC.media('home-tab-1') },
+        { label: '有机汇', image: DDMC.media('home-tab-2') },
+        { label: '澳洲直达', image: DDMC.media('home-tab-3') },
+        { label: '配料干净', image: DDMC.media('home-tab-4') },
+        { label: '低卡减脂', image: DDMC.media('home-tab-5') }
       ],
       iconGridPages: [
         [
-          { label: '蔬菜豆制品', glyph: '🥬', badge: '' },
-          { label: '肉禽蛋', glyph: '🥩', badge: '' },
-          { label: '水产海鲜', glyph: '🦐', badge: '鲜活' },
-          { label: '水果鲜花', glyph: '🍓', badge: '直降' },
-          { label: '乳品烘焙', glyph: '🥐', badge: '' },
-          { label: '熟食卤味', glyph: '🍗', badge: '' },
-          { label: '快手菜', glyph: '🍲', badge: '新品' },
-          { label: '粮油调味', glyph: '🌾', badge: '' },
-          { label: '酒水饮料', glyph: '🧃', badge: '' },
-          { label: '火锅到家', glyph: '🫕', badge: '热卖' }
+          { label: '蔬菜豆制品', image: DDMC.media('cat-veg'), badge: '' },
+          { label: '肉禽蛋', image: DDMC.media('cat-meat'), badge: '' },
+          { label: '水产海鲜', image: DDMC.media('cat-seafood'), badge: '鲜活' },
+          { label: '水果鲜花', image: DDMC.media('cat-fruit'), badge: '直降' },
+          { label: '乳品烘焙', image: DDMC.media('cat-dairy'), badge: '' },
+          { label: '熟食卤味', image: DDMC.media('cat-deli'), badge: '' },
+          { label: '快手菜', image: DDMC.media('cat-quick'), badge: '新品' },
+          { label: '粮油调味', image: DDMC.media('cat-grain'), badge: '' },
+          { label: '酒水饮料', image: DDMC.media('cat-drink'), badge: '' },
+          { label: '火锅到家', image: DDMC.media('cat-hotpot'), badge: '热卖' }
         ],
         [
-          { label: '保萝工坊', glyph: '🍞', badge: '自营' },
-          { label: '蔡长青', glyph: '🥘', badge: '' },
-          { label: '宝妈严选', glyph: '🍼', badge: '安心' },
-          { label: '低GI轻食', glyph: '🥗', badge: '' },
-          { label: '清洁洗护', glyph: '🧴', badge: '' }
+          { label: '速食冻品', image: DDMC.media('cat-frozen'), badge: '热卖' },
+          { label: '个护清洁', image: DDMC.media('cat-clean'), badge: '' },
+          { label: '保萝工坊', image: DDMC.media('bakery'), badge: '自营' },
+          { label: '鲜活水产', image: DDMC.media('shrimp'), badge: '' },
+          { label: '低糖乳品', image: DDMC.media('yogurt'), badge: '安心' },
+          { label: '时令鲜果', image: DDMC.media('strawberry'), badge: '' },
+          { label: '澳洲直达', image: DDMC.media('steak'), badge: '' },
+          { label: '有机菜场', image: DDMC.media('greens'), badge: '' },
+          { label: '鲜嫩菌菇', image: DDMC.media('enoki'), badge: '' },
+          { label: '全部分类', image: DDMC.media('cat-veg'), badge: '' }
         ]
       ],
       frenzyItems: [
-        { id: 'hf1', title: '鲜活青壳基围虾 250g', price: '16.9', originalPrice: '24.9', image: DDMC.media('shrimp', { glyph: '🦐', tone: 'blue' }) },
-        { id: 'hf2', title: '保萝工坊黄油可颂', price: '9.9', originalPrice: '14.8', image: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }) },
-        { id: 'hf3', title: '崇明有机鸡毛菜 300g', price: '5.9', originalPrice: '8.9', image: DDMC.media('greens', { glyph: '🥬', tone: 'green' }) }
+        { id: 'hf1', title: '鲜活青壳基围虾', price: '16.9', originalPrice: '24.9', image: DDMC.media('shrimp') },
+        { id: 'hf2', title: '保萝工坊黄油可颂', price: '9.9', originalPrice: '14.8', image: DDMC.media('bakery') },
+        { id: 'hf3', title: '崇明有机鸡毛菜', price: '5.9', originalPrice: '8.9', image: DDMC.media('greens') }
       ],
       feedTabs: [
         { key: 'all', label: '猜你喜欢', sub: '精选推荐' },
-        { key: 'fresh', label: '时令尝鲜', sub: '产地直采' },
+        { key: 'fresh', label: '时令新品', sub: '产地直采' },
         { key: 'brand', label: '自有品牌', sub: '口碑爆款' }
       ],
       feedProducts: [
-        { id: 'hp1', tab: 'fresh', title: '丹东红颜奶油草莓 约300g/盒', benefit: '大棚现摘｜奶香爆汁', mktTag: '满39减8', price: '19.9', originalPrice: '26.8', unit: '/盒', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
-        { id: 'hp2', tab: 'brand', title: '原切安格斯眼肉牛排 200g', benefit: '谷饲120天｜大理石纹清晰', mktTag: '叮咚王牌', price: '39.9', originalPrice: '58.0', unit: '/份', image: DDMC.media('steak', { glyph: '🥩', tone: 'red' }) },
-        { id: 'hp3', tab: 'fresh', title: '云南高山蓝莓 125g(18mm+)', benefit: '脆甜果粉足｜冷链直达', mktTag: '特价', price: '14.8', originalPrice: '21.9', unit: '/盒', image: DDMC.media('blueberry', { glyph: '🫐', tone: 'purple' }) },
-        { id: 'hp4', tab: 'brand', title: '深海鲜活珍珠龙胆石斑鱼 500g', benefit: '现杀去鳞｜肉质Q弹鲜甜', mktTag: '鲜活到家', price: '36.9', originalPrice: '48.0', unit: '/条', image: DDMC.media('grouper', { glyph: '🐟', tone: 'blue' }) }
+        {
+          id: 'hp1', tab: 'fresh', cornerBadge: '新品', titleTag: '产地直采',
+          title: '丹东红颜奶油草莓 约300g/盒', benefit: '大棚现摘 | 奶香浓郁爆汁',
+          tags: [{ label: '满39减8', tone: 'pink' }, { label: '明日达', tone: 'green' }],
+          rankText: '时令草莓热销榜第1名',
+          price: '19.9', originalPrice: '26.8', unit: '/盒', image: DDMC.media('strawberry')
+        },
+        {
+          id: 'hp2', tab: 'brand', cornerBadge: '热卖', titleTag: '叮咚王牌',
+          title: '原切安格斯眼肉牛排 200g', benefit: '谷饲120天 | 大理石纹清晰',
+          tags: [{ label: '特惠 省18元', tone: 'pink' }],
+          rankText: '口碑牛排榜第2名',
+          price: '39.9', originalPrice: '58.0', unit: '/份', image: DDMC.media('steak')
+        },
+        {
+          id: 'hp3', tab: 'fresh', cornerBadge: '', titleTag: '',
+          title: '云南高山蓝莓 125g(18mm+)', benefit: '脆甜果粉足 | 冷链直达',
+          tags: [{ label: '特价', tone: 'pink' }, { label: '坏果包赔', tone: 'green' }],
+          rankText: '浆果复购榜第1名',
+          price: '14.8', originalPrice: '21.9', unit: '/盒', image: DDMC.media('blueberry')
+        },
+        {
+          id: 'hp4', tab: 'brand', cornerBadge: '鲜活', titleTag: '自营',
+          title: '深海鲜活珍珠龙胆石斑鱼 500g', benefit: '现杀去鳞 | 肉质Q弹鲜甜',
+          tags: [{ label: '死鱼包退', tone: 'green' }],
+          rankText: '鲜活海产榜第1名',
+          price: '36.9', originalPrice: '48.0', unit: '/条', image: DDMC.media('grouper')
+        }
       ]
     };
 
@@ -58,21 +96,22 @@
       iconPage: 0,
       activeFeedTab: 'all',
       showPromoDialog: false,
+      frenzyCouponClaimed: false,
       cart: { hf1: 1 }
     };
 
     function resetByStateName(stateName) {
       DDMC.closeSheet();
       if (stateName === 'default') {
-        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, cart: { hf1: 1 } };
+        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
       } else if (stateName === 'scrolled') {
-        state = { addressId: 'a1', scrolled: true, iconPage: 0, activeFeedTab: 'fresh', showPromoDialog: false, cart: { hf1: 1, hp1: 1 } };
+        state = { addressId: 'a1', scrolled: true, iconPage: 0, activeFeedTab: 'fresh', showPromoDialog: false, frenzyCouponClaimed: false, cart: { hf1: 1, hp1: 1 } };
       } else if (stateName === 'iconSwiped') {
-        state = { addressId: 'a1', scrolled: false, iconPage: 1, activeFeedTab: 'all', showPromoDialog: false, cart: { hf1: 1 } };
+        state = { addressId: 'a1', scrolled: false, iconPage: 1, activeFeedTab: 'all', showPromoDialog: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
       } else if (stateName === 'promoDialog') {
-        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: true, cart: { hf1: 1 } };
+        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: true, frenzyCouponClaimed: false, cart: { hf1: 1 } };
       } else if (stateName === 'addressSheet') {
-        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, cart: { hf1: 1 } };
+        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
       }
     }
 
@@ -104,6 +143,12 @@
       DDMC.toast('已加入购物车');
     };
 
+    window.handleClaimFrenzyCoupon = function () {
+      state.frenzyCouponClaimed = true;
+      renderView();
+      DDMC.toast('已领取 ¥10 限量补贴券，下单自动抵扣');
+    };
+
     window.handleClosePromoDialog = function (claimed) {
       state.showPromoDialog = false;
       renderView();
@@ -113,27 +158,60 @@
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
     function renderBlockHomeHeader() {
       const addr = SCENE_CONFIG.addresses.find(a => a.id === state.addressId) || SCENE_CONFIG.addresses[0];
+      if (state.scrolled) {
+        return (
+          '<div data-ddmc-block="HomeHeader" class="shrink-0 flex flex-col bg-card border-b">' +
+            DDMC.statusBar('dark') +
+            '<div class="flex items-center gap-8 px-9 pb-8">' +
+              '<div class="flex flex-1 items-center gap-6 rounded-full bg-page" style="height:var(--search-bar-input-height);padding-inline:9px 2px;">' +
+                DDMC.icon('Search', 16, 'icon-primary') +
+                '<span class="type-standard-14 text-secondary flex-1 truncate">' + SCENE_CONFIG.searchHotWord + '</span>' +
+                '<button type="button" onclick="DDMC.toast(\'正在搜索：' + SCENE_CONFIG.searchHotWord + '\')" class="rounded-full type-standard-12 text-inverse flex items-center justify-center shrink-0" style="width:var(--search-bar-btn-width);height:var(--search-bar-btn-height);background:var(--search-bar-btn-bg);">搜索</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
       return (
-        '<div data-ddmc-block="HomeHeader" class="shrink-0 flex flex-col ' + (state.scrolled ? 'bg-card border-b' : '') + '" style="' + (state.scrolled ? '' : 'background:var(--color-bg-brand);') + '">' +
-          DDMC.statusBar(state.scrolled ? 'dark' : 'light') +
-          (state.scrolled
-            ? ''
-            : '<div class="flex items-center justify-between px-12 pb-6">' +
-                '<button type="button" onclick="DDMC.openSheet(\'address-sheet\')" class="flex items-center gap-4 min-w-0">' +
-                  DDMC.icon('Location', 16, 'icon-inverse') +
-                  '<span class="type-header-14 text-inverse truncate">' + addr.title + '</span>' +
-                  DDMC.icon('Down 2', 12, 'icon-inverse') +
-                '</button>' +
-                '<div class="flex items-center gap-12 shrink-0">' +
-                  '<button type="button" onclick="DDMC.toast(\'打开扫一扫\')" class="flex" aria-label="扫一扫">' + DDMC.icon('Scanner', 24, 'icon-inverse') + '</button>' +
-                  '<button type="button" onclick="DDMC.toast(\'打开消息中心\')" class="flex" aria-label="消息">' + DDMC.icon('Bell', 24, 'icon-inverse') + '</button>' +
-                '</div>' +
-              '</div>') +
-          '<div class="flex items-center gap-9 px-9 pb-8">' +
-            '<div class="flex flex-1 items-center gap-6 rounded-full ' + (state.scrolled ? 'bg-page' : 'bg-card') + '" style="height:var(--search-bar-input-height);padding-inline:9px 2px;">' +
-              DDMC.icon('Search', 16, 'icon-primary') +
-              '<span class="type-standard-14 text-secondary flex-1 truncate">' + SCENE_CONFIG.searchHotWord + '</span>' +
-              '<button type="button" onclick="DDMC.toast(\'正在搜索：' + SCENE_CONFIG.searchHotWord + '\')" class="rounded-full type-standard-12 text-inverse flex items-center justify-center shrink-0" style="width:var(--search-bar-btn-width);height:var(--search-bar-btn-height);background:var(--search-bar-btn-bg);">搜索</button>' +
+        '<div data-ddmc-block="HomeHeader" class="relative shrink-0 overflow-hidden">' +
+          '<img src="' + SCENE_CONFIG.heroImage + '" alt="" class="absolute inset-0 w-full h-full object-cover" />' +
+          '<div class="absolute inset-0 ddmc-hero-scrim"></div>' +
+          '<div class="ddmc-image-dim"></div>' +
+          '<div class="relative flex flex-col pb-12">' +
+            DDMC.statusBar('light') +
+            '<div class="flex items-center justify-between px-12 pb-6">' +
+              '<button type="button" onclick="DDMC.openSheet(\'address-sheet\')" class="flex items-center gap-4 min-w-0">' +
+                DDMC.icon('Location', 16, 'icon-inverse') +
+                '<span class="type-header-14 text-inverse truncate">' + addr.title + '</span>' +
+                DDMC.icon('Down 2', 12, 'icon-inverse') +
+              '</button>' +
+              '<div class="flex items-center gap-12 shrink-0">' +
+                '<button type="button" onclick="DDMC.toast(\'打开扫一扫\')" class="flex" aria-label="扫一扫">' + DDMC.icon('Scanner', 20, 'icon-inverse') + '</button>' +
+                '<button type="button" onclick="DDMC.toast(\'打开消息中心\')" class="flex" aria-label="消息">' + DDMC.icon('Bell', 20, 'icon-inverse') + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-8 px-9 pb-8">' +
+              '<div class="flex flex-1 items-center gap-6 rounded-full bg-card" style="height:var(--search-bar-input-height);padding-inline:9px 2px;">' +
+                DDMC.icon('Search', 16, 'icon-primary') +
+                '<span class="type-standard-14 text-secondary flex-1 truncate">' + SCENE_CONFIG.searchHotWord + '</span>' +
+                '<button type="button" onclick="DDMC.toast(\'正在搜索：' + SCENE_CONFIG.searchHotWord + '\')" class="rounded-full type-standard-12 text-inverse flex items-center justify-center shrink-0" style="width:var(--search-bar-btn-width);height:var(--search-bar-btn-height);background:var(--search-bar-btn-bg);">搜索</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between px-12 pb-6">' +
+              '<div class="flex items-center gap-6">' +
+                '<span class="type-header-14 text-inverse">叮咚买菜 · 品质之爱</span>' +
+                '<span class="type-header-10 px-4 py-2 rounded-full ddmc-promo-pill-red">天天满免邮</span>' +
+              '</div>' +
+              '<span class="type-standard-10 text-inverse" style="opacity:0.86;">29分钟鲜活到家</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-5 gap-6 px-9 pb-6">' +
+              SCENE_CONFIG.featureStrips.map(f => (
+                '<button type="button" onclick="DDMC.toast(\'进入「' + f.label + '」专区\')" class="bg-card rounded-8 p-4 flex flex-col items-center gap-3">' +
+                  '<span class="type-header-10 text-primary truncate w-full text-center">' + f.label + '</span>' +
+                  '<img src="' + f.image + '" alt="" class="rounded-6 w-full object-cover" style="aspect-ratio:1/1;" />' +
+                '</button>'
+              )).join('') +
             '</div>' +
           '</div>' +
         '</div>'
@@ -143,24 +221,37 @@
     function renderBlockIconGrid() {
       const icons = SCENE_CONFIG.iconGridPages[state.iconPage] || SCENE_CONFIG.iconGridPages[0];
       return (
-        '<div data-ddmc-block="HomeIconGrid" class="px-9">' +
-          '<div class="bg-card rounded-card p-12 flex flex-col gap-9">' +
-            '<div class="grid grid-cols-5 gap-8">' +
-              icons.map(ic => (
-                '<button type="button" onclick="DDMC.toast(\'进入「' + ic.label + '」频道\')" class="flex flex-col items-center gap-4 relative">' +
-                  '<div class="rounded-12 bg-page flex items-center justify-center" style="width:44px;height:44px;">' +
-                    '<span class="type-header-20">' + ic.glyph + '</span>' +
-                  '</div>' +
-                  (ic.badge ? '<span class="absolute type-header-10 text-inverse px-3 rounded-full" style="top:-4px;right:0;background:var(--color-price-default);">' + ic.badge + '</span>' : '') +
-                  '<span class="type-standard-11 text-primary truncate w-full text-center">' + ic.label + '</span>' +
-                '</button>'
-              )).join('') +
-            '</div>' +
-            '<div class="flex items-center justify-center gap-6">' +
-              '<button type="button" onclick="handleToggleIconPage(0)" class="rounded-full" style="width:' + (state.iconPage === 0 ? '18px' : '6px') + ';height:4px;background:' + (state.iconPage === 0 ? 'var(--color-brand-default)' : 'var(--color-border-button)') + ';"></button>' +
-              '<button type="button" onclick="handleToggleIconPage(1)" class="rounded-full" style="width:' + (state.iconPage === 1 ? '18px' : '6px') + ';height:4px;background:' + (state.iconPage === 1 ? 'var(--color-brand-default)' : 'var(--color-border-button)') + ';"></button>' +
-            '</div>' +
+        '<div data-ddmc-block="HomeIconGrid" class="bg-card rounded-t-card px-9 pt-12 pb-9 flex flex-col gap-9 relative" style="margin-top:calc(-1 * var(--space-9));">' +
+          '<div class="grid grid-cols-5 gap-8">' +
+            icons.map(ic => (
+              '<button type="button" onclick="DDMC.toast(\'进入「' + ic.label + '」频道\')" class="flex flex-col items-center gap-3 relative">' +
+                '<div class="flex items-center justify-center overflow-hidden rounded-8" style="width:44px;height:44px;">' +
+                  '<img src="' + ic.image + '" alt="" class="w-full h-full object-contain" />' +
+                '</div>' +
+                (ic.badge ? '<span class="absolute type-header-10 px-3 rounded-full ddmc-promo-pill-red" style="top:-3px;right:0;">' + ic.badge + '</span>' : '') +
+                '<span class="type-standard-11 text-primary truncate w-full text-center">' + ic.label + '</span>' +
+              '</button>'
+            )).join('') +
           '</div>' +
+          '<div class="flex items-center justify-center gap-6">' +
+            '<button type="button" onclick="handleToggleIconPage(0)" class="rounded-full" style="width:' + (state.iconPage === 0 ? '18px' : '6px') + ';height:4px;background:' + (state.iconPage === 0 ? 'var(--color-brand-default)' : 'var(--color-border-button)') + ';"></button>' +
+            '<button type="button" onclick="handleToggleIconPage(1)" class="rounded-full" style="width:' + (state.iconPage === 1 ? '18px' : '6px') + ';height:4px;background:' + (state.iconPage === 1 ? 'var(--color-brand-default)' : 'var(--color-border-button)') + ';"></button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderBlockOutingBanner() {
+      return (
+        '<div data-ddmc-block="HomePromoBanner" class="px-9">' +
+          '<button type="button" onclick="DDMC.toast(\'进入「一站购齐出游食材」会场\')" class="relative w-full rounded-card overflow-hidden flex items-center text-left" style="height:82px;">' +
+            '<img src="' + SCENE_CONFIG.outingBannerImage + '" alt="" class="absolute inset-0 w-full h-full object-cover" />' +
+            '<div class="ddmc-image-dim"></div>' +
+            '<div class="relative flex flex-col gap-4 px-12">' +
+              '<span class="type-header-16 text-inverse">一站购齐出游食材</span>' +
+              '<span class="type-header-10 px-6 py-2 rounded-full self-start ddmc-vip-cta">春日踏青 满69减15 &gt;</span>' +
+            '</div>' +
+          '</button>' +
         '</div>'
       );
     }
@@ -172,20 +263,33 @@
             '<div class="flex items-center justify-between">' +
               '<div class="flex items-center gap-6">' +
                 '<span class="type-header-16 text-primary">今日疯抢</span>' +
-                '<span class="type-header-10 text-inverse px-4 py-2 rounded-3" style="background:var(--color-price-default);">10点场</span>' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="type-header-10 px-3 py-2 rounded-3 ddmc-promo-pill-red">04</span>' +
+                  '<span class="type-header-10 text-price">:</span>' +
+                  '<span class="type-header-10 px-3 py-2 rounded-3 ddmc-promo-pill-red">45</span>' +
+                  '<span class="type-header-10 text-price">:</span>' +
+                  '<span class="type-header-10 px-3 py-2 rounded-3 ddmc-promo-pill-red">25</span>' +
+                '</div>' +
               '</div>' +
-              '<span class="type-standard-12 text-tertiary flex items-center gap-2">更多' + DDMC.icon('Right 2', 12, 'icon-tertiary') + '</span>' +
+              '<span class="type-standard-11 text-tertiary flex items-center gap-2">低至¥2.8/个' + DDMC.icon('Right 2', 12, 'icon-tertiary') + '</span>' +
             '</div>' +
-            '<div class="grid grid-cols-3 gap-6">' +
+            '<div class="grid grid-cols-4 gap-6">' +
+              '<button type="button" onclick="handleClaimFrenzyCoupon()" class="ddmc-frenzy-coupon-card rounded-8 p-6 flex flex-col items-center justify-between text-center gap-4">' +
+                '<span class="type-header-10">限量补贴</span>' +
+                '<div class="flex items-baseline"><span class="type-header-11">¥</span><span class="type-price-20">10</span></div>' +
+                '<span class="type-standard-10">满49立减</span>' +
+                '<span class="rounded-full px-6 py-2 type-header-10 ddmc-promo-pill-red">' + (state.frenzyCouponClaimed ? '已领取' : '抢补贴') + '</span>' +
+              '</button>' +
               SCENE_CONFIG.frenzyItems.map(item => (
-                '<div class="flex flex-col gap-4 min-w-0">' +
+                '<button type="button" onclick="handleHomeAddCart(\'' + item.id + '\')" class="flex flex-col items-center gap-3 min-w-0 text-center">' +
                   '<div class="rounded-8 overflow-hidden w-full" style="aspect-ratio:1/1;background:var(--cart-item-group-image-overlay);"><img src="' + item.image + '" alt="" class="w-full h-full object-cover" /></div>' +
-                  '<span class="type-header-12 text-primary truncate">' + item.title + '</span>' +
-                  '<div class="flex items-center justify-between">' +
+                  '<span class="type-standard-10 text-primary truncate w-full">' + item.title + '</span>' +
+                  '<div class="flex items-center justify-center gap-2">' +
                     DDMC.price(item.price, { size: 'compact' }) +
-                    DDMC.cartButton({ size: 'small', count: state.cart[item.id] || 0, onClickAttr: 'onclick="handleHomeAddCart(\'' + item.id + '\')"' }) +
+                    '<span class="type-header-10 px-3 rounded-3 ddmc-promo-pill-red">抢</span>' +
                   '</div>' +
-                '</div>'
+                  '<span class="type-strike-10 text-tertiary line-through">¥' + item.originalPrice + '</span>' +
+                '</button>'
               )).join('') +
             '</div>' +
           '</div>' +
@@ -197,34 +301,23 @@
       const list = SCENE_CONFIG.feedProducts.filter(p => state.activeFeedTab === 'all' || p.tab === state.activeFeedTab);
       return (
         '<div data-ddmc-block="ProductWaterfall" class="px-9 pb-16 flex flex-col gap-9">' +
-          '<div class="flex items-center justify-around">' +
+          '<div class="grid grid-cols-3 gap-8 pt-4">' +
             SCENE_CONFIG.feedTabs.map(t => {
               const active = state.activeFeedTab === t.key;
               return (
-                '<button type="button" onclick="handleSelectFeedTab(\'' + t.key + '\')" class="flex flex-col items-center gap-2">' +
+                '<button type="button" onclick="handleSelectFeedTab(\'' + t.key + '\')" class="flex flex-col items-center gap-3">' +
                   '<span class="' + (active ? 'type-header-16 text-brand' : 'type-header-14 text-primary') + '">' + t.label + '</span>' +
-                  '<span class="type-standard-10 px-6 py-2 rounded-full ' + (active ? 'text-inverse' : 'text-tertiary') + '" style="' + (active ? 'background:var(--color-brand-default);' : '') + '">' + t.sub + '</span>' +
+                  '<span class="type-standard-10 px-8 py-2 rounded-full ' + (active ? 'text-inverse ddmc-promo-pill-green' : 'text-tertiary') + '">' + t.sub + '</span>' +
                 '</button>'
               );
             }).join('') +
           '</div>' +
-          '<div class="grid grid-cols-2 gap-9">' +
-            list.map(item => (
-              '<div class="bg-card rounded-card overflow-hidden flex flex-col">' +
-                '<div class="relative w-full" style="aspect-ratio:1/1;background:var(--cart-item-group-image-overlay);"><img src="' + item.image + '" alt="" class="w-full h-full object-cover" /></div>' +
-                '<div class="p-9 flex flex-col flex-1 justify-between gap-6">' +
-                  '<div class="flex flex-col gap-4">' +
-                    '<p class="type-header-14 text-primary line-clamp-2">' + item.title + '</p>' +
-                    '<span class="type-standard-11 text-tertiary truncate">' + item.benefit + '</span>' +
-                    '<span class="type-standard-10 px-3 rounded-3 self-start" style="background:var(--tag-bg-red-subtle);color:var(--color-price-default);">' + item.mktTag + '</span>' +
-                  '</div>' +
-                  '<div class="flex items-end justify-between mt-3">' +
-                    DDMC.price(item.price, { size: 'card', unit: item.unit, originalPrice: item.originalPrice }) +
-                    DDMC.cartButton({ size: 'large', count: state.cart[item.id] || 0, onClickAttr: 'onclick="handleHomeAddCart(\'' + item.id + '\')"' }) +
-                  '</div>' +
-                '</div>' +
-              '</div>'
-            )).join('') +
+          '<div class="grid grid-cols-2 gap-8">' +
+            list.map(item => DDMC.richProductCard(item, {
+              layout: 'grid',
+              cartCount: state.cart[item.id] || 0,
+              onAddAttr: 'onclick="handleHomeAddCart(\'' + item.id + '\')"'
+            })).join('') +
           '</div>' +
         '</div>'
       );
@@ -234,7 +327,7 @@
       const dialogHtml = state.showPromoDialog
         ? '<div class="absolute inset-0 z-dialog flex items-center justify-center p-24" style="background:var(--color-overlay-mask);">' +
             '<div class="bg-card rounded-18 p-16 w-full flex flex-col items-center gap-12 text-center">' +
-              '<span class="type-header-10 text-inverse px-8 py-2 rounded-full" style="background:var(--color-price-default);">限时专享福利</span>' +
+              '<span class="type-header-10 px-8 py-2 rounded-full ddmc-promo-pill-red">限时专享福利</span>' +
               '<span class="type-header-20 text-primary">送您 ¥15 鲜果满减礼包</span>' +
               '<span class="type-standard-12 text-secondary">满49元立减15元，今日下单立即抵扣</span>' +
               '<button type="button" onclick="handleClosePromoDialog(true)" class="ddmc-btn ddmc-btn--danger ddmc-btn--xlarge ddmc-btn--full">开心收下</button>' +
@@ -269,9 +362,9 @@
 
     function renderView(openSheetId) {
       document.getElementById('app-root').innerHTML =
-        renderBlockHomeHeader() +
-        '<div class="ddmc-page-scroll bg-page flex flex-col gap-9 pt-9">' +
-          (state.scrolled ? '' : renderBlockIconGrid() + renderBlockTodayFrenzy()) +
+        (state.scrolled ? renderBlockHomeHeader() : '') +
+        '<div class="ddmc-page-scroll bg-page flex flex-col gap-9">' +
+          (state.scrolled ? '' : renderBlockHomeHeader() + renderBlockIconGrid() + renderBlockOutingBanner() + renderBlockTodayFrenzy()) +
           renderBlockFeedWaterfall() +
         '</div>' +
         DDMC.tabBar({ activeKey: 'home', cartCount: getTotalCartCount() });

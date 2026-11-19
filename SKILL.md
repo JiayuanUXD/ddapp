@@ -2,7 +2,7 @@
 name: ddapp
 description: Use when the user wants a standalone single-file HTML high-fidelity mobile app prototype, interactive demo, or UI mockup for instant fresh grocery / O2O retail (叮咚买菜、生鲜电商、即时零售、前置仓到家、买菜 App) or general mobile commerce flows—with no repo checkout needed. Trigger on mobile App design & prototyping requests (高保真原型、交互原型、App 页面、移动端 UI、单文件 HTML、可交互 demo、评审稿、mockup、深色/暗黑模式、半屏弹窗/Bottom Sheet、吸底栏、双列瀑布流、金刚区、SKU 规格弹窗、多状态切换) and instant fresh e-commerce scenarios (生鲜首页、时令/大促会场、秒杀、分类导购、搜索浮层与结果页、商详页、购物车/加购/凑单、我常买/复购、结算提单/配送时段预约、订单履约与骑手轨迹、绿卡会员/省钱月卡、个人中心/领券/优惠券、菜谱/一键买齐食材/AI 饮食管家，以及果蔬、肉禽蛋、水产海鲜、乳品烘焙、快手菜等品类活动). Example prompts: "帮我搭个…原型，能发给同事看", "画一个生鲜秒杀会场/商详/凑单购物车/提单页高保真 demo", "根据这段 PRD 出移动端交互原型，双击就能打开". 产出物是零依赖自包含 .html 文件；若需修改特定业务仓库内的页面配置（如 page.json）或走项目工程构建流程，不要用本技能。
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # ddapp · 叮咚移动端高保真原型生成技能
@@ -26,7 +26,7 @@ metadata:
 - `references/01-design-tokens.md`：语义颜色、字号排版类、间距白名单（`0/1/2/3/4/6/8/9/12/16/18/24/32px`）、圆角阶梯（`3/6/8/12/18/full`）与暗黑模式 5 条铁律。
 - `references/02-ui-and-biz-specs.md`：`window.DDMC` 内置 API 速查（含 `productImage` / `sceneBanner` / `stepper` / `tabBar`），以及按钮、搜索栏、价格、加购车按钮、商品卡、优惠券、吸底栏、半屏浮层的标准 HTML 代码片段。
 - `references/03-block-and-page-patterns.md`：三大页面骨架（一级页 / 二级页 / 半屏浮层）与高频业务场景的楼层搭配蓝图、新楼层创作规范。
-- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 1810 行之后的业务脚本段**（切勿从第 1 行读取前 1809 行重复底座）。
+- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2088 行之后的业务脚本段**（切勿从第 1 行读取前 2087 行重复底座）。
 - `scripts/new_prototype.py`：**脚手架**。支持 `--list-scenes` 查看全部黄金场景，一条命令从底座 + 场景设计稿拼装新原型（第 3 步用），并会静默检查 `ddapp` 是否有新版本。
 - `scripts/validate_prototype.py`：**交付校验器**。机器裁决零硬编码颜色/间距/圆角/字号、CSS 变量真伪、图标名真伪、零远程资源、状态数 ≥ 3、楼层标记、母版完整性（第 4 步用）。
 - `scripts/update_skill.py`：**版本检查与一键升级器**。支持 `--check` 手动检查更新，直接运行即可从上游仓库一键原地升级当前已安装的 `ddapp`。
@@ -61,7 +61,9 @@ metadata:
 2. **三段式差量修改**（编辑 `<script id="prototype-app-script">`）：
    - **换主题/换商品/改门槛**：优先只改第 1 段 `SCENE_CONFIG` 与商品数组，保留第 3 段设计稿楼层 DOM 零走样；
    - **新增/调整模块**：在第 3 段新增或编辑独立 `renderBlockXxx()` 函数（根节点加 `data-ddmc-block="<BlockName>"`）；
-   - **所有价格**用 `DDMC.price(value, opts)`，**所有加购按钮**用 `DDMC.cartButton(opts)`，**所有生鲜商品/菜谱图**优先用 `DDMC.media(key, fallbackOpts)`（自动注入真实 WebP 实拍图，未命中则回退到 `DDMC.productImage`）；若使用自定义本地图，交付前跑 `python3 <本技能目录>/scripts/inline_images.py <原型.html>` 一键压缩内联；
+   - **所有价格**用 `DDMC.price(value, opts)`，**所有加购按钮**用 `DDMC.cartButton(opts)`，**电商富商卡/活动条/绿卡大卡/粉红神券条**优先直接调用 `DDMC.richProductCard`、`DDMC.promoStrip`、`DDMC.vipBannerCard`、`DDMC.couponBelt`（勿手拼简陋 HTML）；
+   - **所有生鲜商品/金刚位/氛围头图/头像**必须用 `DDMC.media(key, fallbackOpts)`（已内置 61 张官方压缩素材，含 `cat-veg`~`cat-clean` 12 类透明去背图标、`home-hero`、`home-outing-banner`、`home-tab-1`~`5`、`user-avatar` 等），**严禁在金刚位或分类顶栏用灰方块 + 裸 Emoji 敷衍**；若使用自定义本地图，交付前跑 `python3 <本技能目录>/scripts/inline_images.py <原型.html>` 一键压缩内联；
+   - **一级页信息密度红线**：首页/分类/购物车/我的页默认态必须内容饱满，严禁下半屏出现大面积留白（例如购物车默认勾选商品展示真实合计与换购泳道；分类页左侧不少于 8 个类目且右侧含推荐搭配；我的页完整展示 3 合 1 绿卡大卡、神券横条与双行服务宫格）；
    - **半屏弹窗**写在 `#app-sheets` 中，通过 `DDMC.openSheet('<id>')` / `DDMC.closeSheet()` 控制。
 3. 写完后按第 4 步运行校验器。
 
