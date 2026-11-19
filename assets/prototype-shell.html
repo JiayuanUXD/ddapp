@@ -1463,24 +1463,106 @@
       width: 100%;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: var(--space-24);
+      justify-content: space-between;
+      gap: var(--space-12);
       background-color: var(--color-bg-card);
-      padding-inline: var(--space-16);
+      padding: var(--space-8) var(--space-16);
       min-height: var(--viewer-toolbar-height);
       border-bottom: 0.5px solid var(--color-border-divider);
       position: sticky;
       top: 0;
       z-index: 500;
     }
-    .ddmc-viewer-select {
-      border-radius: var(--radius-8);
-      border: 0.5px solid var(--color-border-default);
-      background-color: var(--color-bg-card);
-      padding: var(--space-4) var(--space-9);
+    .ddmc-viewer-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg-page);
+      border: 0.5px solid var(--color-border-divider);
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ddmc-viewer-tabs::-webkit-scrollbar { display: none; }
+    .ddmc-viewer-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      height: 26px;
+      padding: 0 var(--space-12);
+      border-radius: var(--radius-full);
       font: var(--text-standard-12);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+    .ddmc-viewer-tab:hover {
       color: var(--color-text-primary);
-      cursor: pointer;
+    }
+    .ddmc-viewer-tab[data-active='true'] {
+      background-image: var(--gradient-brand);
+      color: var(--color-text-inverse);
+      font: var(--text-header-12);
+      box-shadow: var(--shadow-level-1);
+    }
+    .ddmc-viewer-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .ddmc-viewer-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg-page);
+      border: 0.5px solid var(--color-border-divider);
+    }
+    .ddmc-viewer-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-full);
+      color: var(--color-text-secondary);
+    }
+    .ddmc-viewer-icon-btn:hover {
+      color: var(--color-text-primary);
+    }
+    .ddmc-viewer-icon-btn[data-active='true'] {
+      background-color: var(--color-bg-card);
+      color: var(--color-brand-default);
+      box-shadow: var(--shadow-level-1);
+    }
+    .ddmc-viewer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-4);
+      height: 32px;
+      padding: 0 var(--space-12);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg-page);
+      border: 0.5px solid var(--color-border-divider);
+      font: var(--text-standard-12);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+    .ddmc-viewer-toggle:hover {
+      color: var(--color-text-primary);
+    }
+    .ddmc-viewer-toggle[data-active='true'] {
+      background-color: var(--color-bg-card);
+      border-color: var(--color-brand-default);
+      color: var(--color-brand-default);
+      font: var(--text-header-12);
+      box-shadow: var(--shadow-level-1);
     }
 
     /* iPhone 16 Pro 手机外壳（去掉灵动岛胶囊，窄于 456px 自动隐藏机身只留屏幕） */
@@ -1541,6 +1623,23 @@
       border-radius: var(--device-shell-edge-width);
       background-color: var(--device-shell-camera-control-color);
     }
+    /* 隐藏 iPhone 真机外框模式（保留纯净 390px 屏面） */
+    .ddmc-device-shell[data-device-frame='off'] {
+      padding-inline: 0;
+    }
+    .ddmc-device-shell[data-device-frame='off'] .ddmc-device-shell-body {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+    }
+    .ddmc-device-shell[data-device-frame='off'] .ddmc-device-shell-screen {
+      border-radius: var(--radius-12);
+      box-shadow: var(--shadow-level-2);
+    }
+    .ddmc-device-shell[data-device-frame='off'] .ddmc-device-shell-button {
+      display: none;
+    }
     @media (max-width: 455px) {
       .ddmc-device-shell { padding-inline: 0; }
       .ddmc-device-shell-body { padding: 0; border: none; border-radius: 0; background: transparent; }
@@ -1548,10 +1647,7 @@
       .ddmc-device-shell-button { display: none; }
     }
 
-    /* 屏宽切换与楼层轮廓 */
-    [data-viewer-screen='375'] {
-      --layout-screen-width: var(--viewer-screen-width-375);
-    }
+    /* 楼层轮廓（默认 390px 视口） */
     [data-ddmc-outline] [data-ddmc-block] {
       outline: var(--space-2) solid var(--viewer-outline-color);
       outline-offset: -2px;
@@ -1730,35 +1826,44 @@
 </head>
 <body>
   <div class="ddmc-viewer-root" id="viewer-root">
-    <!-- 顶部查看器工具条：状态切换、深浅色切换、390/375 屏宽、楼层轮廓 -->
+    <!-- 顶部查看器工具条：状态 Tab、主题图标切换、真机外框开关、楼层轮廓（默认 390px） -->
     <div class="ddmc-viewer-toolbar">
-      <label class="flex items-center gap-6 type-standard-12 text-secondary">
-        状态
-        <select id="viewer-state-select" class="ddmc-viewer-select">
-          <option value="default">默认</option>
-        </select>
-      </label>
-
-      <label class="flex items-center gap-6 type-standard-12 text-secondary">
-        主题
-        <select id="viewer-theme-select" class="ddmc-viewer-select">
-          <option value="system">跟随系统</option>
-          <option value="light">浅色</option>
-          <option value="dark">深色</option>
-        </select>
-      </label>
-
-      <div class="flex items-center gap-6">
-        <span class="type-standard-12 text-secondary">屏宽</span>
-        <button type="button" id="btn-width-375" class="ddmc-btn ddmc-btn--secondary ddmc-btn--small">375</button>
-        <button type="button" id="btn-width-390" class="ddmc-btn ddmc-btn--primary ddmc-btn--small">390</button>
+      <div id="viewer-state-tabs" class="ddmc-viewer-tabs" role="tablist" aria-label="页面状态">
+        <button type="button" role="tab" class="ddmc-viewer-tab" data-state-key="default" data-active="true" aria-selected="true">默认</button>
       </div>
 
-      <button type="button" id="btn-outline-toggle" class="ddmc-btn ddmc-btn--secondary ddmc-btn--small">楼层轮廓</button>
+      <div class="ddmc-viewer-controls">
+        <div id="viewer-theme-tabs" class="ddmc-viewer-segmented" role="radiogroup" aria-label="主题模式">
+          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="light" data-active="false" title="浅色模式" aria-label="浅色模式" aria-checked="false" role="radio">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="dark" data-active="false" title="深色模式" aria-label="深色模式" aria-checked="false" role="radio">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+          </button>
+          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="system" data-active="true" title="跟随系统" aria-label="跟随系统" aria-checked="true" role="radio">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          </button>
+        </div>
+
+        <button type="button" id="btn-frame-toggle" class="ddmc-viewer-toggle" data-active="true" aria-pressed="true" title="显示或隐藏 iPhone 真机外框">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4"/><path d="M11 19h2"/></svg>
+          <span>真机框</span>
+        </button>
+
+        <button type="button" id="btn-outline-toggle" class="ddmc-viewer-toggle" data-active="false" aria-pressed="false" title="高亮显示各业务楼层边界">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
+          <span>楼层轮廓</span>
+        </button>
+
+        <button type="button" id="btn-screenshot" class="ddmc-viewer-toggle" data-active="false" title="截取当前页面并复制到剪贴板">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span id="btn-screenshot-label">截图</span>
+        </button>
+      </div>
     </div>
 
-    <!-- iPhone 16 Pro 手机外壳 -->
-    <div class="ddmc-device-shell">
+    <!-- iPhone 16 Pro 手机外壳（可通过顶部「真机框」一键显隐） -->
+    <div class="ddmc-device-shell" id="viewer-device-shell" data-device-frame="on">
       <div class="ddmc-device-shell-body">
         <div class="ddmc-device-shell-screen" id="viewer-screen-wrap">
           <!-- 页面屏幕容器（390×844） -->
@@ -1999,25 +2104,45 @@
         });
       }
 
-      /** 9. 注册多状态快照并与顶部工具栏联动 */
+      function _syncStateTabs(activeKey) {
+        const tabs = document.getElementById('viewer-state-tabs');
+        if (!tabs) return;
+        tabs.querySelectorAll('.ddmc-viewer-tab').forEach(btn => {
+          const isActive = btn.dataset.stateKey === activeKey;
+          btn.dataset.active = isActive ? 'true' : 'false';
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+      }
+
+      /** 9. 注册多状态快照并与顶部状态 Tab 联动 */
       function setupPrototype({ states = { default: { label: '默认' } }, onRender }) {
         stateDefinitions = states;
         renderCallback = onRender;
-        if (!stateDefinitions[currentState]) {
-          currentState = Object.keys(stateDefinitions)[0] || 'default';
-        }
-        const select = document.getElementById('viewer-state-select');
-        if (select) {
-          select.innerHTML = Object.entries(states)
-            .map(([key, cfg]) => '<option value="' + key + '">' + (cfg.label || key) + '</option>')
-            .join('');
-          select.value = currentState;
-          select.onchange = (e) => setState(e.target.value);
+        const keys = Object.keys(states);
+        if (!states[currentState]) {
+          currentState = keys[0] || 'default';
         }
         const hashMatch = /^#state=(.+)$/.exec(window.location.hash);
         if (hashMatch && states[decodeURIComponent(hashMatch[1])]) {
           currentState = decodeURIComponent(hashMatch[1]);
-          if (select) select.value = currentState;
+        }
+        const tabs = document.getElementById('viewer-state-tabs');
+        if (tabs) {
+          tabs.innerHTML = Object.entries(states)
+            .map(([key, cfg]) => {
+              const active = key === currentState;
+              return (
+                '<button type="button" role="tab" class="ddmc-viewer-tab" ' +
+                  'data-state-key="' + key + '" data-active="' + (active ? 'true' : 'false') + '" ' +
+                  'aria-selected="' + (active ? 'true' : 'false') + '">' +
+                  (cfg.label || key) +
+                '</button>'
+              );
+            })
+            .join('');
+          tabs.querySelectorAll('.ddmc-viewer-tab').forEach(btn => {
+            btn.onclick = () => setState(btn.dataset.stateKey);
+          });
         }
         if (renderCallback) renderCallback(currentState, stateDefinitions[currentState]);
       }
@@ -2025,37 +2150,179 @@
       function setState(nextState) {
         if (!stateDefinitions[nextState]) return;
         currentState = nextState;
-        const select = document.getElementById('viewer-state-select');
-        if (select && select.value !== nextState) select.value = nextState;
-        window.location.hash = nextState === 'default' ? '' : 'state=' + encodeURIComponent(nextState);
+        _syncStateTabs(nextState);
+        const firstKey = Object.keys(stateDefinitions)[0] || 'default';
+        window.location.hash = nextState === firstKey ? '' : 'state=' + encodeURIComponent(nextState);
         if (renderCallback) renderCallback(currentState, stateDefinitions[currentState]);
       }
 
-      // 初始化顶部工具栏（主题、屏宽、楼层轮廓）
+      /** 9b. 离线高分截图（仅截取 390×844 页面本体为 2x PNG 并写入剪贴板，不含真机外框；不支持剪贴板时自动下载） */
+      async function _renderNodeToPngBlob(targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        const scale = 2;
+
+        const explicitTheme = document.documentElement.dataset.theme;
+        const effectiveTheme = (explicitTheme === 'dark' || explicitTheme === 'light')
+          ? explicitTheme
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+        const screenWrap = document.getElementById('viewer-screen-wrap');
+        const outlineAttr = (screenWrap && 'ddmcOutline' in screenWrap.dataset) ? ' data-ddmc-outline=""' : '';
+
+        const clone = targetEl.cloneNode(true);
+
+        // 1) 隐藏截图时的瞬时 Toast，避免把旧提示截进图里
+        const cloneToast = clone.querySelector('#app-toast');
+        if (cloneToast) {
+          cloneToast.dataset.visible = 'false';
+          cloneToast.style.display = 'none';
+        }
+
+        // 2) 同步表单实时值与已滚动容器的视觉偏移
+        const origNodes = [targetEl, ...targetEl.querySelectorAll('*')];
+        const cloneNodes = [clone, ...clone.querySelectorAll('*')];
+        for (let i = 0; i < origNodes.length && i < cloneNodes.length; i++) {
+          const orig = origNodes[i];
+          const copy = cloneNodes[i];
+          const tag = orig.tagName;
+          if (tag === 'INPUT') {
+            if (orig.type === 'checkbox' || orig.type === 'radio') {
+              if (orig.checked) copy.setAttribute('checked', 'checked');
+              else copy.removeAttribute('checked');
+            } else {
+              copy.setAttribute('value', orig.value);
+            }
+          } else if (tag === 'TEXTAREA') {
+            copy.textContent = orig.value;
+          }
+          if (orig.scrollTop > 0 || orig.scrollLeft > 0) {
+            const inner = document.createElement('div');
+            inner.style.transform = 'translate(' + (-orig.scrollLeft) + 'px,' + (-orig.scrollTop) + 'px)';
+            while (copy.firstChild) inner.appendChild(copy.firstChild);
+            copy.appendChild(inner);
+            copy.style.overflow = 'hidden';
+          }
+        }
+
+        const cssText = Array.from(document.querySelectorAll('style'))
+          .map(s => s.textContent || '')
+          .join('\n')
+          .replace(/\]\]>/g, ']]]]><![CDATA[>');
+
+        const serialized = new XMLSerializer().serializeToString(clone);
+        const svgDoc =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" data-theme="' + effectiveTheme + '">' +
+            '<style><![CDATA[' + cssText + ']]></style>' +
+            '<foreignObject x="0" y="0" width="' + w + '" height="' + h + '">' +
+              '<div xmlns="http://www.w3.org/1999/xhtml" data-theme="' + effectiveTheme + '"' + outlineAttr + ' style="width:' + w + 'px;height:' + h + 'px;overflow:hidden;font:var(--text-standard-14);color:var(--color-text-primary);-webkit-font-smoothing:antialiased;">' +
+                serialized +
+              '</div>' +
+            '</foreignObject>' +
+          '</svg>';
+
+        const img = new Image();
+        img.decoding = 'async';
+        const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDoc);
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = () => reject(new Error('SVG 渲染失败'));
+          img.src = dataUri;
+        });
+        if (img.decode) {
+          try { await img.decode(); } catch (_) {}
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        return await new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('PNG 编码失败'));
+          }, 'image/png');
+        });
+      }
+
+      function _downloadPngBlob(blob) {
+        const safeTitle = (document.title || 'ddapp-prototype').replace(/[\\/:*?"<>|\s]+/g, '-');
+        const filename = safeTitle + '-' + (currentState || 'default') + '.png';
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function captureScreenshot() {
+        const target = document.getElementById('app-viewport');
+        if (!target) throw new Error('未找到可截图的页面容器');
+
+        const blobPromise = _renderNodeToPngBlob(target);
+
+        if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+          try {
+            // 优先直接传 Promise<Blob> 以兼容 Safari 的同步用户手势要求
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+            return { mode: 'clipboard', blob: await blobPromise };
+          } catch (_) {
+            try {
+              const blob = await blobPromise;
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              return { mode: 'clipboard', blob };
+            } catch (_) {
+              const blob = await blobPromise;
+              _downloadPngBlob(blob);
+              return { mode: 'download', blob };
+            }
+          }
+        }
+
+        const blob = await blobPromise;
+        _downloadPngBlob(blob);
+        return { mode: 'download', blob };
+      }
+
+      // 初始化顶部工具栏（主题图标、真机外框显隐、楼层轮廓、截图复制）
       window.addEventListener('DOMContentLoaded', () => {
-        const themeSelect = document.getElementById('viewer-theme-select');
-        const btn375 = document.getElementById('btn-width-375');
-        const btn390 = document.getElementById('btn-width-390');
+        const themeTabs = document.getElementById('viewer-theme-tabs');
+        const btnFrame = document.getElementById('btn-frame-toggle');
+        const deviceShell = document.getElementById('viewer-device-shell');
         const btnOutline = document.getElementById('btn-outline-toggle');
         const screenWrap = document.getElementById('viewer-screen-wrap');
+        const btnShot = document.getElementById('btn-screenshot');
+        const btnShotLabel = document.getElementById('btn-screenshot-label');
 
-        if (themeSelect) {
-          themeSelect.onchange = (e) => {
-            const val = e.target.value;
-            if (val === 'system') delete document.documentElement.dataset.theme;
-            else document.documentElement.dataset.theme = val;
+        if (themeTabs) {
+          const themeBtns = themeTabs.querySelectorAll('[data-theme-mode]');
+          const applyTheme = (mode) => {
+            if (mode === 'system') delete document.documentElement.dataset.theme;
+            else document.documentElement.dataset.theme = mode;
+            themeBtns.forEach(btn => {
+              const active = btn.dataset.themeMode === mode;
+              btn.dataset.active = active ? 'true' : 'false';
+              btn.setAttribute('aria-checked', active ? 'true' : 'false');
+            });
           };
+          themeBtns.forEach(btn => {
+            btn.onclick = () => applyTheme(btn.dataset.themeMode);
+          });
         }
-        if (btn375 && btn390 && screenWrap) {
-          btn375.onclick = () => {
-            screenWrap.dataset.viewerScreen = '375';
-            btn375.className = 'ddmc-btn ddmc-btn--primary ddmc-btn--small';
-            btn390.className = 'ddmc-btn ddmc-btn--secondary ddmc-btn--small';
-          };
-          btn390.onclick = () => {
-            delete screenWrap.dataset.viewerScreen;
-            btn390.className = 'ddmc-btn ddmc-btn--primary ddmc-btn--small';
-            btn375.className = 'ddmc-btn ddmc-btn--secondary ddmc-btn--small';
+        if (btnFrame && deviceShell) {
+          let frameOn = deviceShell.dataset.deviceFrame !== 'off';
+          btnFrame.onclick = () => {
+            frameOn = !frameOn;
+            deviceShell.dataset.deviceFrame = frameOn ? 'on' : 'off';
+            btnFrame.dataset.active = frameOn ? 'true' : 'false';
+            btnFrame.setAttribute('aria-pressed', frameOn ? 'true' : 'false');
           };
         }
         if (btnOutline && screenWrap) {
@@ -2064,9 +2331,37 @@
             outlineOn = !outlineOn;
             if (outlineOn) screenWrap.dataset.ddmcOutline = '';
             else delete screenWrap.dataset.ddmcOutline;
-            btnOutline.className = outlineOn
-              ? 'ddmc-btn ddmc-btn--primary ddmc-btn--small'
-              : 'ddmc-btn ddmc-btn--secondary ddmc-btn--small';
+            btnOutline.dataset.active = outlineOn ? 'true' : 'false';
+            btnOutline.setAttribute('aria-pressed', outlineOn ? 'true' : 'false');
+          };
+        }
+        if (btnShot) {
+          let shotTimer = null;
+          btnShot.onclick = async () => {
+            if (btnShot.disabled) return;
+            btnShot.disabled = true;
+            if (btnShotLabel) btnShotLabel.textContent = '截图中...';
+            try {
+              const res = await captureScreenshot();
+              btnShot.dataset.active = 'true';
+              if (res.mode === 'clipboard') {
+                if (btnShotLabel) btnShotLabel.textContent = '已复制';
+                toast('截图已复制到剪贴板');
+              } else {
+                if (btnShotLabel) btnShotLabel.textContent = '已下载';
+                toast('当前环境不支持写入剪贴板，已自动下载 PNG');
+              }
+            } catch (err) {
+              if (btnShotLabel) btnShotLabel.textContent = '截图失败';
+              toast('截图失败，请重试');
+            } finally {
+              btnShot.disabled = false;
+              if (shotTimer) clearTimeout(shotTimer);
+              shotTimer = setTimeout(() => {
+                btnShot.dataset.active = 'false';
+                if (btnShotLabel) btnShotLabel.textContent = '截图';
+              }, 1800);
+            }
           };
         }
       });
@@ -2208,6 +2503,7 @@
         closeSheet,
         setupPrototype,
         setState,
+        captureScreenshot,
         productImage,
         media,
         sceneBanner,

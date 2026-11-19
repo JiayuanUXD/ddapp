@@ -34,7 +34,7 @@ SHELL_MARKERS = [
     'ddmc-night-dim',
     'DdmcSans',
     'id="prototype-app-script"',
-    'data-viewer-screen',
+    'ddmc-viewer-toolbar',
 ]
 
 APP_SCRIPT_RE = re.compile(r'<script id="prototype-app-script">(.*?)</script>', re.S)

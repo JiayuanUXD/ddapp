@@ -142,6 +142,15 @@ class TestScaffoldAndScenes(unittest.TestCase):
             self.assertIn('ddmc-night-dim', content)
             self.assertIn('DdmcSans', content)
             self.assertIn('setupPrototype', content)
+            self.assertIn('id="viewer-state-tabs"', content)
+            self.assertIn('id="viewer-theme-tabs"', content)
+            self.assertIn('id="btn-frame-toggle"', content)
+            self.assertIn('id="btn-screenshot"', content)
+            self.assertIn('captureScreenshot', content)
+            self.assertIn('data-device-frame="on"', content)
+            self.assertNotIn('btn-width-375', content)
+            self.assertNotIn('viewer-state-select', content)
+            self.assertNotIn('viewer-theme-select', content)
 
     def test_creates_missing_out_dir(self):
         with tempfile.TemporaryDirectory() as tmp:

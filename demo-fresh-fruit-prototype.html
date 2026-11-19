@@ -1312,6 +1312,8 @@
     .rounded-8 { border-radius: var(--radius-8); }
     .rounded-9 { border-radius: var(--radius-9); }
     .rounded-12, .rounded-card { border-radius: var(--radius-card); }
+    .rounded-t-card { border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card); }
+    .rounded-b-card { border-bottom-left-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); }
     .rounded-16 { border-radius: var(--radius-16); }
     .rounded-18 { border-radius: var(--sheet-radius); }
     .rounded-full { border-radius: var(--radius-full); }
@@ -1389,6 +1391,7 @@
     .p-9 { padding: var(--space-9); }
     .p-12 { padding: var(--space-12); }
     .p-16 { padding: var(--space-16); }
+    .p-24 { padding: var(--space-24); }
     .px-3 { padding-inline: var(--space-3); }
     .px-4 { padding-inline: var(--space-4); }
     .px-6 { padding-inline: var(--space-6); }
@@ -1405,7 +1408,9 @@
     .py-9 { padding-block: var(--space-9); }
     .py-12 { padding-block: var(--space-12); }
     .py-16 { padding-block: var(--space-16); }
+    .pt-4 { padding-top: var(--space-4); }
     .pt-6 { padding-top: var(--space-6); }
+    .pt-8 { padding-top: var(--space-8); }
     .pt-9 { padding-top: var(--space-9); }
     .pt-12 { padding-top: var(--space-12); }
     .pb-6 { padding-bottom: var(--space-6); }
@@ -1458,24 +1463,106 @@
       width: 100%;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: var(--space-24);
+      justify-content: space-between;
+      gap: var(--space-12);
       background-color: var(--color-bg-card);
-      padding-inline: var(--space-16);
+      padding: var(--space-8) var(--space-16);
       min-height: var(--viewer-toolbar-height);
       border-bottom: 0.5px solid var(--color-border-divider);
       position: sticky;
       top: 0;
       z-index: 500;
     }
-    .ddmc-viewer-select {
-      border-radius: var(--radius-8);
-      border: 0.5px solid var(--color-border-default);
-      background-color: var(--color-bg-card);
-      padding: var(--space-4) var(--space-9);
+    .ddmc-viewer-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg-page);
+      border: 0.5px solid var(--color-border-divider);
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ddmc-viewer-tabs::-webkit-scrollbar { display: none; }
+    .ddmc-viewer-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      height: 26px;
+      padding: 0 var(--space-12);
+      border-radius: var(--radius-full);
       font: var(--text-standard-12);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+    .ddmc-viewer-tab:hover {
       color: var(--color-text-primary);
-      cursor: pointer;
+    }
+    .ddmc-viewer-tab[data-active='true'] {
+      background-image: var(--gradient-brand);
+      color: var(--color-text-inverse);
+      font: var(--text-header-12);
+      box-shadow: var(--shadow-level-1);
+    }
+    .ddmc-viewer-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .ddmc-viewer-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg-page);
+      border: 0.5px solid var(--color-border-divider);
+    }
+    .ddmc-viewer-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-full);
+      color: var(--color-text-secondary);
+    }
+    .ddmc-viewer-icon-btn:hover {
+      color: var(--color-text-primary);
+    }
+    .ddmc-viewer-icon-btn[data-active='true'] {
+      background-color: var(--color-bg-card);
+      color: var(--color-brand-default);
+      box-shadow: var(--shadow-level-1);
+    }
+    .ddmc-viewer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-4);
+      height: 32px;
+      padding: 0 var(--space-12);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg-page);
+      border: 0.5px solid var(--color-border-divider);
+      font: var(--text-standard-12);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+    .ddmc-viewer-toggle:hover {
+      color: var(--color-text-primary);
+    }
+    .ddmc-viewer-toggle[data-active='true'] {
+      background-color: var(--color-bg-card);
+      border-color: var(--color-brand-default);
+      color: var(--color-brand-default);
+      font: var(--text-header-12);
+      box-shadow: var(--shadow-level-1);
     }
 
     /* iPhone 16 Pro 手机外壳（去掉灵动岛胶囊，窄于 456px 自动隐藏机身只留屏幕） */
@@ -1536,6 +1623,23 @@
       border-radius: var(--device-shell-edge-width);
       background-color: var(--device-shell-camera-control-color);
     }
+    /* 隐藏 iPhone 真机外框模式（保留纯净 390px 屏面） */
+    .ddmc-device-shell[data-device-frame='off'] {
+      padding-inline: 0;
+    }
+    .ddmc-device-shell[data-device-frame='off'] .ddmc-device-shell-body {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+    }
+    .ddmc-device-shell[data-device-frame='off'] .ddmc-device-shell-screen {
+      border-radius: var(--radius-12);
+      box-shadow: var(--shadow-level-2);
+    }
+    .ddmc-device-shell[data-device-frame='off'] .ddmc-device-shell-button {
+      display: none;
+    }
     @media (max-width: 455px) {
       .ddmc-device-shell { padding-inline: 0; }
       .ddmc-device-shell-body { padding: 0; border: none; border-radius: 0; background: transparent; }
@@ -1543,10 +1647,7 @@
       .ddmc-device-shell-button { display: none; }
     }
 
-    /* 屏宽切换与楼层轮廓 */
-    [data-viewer-screen='375'] {
-      --layout-screen-width: var(--viewer-screen-width-375);
-    }
+    /* 楼层轮廓（默认 390px 视口） */
     [data-ddmc-outline] [data-ddmc-block] {
       outline: var(--space-2) solid var(--viewer-outline-color);
       outline-offset: -2px;
@@ -1725,35 +1826,44 @@
 </head>
 <body>
   <div class="ddmc-viewer-root" id="viewer-root">
-    <!-- 顶部查看器工具条：状态切换、深浅色切换、390/375 屏宽、楼层轮廓 -->
+    <!-- 顶部查看器工具条：状态 Tab、主题图标切换、真机外框开关、楼层轮廓（默认 390px） -->
     <div class="ddmc-viewer-toolbar">
-      <label class="flex items-center gap-6 type-standard-12 text-secondary">
-        状态
-        <select id="viewer-state-select" class="ddmc-viewer-select">
-          <option value="default">默认</option>
-        </select>
-      </label>
-
-      <label class="flex items-center gap-6 type-standard-12 text-secondary">
-        主题
-        <select id="viewer-theme-select" class="ddmc-viewer-select">
-          <option value="system">跟随系统</option>
-          <option value="light">浅色</option>
-          <option value="dark">深色</option>
-        </select>
-      </label>
-
-      <div class="flex items-center gap-6">
-        <span class="type-standard-12 text-secondary">屏宽</span>
-        <button type="button" id="btn-width-375" class="ddmc-btn ddmc-btn--secondary ddmc-btn--small">375</button>
-        <button type="button" id="btn-width-390" class="ddmc-btn ddmc-btn--primary ddmc-btn--small">390</button>
+      <div id="viewer-state-tabs" class="ddmc-viewer-tabs" role="tablist" aria-label="页面状态">
+        <button type="button" role="tab" class="ddmc-viewer-tab" data-state-key="default" data-active="true" aria-selected="true">默认</button>
       </div>
 
-      <button type="button" id="btn-outline-toggle" class="ddmc-btn ddmc-btn--secondary ddmc-btn--small">楼层轮廓</button>
+      <div class="ddmc-viewer-controls">
+        <div id="viewer-theme-tabs" class="ddmc-viewer-segmented" role="radiogroup" aria-label="主题模式">
+          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="light" data-active="false" title="浅色模式" aria-label="浅色模式" aria-checked="false" role="radio">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="dark" data-active="false" title="深色模式" aria-label="深色模式" aria-checked="false" role="radio">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+          </button>
+          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="system" data-active="true" title="跟随系统" aria-label="跟随系统" aria-checked="true" role="radio">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          </button>
+        </div>
+
+        <button type="button" id="btn-frame-toggle" class="ddmc-viewer-toggle" data-active="true" aria-pressed="true" title="显示或隐藏 iPhone 真机外框">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4"/><path d="M11 19h2"/></svg>
+          <span>真机框</span>
+        </button>
+
+        <button type="button" id="btn-outline-toggle" class="ddmc-viewer-toggle" data-active="false" aria-pressed="false" title="高亮显示各业务楼层边界">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
+          <span>楼层轮廓</span>
+        </button>
+
+        <button type="button" id="btn-screenshot" class="ddmc-viewer-toggle" data-active="false" title="截取当前页面并复制到剪贴板">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span id="btn-screenshot-label">截图</span>
+        </button>
+      </div>
     </div>
 
-    <!-- iPhone 16 Pro 手机外壳 -->
-    <div class="ddmc-device-shell">
+    <!-- iPhone 16 Pro 手机外壳（可通过顶部「真机框」一键显隐） -->
+    <div class="ddmc-device-shell" id="viewer-device-shell" data-device-frame="on">
       <div class="ddmc-device-shell-body">
         <div class="ddmc-device-shell-screen" id="viewer-screen-wrap">
           <!-- 页面屏幕容器（390×844） -->
@@ -1787,6 +1897,24 @@
    * ========================================================================== -->
   <script>
     window.DDMC_ICONS = {"Left 2/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M7.5 9.75L4.79093 6.18544C4.62091 5.96172 4.62892 5.64997 4.81021 5.43528L7.5 2.25\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Left 2/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10 13L6.38791 8.24725C6.16121 7.94896 6.17189 7.53329 6.41361 7.24704L10 3\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Left 2/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M15 5L9.66939 11.2191C9.2842 11.6684 9.2842 12.3316 9.66939 12.7809L15 19\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> </svg>","Left 2/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M20 26L12.8431 17.0538C12.3561 16.4451 12.3787 15.574 12.8966 14.9913L20 7\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> </svg>","Right 2/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M4.5 9.75L7.20907 6.18544C7.37909 5.96172 7.37108 5.64997 7.18979 5.43528L4.5 2.25\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Right 2/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M6 13.0001L9.61209 8.24731C9.83879 7.94902 9.82811 7.53335 9.58639 7.2471L6 3.00006\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Right 2/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M9 5.00006L14.3306 11.2191C14.7158 11.6685 14.7158 12.3316 14.3306 12.781L9 19.0001\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> </svg>","Right 2/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M12 25.0001L19.1569 16.0539C19.6439 15.4451 19.6213 14.574 19.1034 13.9914L12 6.00006\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> </svg>","Down 2/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10 4.25L6.3951 7.40429C6.16889 7.60222 5.83111 7.60222 5.6049 7.40429L2 4.25\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Down 2/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M13 6L8.49976 9.6002C8.20758 9.83394 7.79242 9.83394 7.50024 9.6002L3 6\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Down 2/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M5 9L11.2191 14.3306C11.6684 14.7158 12.3316 14.7158 12.7809 14.3306L19 9\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> </svg>","Down 2/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M25.3301 12L17.0362 19.1077C16.4371 19.6212 15.5531 19.6212 14.9539 19.1077L6.66008 12\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> </svg>","Up 2/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.25 7.5L5.62518 4.79985C5.84431 4.62455 6.15569 4.62455 6.37482 4.79985L9.75 7.5\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Up 2/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3 10L7.50024 6.39981C7.79242 6.16607 8.20758 6.16606 8.49976 6.3998L13 10\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Up 2/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M5 15L11.2191 9.66939C11.6684 9.2842 12.3316 9.2842 12.7809 9.66939L19 15\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> </svg>","Up 2/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M6.66699 20L14.9591 12.8925C15.5582 12.3789 16.4424 12.3789 17.0416 12.8925L25.3337 20\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> </svg>","Close/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M9.75 2.625L2.625 9.75M2.625 2.625L9.75 9.75\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Close/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M13 3.5L3.5 13M3.5 3.5L13 13\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Close/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M19 5L5 19M5 5L19 19\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> </svg>","Close/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M26 7L7 26M7 7L26 26\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> </svg>","Sheet Close/24":"<svg preserveAspectRatio=\"none\" overflow=\"visible\" style=\"display: block;\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <g id=\"Close\"> <path id=\"Vector 170\" d=\"M18.5 5.5L12 12M12 12L5.5 18.5M12 12L5.5 5.5M12 12L18.5 18.5\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke=\"currentColor\"/> </g> </svg>","Cart/11":"<svg width=\"11\" height=\"11\" viewBox=\"0 0 11 11\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.36722 3.0154H9.23087C9.87062 3.0154 10.3892 3.53398 10.3892 4.1737C10.3892 4.29897 10.3689 4.42341 10.3291 4.54217L9.78138 6.17428C9.54386 6.88208 8.88071 7.35902 8.13408 7.35902H4.51875C3.65867 7.35902 2.928 6.72982 2.80042 5.8793L2.30159 2.554C2.21653 1.98699 1.72943 1.56752 1.15604 1.56752H0.995239\" stroke=\"currentColor\" stroke-width=\"0.916667\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M3.67827 9.92975C3.31629 9.92975 3.02284 9.63633 3.02284 9.27437C3.02284 8.91241 3.31629 8.61898 3.67827 8.61898C4.04025 8.61898 4.33369 8.91241 4.33369 9.27437C4.33369 9.63633 4.04025 9.92975 3.67827 9.92975Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M8.57344 9.92968C8.21178 9.92968 7.91859 9.6365 7.91859 9.27484C7.91859 8.91317 8.21178 8.61999 8.57344 8.61999C8.9351 8.61999 9.22828 8.91317 9.22828 9.27484C9.22828 9.6365 8.9351 9.92968 8.57344 9.92968Z\" fill=\"currentColor\"/> </svg>","Cart/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.03675 3.28946H9.52436C10.2223 3.28946 10.788 3.85519 10.788 4.55306C10.788 4.68972 10.7659 4.82547 10.7224 4.95503L10.1249 6.73552C9.86581 7.50766 9.14237 8.02796 8.32787 8.02796H4.38387C3.4456 8.02796 2.64851 7.34156 2.50933 6.41373L1.96515 2.78612C1.87236 2.16756 1.34097 1.70996 0.715453 1.70996H0.540039\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M3.46696 10.8323C3.07207 10.8323 2.75195 10.5122 2.75195 10.1173C2.75195 9.72244 3.07207 9.40234 3.46696 9.40234C3.86185 9.40234 4.18197 9.72244 4.18197 10.1173C4.18197 10.5122 3.86185 10.8323 3.46696 10.8323Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M8.80715 10.8323C8.41261 10.8323 8.09277 10.5125 8.09277 10.1179C8.09277 9.7234 8.41261 9.40356 8.80715 9.40356C9.20169 9.40356 9.52152 9.7234 9.52152 10.1179C9.52152 10.5125 9.20169 10.8323 8.80715 10.8323Z\" fill=\"currentColor\"/> </svg>","Cart/14":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.37645 3.83778H11.112C11.9262 3.83778 12.5863 4.4978 12.5863 5.31198C12.5863 5.47141 12.5604 5.62979 12.5097 5.78094L11.8127 7.85818C11.5104 8.75901 10.6663 9.36603 9.7161 9.36603H5.11477C4.02011 9.36603 3.09018 8.56523 2.9278 7.48275L2.29293 3.25054C2.18467 2.52889 1.56471 1.99503 0.834945 1.99503H0.630295\" stroke=\"currentColor\" stroke-width=\"1.16667\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M4.04505 12.6379C3.58435 12.6379 3.21088 12.2644 3.21088 11.8037C3.21088 11.3431 3.58435 10.9696 4.04505 10.9696C4.50576 10.9696 4.87923 11.3431 4.87923 11.8037C4.87923 12.2644 4.50576 12.6379 4.04505 12.6379Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10.2753 12.6378C9.81498 12.6378 9.44183 12.2646 9.44183 11.8043C9.44183 11.344 9.81498 10.9709 10.2753 10.9709C10.7356 10.9709 11.1087 11.344 11.1087 11.8043C11.1087 12.2646 10.7356 12.6378 10.2753 12.6378Z\" fill=\"currentColor\"/> </svg>","Cart/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.71595 4.38603H12.6994C13.63 4.38603 14.3843 5.14034 14.3843 6.07083C14.3843 6.25304 14.3548 6.43405 14.2968 6.60679L13.5002 8.98077C13.1547 10.0103 12.1901 10.704 11.1041 10.704H5.84545C4.59441 10.704 3.53163 9.78883 3.34605 8.55172L2.62049 3.71491C2.49677 2.89016 1.78824 2.28003 0.954223 2.28003H0.720337\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M4.39006 14.6166C3.81565 14.6166 3.35 14.151 3.35 13.5766C3.35 13.0022 3.81565 12.5366 4.39006 12.5366C4.96448 12.5366 5.43013 13.0022 5.43013 13.5766C5.43013 14.151 4.96448 14.6166 4.39006 14.6166Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M11.97 14.6181C11.3956 14.6181 10.93 14.1525 10.93 13.5781C10.93 13.0037 11.3956 12.5381 11.97 12.5381C12.5444 12.5381 13.01 13.0037 13.01 13.5781C13.01 14.1525 12.5444 14.6181 11.97 14.6181Z\" fill=\"currentColor\"/> </svg>","Cart/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M4.07349 6.57892H19.0487C20.4445 6.57892 21.5761 7.71039 21.5761 9.10612C21.5761 9.37944 21.5317 9.65095 21.4448 9.91007L20.2498 13.471C19.7316 15.0153 18.2847 16.0559 16.6557 16.0559H8.76774C6.89119 16.0559 5.29702 14.6831 5.01865 12.8275L3.9303 5.57224C3.74472 4.33512 2.68194 3.41992 1.43091 3.41992H1.08008\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M6.93392 21.6648C6.14415 21.6648 5.50391 21.0246 5.50391 20.2349C5.50391 19.4451 6.14415 18.8049 6.93392 18.8049C7.7237 18.8049 8.36394 19.4451 8.36394 20.2349C8.36394 21.0246 7.7237 21.6648 6.93392 21.6648Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M17.6143 21.6646C16.8252 21.6646 16.1855 21.025 16.1855 20.2359C16.1855 19.4468 16.8252 18.8071 17.6143 18.8071C18.4034 18.8071 19.043 19.4468 19.043 20.2359C19.043 21.025 18.4034 21.6646 17.6143 21.6646Z\" fill=\"currentColor\"/> </svg>","Cart/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M5.43165 8.77206H25.3986C27.2597 8.77206 28.7684 10.2807 28.7684 12.1417C28.7684 12.5061 28.7093 12.8681 28.5934 13.2136L27.0001 17.9615C26.3092 20.0206 24.38 21.4081 22.208 21.4081H11.6906C9.18858 21.4081 7.06302 19.5777 6.69186 17.1034L5.24073 7.42981C4.99329 5.78032 3.57624 4.56006 1.9082 4.56006H1.44043\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M9.24555 28.8864C8.19252 28.8864 7.33887 28.0328 7.33887 26.9798C7.33887 25.9268 8.19252 25.0732 9.24555 25.0732C10.2986 25.0732 11.1522 25.9268 11.1522 26.9798C11.1522 28.0328 10.2986 28.8864 9.24555 28.8864Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M23.4861 28.8862C22.434 28.8862 21.5811 28.0333 21.5811 26.9812C21.5811 25.9291 22.434 25.0762 23.4861 25.0762C24.5382 25.0762 25.3911 25.9291 25.3911 26.9812C25.3911 28.0333 24.5382 28.8862 23.4861 28.8862Z\" fill=\"currentColor\"/> </svg>","Cart2/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M9.49982 9.21009H8.99982C10.0204 9.21009 10.8936 8.44169 11.0044 7.42716L11.3783 4.0029C11.4752 3.1153 10.78 2.34009 9.88715 2.34009H1.33984L1.93691 7.80854C2.02398 8.60605 2.69756 9.21009 3.49982 9.21009M7.49982 9.21009H5.49982\" stroke=\"currentColor\"/> <path d=\"M0.5 0.75C0.850891 0.75 1.14714 1.0107 1.19176 1.35874L1.43637 3.26692\" stroke=\"currentColor\" stroke-linecap=\"round\"/> <circle cx=\"4.43066\" cy=\"9.20947\" r=\"1\" stroke=\"currentColor\"/> <circle cx=\"8.43066\" cy=\"9.20947\" r=\"1\" stroke=\"currentColor\"/> </svg>","Cart2/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M7.50024 12.2801H10.0002M13.0002 12.2801C13.8024 12.2801 14.4759 11.6762 14.5629 10.8788L15.1681 5.33725C15.2974 4.15376 14.3705 3.12012 13.18 3.12012H1.78027L2.59395 10.5707C2.70018 11.5434 3.52174 12.2801 4.50024 12.2801\" stroke=\"currentColor\"/> <path d=\"M0.666992 1C1.13485 1 1.52985 1.3476 1.58934 1.81166L1.91549 4.3559\" stroke=\"currentColor\" stroke-linecap=\"round\"/> <circle cx=\"5.90723\" cy=\"12.2793\" r=\"1.5\" stroke=\"currentColor\"/> <circle cx=\"11.2412\" cy=\"12.2793\" r=\"1.5\" stroke=\"currentColor\"/> </svg>","Cart2/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M18.4999 18.4199H18.9193C20.4502 18.4199 21.7355 17.2672 21.9016 15.7453L22.8076 7.44107C22.969 5.96181 21.8104 4.66992 20.3223 4.66992H2.66992L3.86318 15.6068C4.03782 17.2075 5.38973 18.4199 6.99994 18.4199M14.9999 18.4199H10.9999\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M1 1.5C1.70178 1.5 2.29429 2.0214 2.38352 2.71748L2.87274 6.53385\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> <circle cx=\"8.86133\" cy=\"18.4192\" r=\"2.25\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <circle cx=\"16.8613\" cy=\"18.4192\" r=\"2.25\" stroke=\"currentColor\" stroke-width=\"1.5\"/> </svg>","Cart2/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M15.4996 24.56H20.0908M25.4996 24.56C27.383 24.56 28.9643 23.1418 29.1686 21.2695L30.4044 9.94334C30.6207 7.96112 29.0682 6.22998 27.0742 6.22998H3.55957L5.24068 21.6373C5.42213 23.3004 6.82667 24.56 8.49957 24.56H9.49957\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M1.33301 2C2.26872 2 3.05872 2.6952 3.1777 3.62331L3.83 8.71179\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> <circle cx=\"11.8145\" cy=\"24.5588\" r=\"3.125\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <circle cx=\"22.4805\" cy=\"24.5588\" r=\"3.125\" stroke=\"currentColor\" stroke-width=\"1.75\"/> </svg>","Share/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"9\" cy=\"3\" r=\"1.5\" stroke=\"currentColor\"/> <circle cx=\"3\" cy=\"6\" r=\"1.5\" stroke=\"currentColor\"/> <path d=\"M7.4997 3.74665L4.49966 5.24664\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M4.50031 6.75007L7.50034 8.25007\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"9\" cy=\"9\" r=\"1.5\" stroke=\"currentColor\"/> </svg>","Share/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"12\" cy=\"4\" r=\"2\" stroke=\"currentColor\"/> <circle cx=\"4\" cy=\"8\" r=\"2\" stroke=\"currentColor\"/> <path d=\"M10.0003 4.99577L6.00019 6.99577\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M5.99976 8.99993L9.9998 10.9999\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"12\" cy=\"12\" r=\"2\" stroke=\"currentColor\"/> </svg>","Share/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"17.5\" cy=\"4.5\" r=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <circle cx=\"5.5\" cy=\"11.5\" r=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M15 6L8 10\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M7.5 13.5L15 18\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"17.5\" cy=\"19.5\" r=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/> </svg>","Share/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"23.5\" cy=\"6.5\" r=\"3.5\" stroke=\"currentColor\" stroke-width=\"2\"/> <circle cx=\"7.5\" cy=\"15.5\" r=\"3.5\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M19.9997 8L10.9997 14\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M11.0003 18L20.0003 24\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"23.5\" cy=\"25.5\" r=\"3.5\" stroke=\"currentColor\" stroke-width=\"1.75\"/> </svg>","Star/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M5.48592 2.35423C5.71911 1.96674 6.28089 1.96674 6.51408 2.35423L7.35015 3.74348C7.43392 3.88269 7.57057 3.98197 7.72886 4.01863L9.30847 4.38447C9.74906 4.48651 9.92266 5.0208 9.62619 5.36232L8.56329 6.58677C8.45679 6.70946 8.40459 6.8701 8.41864 7.03196L8.55883 8.64732C8.59793 9.09787 8.14345 9.42808 7.72703 9.25166L6.23405 8.61916C6.08445 8.55578 5.91555 8.55578 5.76595 8.61916L4.27298 9.25166C3.85655 9.42808 3.40207 9.09787 3.44117 8.64732L3.58136 7.03196C3.59541 6.8701 3.54321 6.70946 3.43671 6.58677L2.37381 5.36232C2.07734 5.0208 2.25094 4.48651 2.69153 4.38447L4.27114 4.01863C4.42943 3.98197 4.56608 3.88269 4.64985 3.74348L5.48592 2.35423Z\" stroke=\"currentColor\"/> </svg>","Star/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M7.31455 3.13898C7.62548 2.62232 8.37452 2.62232 8.68545 3.13898L9.8002 4.99131C9.9119 5.17692 10.0941 5.3093 10.3051 5.35817L12.4113 5.84596C12.9987 5.98202 13.2302 6.69439 12.8349 7.14976L11.4177 8.78235C11.2757 8.94595 11.2061 9.16013 11.2249 9.37595L11.4118 11.5298C11.4639 12.1305 10.8579 12.5708 10.3027 12.3355L8.31207 11.4922C8.1126 11.4077 7.8874 11.4077 7.68793 11.4922L5.6973 12.3355C5.14207 12.5708 4.53609 12.1305 4.58822 11.5298L4.77515 9.37595C4.79388 9.16013 4.72428 8.94595 4.58228 8.78235L3.16508 7.14976C2.76979 6.69439 3.00126 5.98202 3.58871 5.84596L5.69486 5.35817C5.9059 5.3093 6.0881 5.17692 6.1998 4.99131L7.31455 3.13898Z\" stroke=\"currentColor\"/> </svg>","Star/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10.9718 2.70846C11.4382 1.93348 12.5618 1.93348 13.0282 2.70847L15.3586 6.58087C15.5262 6.85928 15.7995 7.05784 16.116 7.13116L20.5191 8.15091C21.4002 8.35499 21.7474 9.42356 21.1545 10.1066L18.1918 13.5196C17.9788 13.765 17.8744 14.0863 17.9025 14.41L18.2932 18.9127C18.3714 19.8138 17.4625 20.4742 16.6296 20.1214L12.4681 18.3583C12.1689 18.2316 11.8311 18.2316 11.5319 18.3583L7.37038 20.1214C6.53754 20.4742 5.62856 19.8138 5.70677 18.9127L6.09754 14.41C6.12563 14.0863 6.02124 13.765 5.80823 13.5196L2.8455 10.1066C2.25257 9.42356 2.59977 8.35499 3.48095 8.15091L7.88397 7.13116C8.20053 7.05784 8.47383 6.85928 8.64138 6.58087L10.9718 2.70846Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/> </svg>","Star/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M14.1291 3.27795C14.751 2.24464 16.249 2.24464 16.8709 3.27795L19.9233 8.35C20.1467 8.72122 20.5111 8.98597 20.9332 9.08372L26.7002 10.4194C27.8751 10.6915 28.3381 12.1162 27.5475 13.027L23.6669 17.4973C23.3829 17.8245 23.2437 18.2529 23.2812 18.6845L23.793 24.5821C23.8973 25.7835 22.6853 26.6641 21.5749 26.1936L16.1241 23.8844C15.7252 23.7154 15.2748 23.7154 14.8759 23.8844L9.42514 26.1936C8.31468 26.6641 7.10271 25.7835 7.20699 24.5821L7.71881 18.6845C7.75627 18.2529 7.61709 17.8245 7.33307 17.4973L3.45251 13.027C2.66194 12.1162 3.12487 10.6915 4.29977 10.4194L10.0668 9.08372C10.4889 8.98597 10.8533 8.72122 11.0767 8.35L14.1291 3.27795Z\" stroke=\"currentColor\" stroke-width=\"1.75\"/> </svg>","Scanner/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10.5 4.5V3.5C10.5 2.39543 9.60457 1.5 8.5 1.5H7.5M10.5 7.5V8.5C10.5 9.60457 9.60457 10.5 8.5 10.5H7.5M4.5 10.5H3.5C2.39543 10.5 1.5 9.60457 1.5 8.5V7.5M1.5 4.5V3.5C1.5 2.39543 2.39543 1.5 3.5 1.5H4.5\" stroke=\"currentColor\" stroke-linecap=\"round\"/> <path d=\"M8 6H4\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Scanner/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M14 6V4.66667C14 3.19391 12.8061 2 11.3333 2H10M14 10V11.3333C14 12.8061 12.8061 14 11.3333 14H10M6 14H4.66667C3.19391 14 2 12.8061 2 11.3333V10M2 6V4.66667C2 3.19391 3.19391 2 4.66667 2H6\" stroke=\"currentColor\" stroke-linecap=\"round\"/> <path d=\"M12 8H4\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Scanner/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M21 8.85V7C21 4.79086 19.2091 3 17 3H15.15M21 15.15V17C21 19.2091 19.2091 21 17 21H15.15M8.85 21H7C4.79086 21 3 19.2091 3 17V15.15M3 8.85V7C3 4.79086 4.79086 3 7 3H8.85\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> <path d=\"M18 12L6 12\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Scanner/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M28 12V9.33333C28 6.38781 25.6122 4 22.6667 4H20M28 20V22.6667C28 25.6122 25.6122 28 22.6667 28H20M12 28H9.33333C6.38781 28 4 25.6122 4 22.6667V20M4 12V9.33333C4 6.38781 6.38781 4 9.33333 4H12\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> <path d=\"M25 16L7 16\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Search/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"5.5\" cy=\"5.5\" r=\"3.75\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M8.25 8.25L10.25 10.25\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Search/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"7\" cy=\"7\" r=\"5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M10.7002 10.7L13.0002 13\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Search/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"11\" cy=\"10.9999\" r=\"7.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M16.5 16.4999L20.5 20.4999\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Search/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"14.5\" cy=\"14.5\" r=\"10.5\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M22.5 22.5L28 28\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Location/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M9.82895 5.25C9.82895 7.82107 6.79737 10.5 6.03947 10.5C5.28158 10.5 2.25 7.82107 2.25 5.25C2.25 3.17893 3.94661 1.5 6.03947 1.5C8.13234 1.5 9.82895 3.17893 9.82895 5.25Z\" stroke=\"currentColor\"/> <circle cx=\"1.42105\" cy=\"1.42105\" r=\"1.42105\" transform=\"matrix(-1 0 0 1 7.46094 3.63159)\" stroke=\"currentColor\"/> </svg>","Location/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M13.1053 7C13.1053 10.4281 9.06316 14 8.05263 14C7.04211 14 3 10.4281 3 7C3 4.23858 5.26214 2 8.05263 2C10.8431 2 13.1053 4.23858 13.1053 7Z\" stroke=\"currentColor\"/> <circle cx=\"1.89474\" cy=\"1.89474\" r=\"1.89474\" transform=\"matrix(-1 0 0 1 9.94727 4.84204)\" stroke=\"currentColor\"/> </svg>","Location/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M20 10.4167C20 15.8445 13.6 21.5 12 21.5C10.4 21.5 4 15.8445 4 10.4167C4 6.04441 7.58172 2.5 12 2.5C16.4183 2.5 20 6.04441 20 10.4167Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <circle cx=\"3\" cy=\"3\" r=\"3\" transform=\"matrix(-1 0 0 1 15 7)\" stroke=\"currentColor\" stroke-width=\"1.5\"/> </svg>","Location/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M27 14.3854C27 21.8487 18.2 29.625 16 29.625C13.8 29.625 5 21.8487 5 14.3854C5 8.37357 9.92487 3.5 16 3.5C22.0751 3.5 27 8.37357 27 14.3854Z\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <circle cx=\"4.125\" cy=\"4.125\" r=\"4.125\" transform=\"matrix(-1 0 0 1 20.125 9.6875)\" stroke=\"currentColor\" stroke-width=\"1.75\"/> </svg>","locate/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M6 1C8.76142 1 11 3.23858 11 6C11 8.76142 8.76142 11 6 11C3.23858 11 1 8.76142 1 6C1 3.23858 3.23858 1 6 1ZM6.5 3.75C6.5 4.02614 6.27614 4.25 6 4.25C5.72386 4.25 5.5 4.02614 5.5 3.75V2.03125C3.69071 2.25688 2.25791 3.69073 2.03223 5.5H3.75C4.02614 5.5 4.25 5.72386 4.25 6C4.25 6.27614 4.02614 6.5 3.75 6.5H2.03223C2.25791 8.30923 3.69077 9.74209 5.5 9.96777V8.25C5.5 7.97386 5.72386 7.75 6 7.75C6.27614 7.75 6.5 7.97386 6.5 8.25V9.96777C8.30923 9.74209 9.74209 8.30923 9.96777 6.5H8.25C7.97386 6.5 7.75 6.27614 7.75 6C7.75 5.72386 7.97386 5.5 8.25 5.5H9.96777C9.74209 3.69073 8.30929 2.25688 6.5 2.03125V3.75Z\" fill=\"currentColor\"/> </svg>","locate/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M8 1.5C11.5899 1.5 14.5 4.41015 14.5 8C14.5 11.5899 11.5899 14.5 8 14.5C4.41015 14.5 1.5 11.5899 1.5 8C1.5 4.41015 4.41015 1.5 8 1.5ZM8.4375 5C8.4375 5.24162 8.24162 5.4375 8 5.4375C7.75838 5.4375 7.5625 5.24162 7.5625 5V2.51855C4.8739 2.7302 2.7302 4.8739 2.51855 7.5625H5C5.24162 7.5625 5.4375 7.75838 5.4375 8C5.4375 8.24162 5.24162 8.4375 5 8.4375H2.51855C2.7302 11.1261 4.87393 13.2688 7.5625 13.4805V11C7.5625 10.7584 7.75838 10.5625 8 10.5625C8.24162 10.5625 8.4375 10.7584 8.4375 11V13.4805C11.1261 13.2688 13.2698 11.1261 13.4814 8.4375H11C10.7584 8.4375 10.5625 8.24162 10.5625 8C10.5625 7.75838 10.7584 7.5625 11 7.5625H13.4814C13.2698 4.8739 11.1261 2.7302 8.4375 2.51855V5Z\" fill=\"currentColor\"/> </svg>","locate/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M12 2.25C17.3848 2.25 21.75 6.61522 21.75 12C21.75 17.3848 17.3848 21.75 12 21.75C6.61522 21.75 2.25 17.3848 2.25 12C2.25 6.61522 6.61522 2.25 12 2.25ZM12.75 8C12.75 8.41421 12.4142 8.75 12 8.75C11.5858 8.75 11.25 8.41421 11.25 8V3.78516C7.29228 4.14187 4.14289 7.2923 3.78613 11.25H8C8.41421 11.25 8.75 11.5858 8.75 12C8.75 12.4142 8.41421 12.75 8 12.75H3.78613C4.14289 16.7077 7.29233 19.8571 11.25 20.2139V16C11.25 15.5858 11.5858 15.25 12 15.25C12.4142 15.25 12.75 15.5858 12.75 16V20.2139C16.7077 19.8571 19.8571 16.7077 20.2139 12.75H16C15.5858 12.75 15.25 12.4142 15.25 12C15.25 11.5858 15.5858 11.25 16 11.25H20.2139C19.8571 7.2923 16.7077 4.14187 12.75 3.78516V8Z\" fill=\"currentColor\"/> </svg>","locate/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M16 2.125C23.663 2.125 29.875 8.33705 29.875 16C29.875 23.663 23.663 29.875 16 29.875C8.33705 29.875 2.125 23.663 2.125 16C2.125 8.33705 8.33705 2.125 16 2.125ZM16.8691 3.90527C16.8725 3.93642 16.875 3.96797 16.875 4V10C16.875 10.4832 16.4832 10.875 16 10.875C15.5168 10.875 15.125 10.4832 15.125 10V4C15.125 3.968 15.1265 3.93638 15.1299 3.90527C9.12691 4.33092 4.33092 9.12691 3.90527 15.1299C3.93638 15.1265 3.968 15.125 4 15.125H10C10.4832 15.125 10.875 15.5168 10.875 16C10.875 16.4832 10.4832 16.875 10 16.875H4C3.96797 16.875 3.93642 16.8725 3.90527 16.8691C4.33047 22.8725 9.12662 27.6681 15.1299 28.0938C15.1266 28.063 15.125 28.0317 15.125 28V22C15.125 21.5168 15.5168 21.125 16 21.125C16.4832 21.125 16.875 21.5168 16.875 22V28C16.875 28.0317 16.8724 28.0629 16.8691 28.0938C22.8728 27.6685 27.6685 22.8728 28.0938 16.8691C28.0629 16.8724 28.0317 16.875 28 16.875H22C21.5168 16.875 21.125 16.4832 21.125 16C21.125 15.5168 21.5168 15.125 22 15.125H28C28.0317 15.125 28.063 15.1266 28.0938 15.1299C27.6681 9.12662 22.8725 4.33047 16.8691 3.90527Z\" fill=\"currentColor\"/> </svg>","Headphones/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10.5 7.125V6C10.5 3.51472 8.48528 1.5 6 1.5C3.51472 1.5 1.5 3.51472 1.5 6V6.75\" stroke=\"currentColor\" stroke-linecap=\"round\"/> <path d=\"M10.5 6.375V7.65C10.5 9.22401 9.22401 10.5 7.65 10.5H6.5\" stroke=\"currentColor\" stroke-linecap=\"round\"/> <path d=\"M7.875 5.875C7.875 5.32272 8.32272 4.875 8.875 4.875H9.5C10.0523 4.875 10.5 5.32272 10.5 5.875V6.875C10.5 7.42728 10.0523 7.875 9.5 7.875H8.875C8.32272 7.875 7.875 7.42728 7.875 6.875V5.875Z\" stroke=\"currentColor\"/> <path d=\"M4.125 5.875C4.125 5.32272 3.67728 4.875 3.125 4.875H2.5C1.94772 4.875 1.5 5.32272 1.5 5.875V6.875C1.5 7.42728 1.94772 7.875 2.5 7.875H3.125C3.67728 7.875 4.125 7.42728 4.125 6.875V5.875Z\" stroke=\"currentColor\"/> <path d=\"M5.5 10.5H6.5\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Headphones/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M14 9.5V8C14 4.68629 11.3137 2 8 2C4.68629 2 2 4.68629 2 8V9\" stroke=\"currentColor\" stroke-linecap=\"round\"/> <path d=\"M14 8.5V10.2C14 12.2987 12.2987 14 10.2 14H9\" stroke=\"currentColor\" stroke-linecap=\"round\"/> <path d=\"M10.5 7.83333C10.5 7.09695 11.097 6.5 11.8333 6.5H12.6667C13.403 6.5 14 7.09695 14 7.83333V9.16667C14 9.90305 13.403 10.5 12.6667 10.5H11.8333C11.097 10.5 10.5 9.90305 10.5 9.16667V7.83333Z\" stroke=\"currentColor\"/> <path d=\"M5.5 7.83333C5.5 7.09695 4.90305 6.5 4.16667 6.5H3.33333C2.59695 6.5 2 7.09695 2 7.83333V9.16667C2 9.90305 2.59695 10.5 3.33333 10.5H4.16667C4.90305 10.5 5.5 9.90305 5.5 9.16667V7.83333Z\" stroke=\"currentColor\"/> <path d=\"M7 14H9\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> </svg>","Headphones/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M21 14V12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12V14\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> <path d=\"M21 13V14C21 17.866 17.866 21 14 21\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> <path d=\"M16 12C16 10.8954 16.8954 10 18 10H19C20.1046 10 21 10.8954 21 12V14C21 15.1046 20.1046 16 19 16H18C16.8954 16 16 15.1046 16 14V12Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M8 12C8 10.8954 7.10457 10 6 10H5C3.89543 10 3 10.8954 3 12V14C3 15.1046 3.89543 16 5 16H6C7.10457 16 8 15.1046 8 14V12Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M11 21H13\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/> </svg>","Headphones/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M28 19V16C28 9.37258 22.6274 4 16 4C9.37258 4 4 9.37258 4 16V19\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> <path d=\"M28 17V19C28 23.9706 23.9706 28 19 28\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> <path d=\"M21 15.6667C21 14.1939 22.1939 13 23.6667 13H25.3333C26.8061 13 28 14.1939 28 15.6667V18.3333C28 19.8061 26.8061 21 25.3333 21H23.6667C22.1939 21 21 19.8061 21 18.3333V15.6667Z\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M11 15.6667C11 14.1939 9.80609 13 8.33333 13H6.66667C5.19391 13 4 14.1939 4 15.6667V18.3333C4 19.8061 5.19391 21 6.66667 21H8.33333C9.80609 21 11 19.8061 11 18.3333V15.6667Z\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M15 28H18\" stroke=\"currentColor\" stroke-width=\"3.33333\" stroke-linecap=\"round\"/> </svg>","Check 1/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" rx=\"4.5\" stroke=\"currentColor\"/> <path d=\"M4.75 5.75L5.75 6.75L7.75 4.75\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Check 1/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"6\" stroke=\"currentColor\"/> <path d=\"M6.33366 7.66667L7.66699 9L10.3337 6.33333\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Check 1/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"10\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M8.65314 11.7823L11.2178 14.3469L16.347 9.21765\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Check 1/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"1.99988\" width=\"28\" height=\"28\" rx=\"14\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M12.6663 15.3333L15.333 18L20.6663 12.6667\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Check 2/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"6\" cy=\"6\" r=\"4.5\" stroke=\"currentColor\"/> <path d=\"M4.56434 6.06434L5.625 7.125L7.74632 5.00368\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Check 2/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"8\" cy=\"8\" r=\"6\" stroke=\"currentColor\"/> <path d=\"M6.08579 8.08579L7.5 9.5L10.3284 6.67157\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Check 2/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M9.5 12L11.5 14L15.5 10\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Check 2/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"16\" cy=\"16\" r=\"14\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M12.6663 15.3333L15.333 18L20.6663 12.6667\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","circle-Check/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" rx=\"2.5\" stroke=\"currentColor\"/> <path d=\"M4.75 5.75L5.75 6.75L7.75 4.75\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","circle-Check/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"3.33333\" stroke=\"currentColor\"/> <path d=\"M6.33366 7.66667L7.66699 9L10.3337 6.33333\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","circle-Check/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M8.65314 11.7823L11.2178 14.3469L16.347 9.21765\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","circle-Check/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"1.99988\" width=\"28\" height=\"28\" rx=\"6.66667\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M12.6663 15.3333L15.333 18L20.6663 12.6667\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","circle-Close/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" rx=\"4.5\" stroke=\"currentColor\"/> <path d=\"M4.93923 7.06077L7.06055 4.93945\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M4.93923 4.93947L7.06055 7.06079\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","circle-Close/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"6\" stroke=\"currentColor\"/> <path d=\"M6.58661 9.41436L9.41504 6.58594\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M6.58661 6.586L9.41504 9.41443\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","circle-Close/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"10\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M9.87845 14.1215L14.1211 9.87891\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M9.87845 9.87894L14.1211 14.1216\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","circle-Close/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"1.99988\" width=\"28\" height=\"28\" rx=\"14\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M13.1713 18.8287L18.8281 13.1719\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M13.1713 13.1719L18.8281 18.8287\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Bell/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.625 8.625V4.6875C2.625 2.92709 4.05209 1.5 5.8125 1.5C7.57291 1.5 9 2.92709 9 4.6875V8.625\" stroke=\"currentColor\"/> <path d=\"M1.875 9H9.75\" stroke=\"currentColor\" stroke-width=\"0.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M4.875 10.5H6.75\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Bell/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3.5 11.5V6.25C3.5 3.90279 5.40279 2 7.75 2C10.0972 2 12 3.90279 12 6.25V11.5\" stroke=\"currentColor\"/> <path d=\"M2.5 12H13\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M6.5 14H9\" stroke=\"currentColor\" stroke-linecap=\"round\"/> </svg>","Bell/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M5.60449 16.9763V9.39055C5.60449 5.86115 8.46564 3 11.995 3C15.5244 3 18.3856 5.86115 18.3856 9.39055V17.1173\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M4 17.5H20\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M10 21H14\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/> </svg>","Bell/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M7 23V12.5C7 7.80558 10.8056 4 15.5 4C20.1944 4 24 7.80558 24 12.5V23\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M5 24H26\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M13 28H18\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/> </svg>","Settings/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"1.5\" cy=\"1.5\" r=\"1.5\" transform=\"matrix(-1 0 0 1 7.5 4.5)\" stroke=\"currentColor\"/> <path d=\"M1.32799 6.66417L2.80947 9.66417C3.06222 10.176 3.58358 10.5 4.15441 10.5H7.84559C8.41642 10.5 8.93778 10.176 9.19053 9.66417L10.672 6.66417C10.8788 6.24552 10.8788 5.75448 10.672 5.33583L9.19053 2.33583C8.93778 1.824 8.41642 1.5 7.84559 1.5H4.15441C3.58358 1.5 3.06222 1.824 2.80947 2.33583L1.32799 5.33583C1.12125 5.75448 1.12125 6.24552 1.32799 6.66417Z\" stroke=\"currentColor\"/> </svg>","Settings/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"1.77778\" cy=\"1.77778\" r=\"1.77778\" transform=\"matrix(-1 0 0 1 9.7998 6.5)\" stroke=\"currentColor\"/> <path d=\"M2.44721 9.22776L4.11388 12.5611C4.45266 13.2387 5.14519 13.6667 5.90273 13.6667H10.0973C10.8548 13.6667 11.5473 13.2387 11.8861 12.5611L13.5528 9.22776C13.8343 8.66471 13.8343 8.00196 13.5528 7.43891L11.8861 4.10557C11.5473 3.428 10.8548 3 10.0973 3H5.90273C5.14519 3 4.45266 3.42801 4.11388 4.10557L2.44721 7.43891C2.16569 8.00196 2.16569 8.66471 2.44721 9.22776Z\" stroke=\"currentColor\"/> </svg>","Settings/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"3\" cy=\"3\" r=\"3\" transform=\"matrix(-1 0 0 1 15 9)\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M2.74234 13.403L5.91694 19.403C6.43676 20.3855 7.45715 21 8.56864 21H15.4314C16.5428 21 17.5632 20.3855 18.0831 19.403L21.2577 13.403C21.7221 12.5253 21.7221 11.4747 21.2577 10.597L18.0831 4.59698C17.5632 3.61453 16.5428 3 15.4314 3H8.56865C7.45715 3 6.43676 3.61453 5.91694 4.59698L2.74234 10.597C2.27794 11.4747 2.27794 12.5253 2.74234 13.403Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/> </svg>","Settings/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"4\" cy=\"4\" r=\"4\" transform=\"matrix(-1 0 0 1 20 11.5)\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M2.88728 17.2825L7.11839 25.7825C7.79469 27.1411 9.18163 28 10.6993 28H21.3007C22.8184 28 24.2053 27.1411 24.8816 25.7825L29.1127 17.2825C29.6715 16.1599 29.6715 14.8401 29.1127 13.7175L24.8816 5.21751C24.2053 3.85888 22.8184 3 21.3007 3H10.6993C9.18163 3 7.79469 3.85888 7.11839 5.21752L2.88728 13.7175C2.32846 14.8401 2.32846 16.1599 2.88728 17.2825Z\" stroke=\"currentColor\" stroke-width=\"1.75\"/> </svg>","Filter/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10.5 3.5L5.5 3.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"1\" cy=\"1\" r=\"1\" transform=\"matrix(-1 0 0 1 3.5 2.5)\" stroke=\"currentColor\"/> <path d=\"M1.5 8.5L6.5 8.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"9.5\" cy=\"8.5\" r=\"1\" stroke=\"currentColor\"/> </svg>","Filter/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M13.9997 4.6665L7.33301 4.6665\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"1.33333\" cy=\"1.33333\" r=\"1.33333\" transform=\"matrix(-1 0 0 1 4.66602 3.33325)\" stroke=\"currentColor\"/> <path d=\"M1.99935 11.3333L8.66602 11.3333\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"12.6663\" cy=\"11.3333\" r=\"1.33333\" stroke=\"currentColor\"/> </svg>","Filter/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M21 7L11 7\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"2\" cy=\"2\" r=\"2\" transform=\"matrix(-1 0 0 1 7 5)\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M3 17L13 17\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"19\" cy=\"17\" r=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/> </svg>","Filter/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M27.9993 9.3335L14.666 9.3335\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"2.66667\" cy=\"2.66667\" r=\"2.66667\" transform=\"matrix(-1 0 0 1 9.33301 6.66675)\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M3.99968 22.6667L17.333 22.6667\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <circle cx=\"25.3327\" cy=\"22.6667\" r=\"2.66667\" stroke=\"currentColor\" stroke-width=\"1.75\"/> </svg>","Refresh/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M1.41003 4.31526C2.43283 1.73986 5.39807 0.422737 8.0487 1.40608C8.85456 1.70511 9.49385 2.16739 9.99987 2.74104V2.2469C9.99987 1.97086 10.2239 1.74824 10.4999 1.74983C10.776 1.75159 10.9999 1.97759 10.9999 2.25373V4.12873C10.9996 4.40465 10.7759 4.62658 10.4999 4.62483L8.62487 4.61311C8.34898 4.61116 8.125 4.3861 8.12487 4.11018C8.12487 3.83415 8.3489 3.61154 8.62487 3.61311L9.4237 3.61799C8.99036 3.05534 8.43405 2.61557 7.70105 2.34358C5.55279 1.54654 3.15921 2.62103 2.33972 4.6844C1.52917 6.72563 2.5195 8.85652 4.6737 9.65608C6.82205 10.4533 9.21558 9.37878 10.035 7.31526C10.137 7.05882 10.4279 6.9333 10.6844 7.03498C10.941 7.13687 11.0665 7.4278 10.9647 7.6844C9.94192 10.26 6.97681 11.5772 4.32605 10.5936C1.6815 9.61217 0.378489 6.913 1.41003 4.31526Z\" fill=\"currentColor\"/> </svg>","Refresh/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.03714 5.78168C3.37298 2.37894 7.25367 0.628528 10.7295 1.93305C11.9035 2.37373 12.8063 3.08072 13.5 3.96332V2.99653C13.5002 2.72054 13.724 2.49867 14 2.50043C14.2761 2.50229 14.5 2.72728 14.5 3.00336V5.50336C14.5 5.77938 14.276 6.00209 14 6.00043L11.5 5.98383C11.2239 5.98207 11 5.75704 11 5.4809C11.0001 5.20477 11.2239 4.98207 11.5 4.98383L13.0098 4.99262C12.3808 4.0416 11.5358 3.30421 10.378 2.86957C7.41395 1.75717 4.1041 3.25266 2.96781 6.14692C1.83946 9.02196 3.2282 12.0154 6.20023 13.1313C9.16412 14.2438 12.4739 12.7479 13.6104 9.85395C13.7112 9.59706 14.0019 9.47017 14.2588 9.57074C14.5158 9.67162 14.6428 9.96219 14.542 10.2192C13.206 13.6217 9.32444 15.3725 5.84867 14.0678C2.3817 12.7662 0.694228 9.2033 2.03714 5.78168Z\" fill=\"currentColor\"/> </svg>","Refresh/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.9244 8.49946C4.92336 3.46559 10.7428 0.980349 15.9078 2.89693C17.6844 3.55622 19.16 4.65271 20.2506 6.01411V4.02095C20.2506 3.60674 20.5864 3.27319 21.0006 3.27583C21.4147 3.27857 21.7506 3.61657 21.7506 4.03071V8.03071C21.7505 8.2294 21.6713 8.41939 21.5308 8.55904C21.3902 8.69875 21.1994 8.77705 21.0006 8.77583L17.0006 8.75044C16.5865 8.7478 16.2507 8.40966 16.2506 7.99556C16.2506 7.58135 16.5864 7.2478 17.0006 7.25044L19.317 7.26411C18.376 5.96845 17.0381 4.9165 15.3853 4.30318C10.9522 2.65843 6.00338 4.80886 4.31795 9.05318C2.63838 13.2839 4.8143 18.0569 9.23592 19.6977C13.669 21.3426 18.6177 19.1919 20.3033 14.9477C20.4562 14.563 20.8921 14.3752 21.2769 14.5278C21.6617 14.6807 21.8505 15.1166 21.6978 15.5014C19.6988 20.535 13.8793 23.0202 8.71444 21.104C3.53824 19.1832 0.920425 13.5467 2.9244 8.49946Z\" fill=\"currentColor\"/> </svg>","Refresh/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M4.18531 11.7712C6.81626 5.06862 14.4607 1.61993 21.3074 4.19018C23.8289 5.13687 25.7143 6.70819 27.1248 8.67358V5.99389C27.125 5.51085 27.5167 5.12167 27.9998 5.12475C28.4829 5.12793 28.8748 5.52242 28.8748 6.00561V11.0056C28.8747 11.4887 28.4829 11.8777 27.9998 11.8747L22.9998 11.8435C22.5166 11.8404 22.1248 11.4458 22.1248 10.9626C22.1248 10.4794 22.5165 10.0904 22.9998 10.0935L25.991 10.1111C24.7277 8.19427 23.0263 6.70414 20.6921 5.82787C14.7413 3.59395 8.09596 6.59791 5.81422 12.4109C3.54579 18.1906 6.34182 24.2074 12.3074 26.447C18.2582 28.6809 24.9036 25.678 27.1853 19.865C27.3619 19.4154 27.8694 19.1935 28.3191 19.3699C28.7689 19.5464 28.9907 20.0548 28.8142 20.5046C26.1832 27.2071 18.5388 30.6559 11.6921 28.0857C4.86023 25.5208 1.54135 18.5073 4.18531 11.7712Z\" fill=\"currentColor\"/> </svg>","Plus/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" rx=\"2.5\" stroke=\"currentColor\"/> <path d=\"M4.5 6H7.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M6 4.5L6 7.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Plus/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"3.33333\" stroke=\"currentColor\"/> <path d=\"M6 8H10\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M8 6L8 10\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Plus/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M9 12H15\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 8.99988L12 14.9999\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Plus/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"28\" height=\"28\" rx=\"6.66667\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M12 16H20\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M16 12L16 20\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Minus/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" rx=\"2.5\" stroke=\"currentColor\"/> <path d=\"M4.5 6H7.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Minus/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"3.33333\" stroke=\"currentColor\"/> <path d=\"M6 8H10\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Minus/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <path d=\"M9 12H15\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","Minus/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2\" y=\"1.99988\" width=\"28\" height=\"28\" rx=\"6.66667\" stroke=\"currentColor\" stroke-width=\"1.75\"/> <path d=\"M12 16H20\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> </svg>","More/12":"<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"3\" cy=\"6\" r=\"0.25\" stroke=\"currentColor\" stroke-width=\"0.5\"/> <circle cx=\"6\" cy=\"6\" r=\"0.25\" stroke=\"currentColor\" stroke-width=\"0.5\"/> <circle cx=\"9\" cy=\"6\" r=\"0.25\" stroke=\"currentColor\" stroke-width=\"0.5\"/> </svg>","More/16":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"3\" cy=\"8\" r=\"0.5\" stroke=\"currentColor\"/> <circle cx=\"8\" cy=\"8\" r=\"0.5\" stroke=\"currentColor\"/> <circle cx=\"13\" cy=\"8\" r=\"0.5\" stroke=\"currentColor\"/> </svg>","More/24":"<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"5\" cy=\"12\" r=\"0.75\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <circle cx=\"12\" cy=\"12\" r=\"0.75\" stroke=\"currentColor\" stroke-width=\"1.5\"/> <circle cx=\"19\" cy=\"12\" r=\"0.75\" stroke=\"currentColor\" stroke-width=\"1.5\"/> </svg>","More/32":"<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"6\" cy=\"16\" r=\"1\" stroke=\"currentColor\" stroke-width=\"2\"/> <circle cx=\"16\" cy=\"16\" r=\"1\" stroke=\"currentColor\" stroke-width=\"2\"/> <circle cx=\"26\" cy=\"16\" r=\"1\" stroke=\"currentColor\" stroke-width=\"2\"/> </svg>"};
+
+    Object.assign(window.DDMC_ICONS, {
+      "Trash/16": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2.5 4.5H13.5M6 4.5V3C6 2.44772 6.44772 2 7 2H9C9.55228 2 10 2.44772 10 3V4.5M4 4.5L4.6 12.6C4.65 13.38 5.3 14 6.08 14H9.92C10.7 14 11.35 13.38 11.4 12.6L12 4.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "Trash/24": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 6.5H20M9 6.5V4.5C9 3.67157 9.67157 3 10.5 3H13.5C14.3284 3 15 3.67157 15 4.5V6.5M6 6.5L7 19C7.08 20.1 8 21 9.1 21H14.9C16 21 16.92 20.1 17 19L18 6.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "Play/16": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5.5 3.8L12.2 8L5.5 12.2V3.8Z\" fill=\"currentColor\"/></svg>",
+      "Play/24": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"currentColor\" fill-opacity=\"0.35\"/><path d=\"M9.5 7.8L16.5 12L9.5 16.2V7.8Z\" fill=\"currentColor\"/></svg>",
+      "Clock/12": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"6\" cy=\"6\" r=\"4.5\" stroke=\"currentColor\"/><path d=\"M6 3.5V6L7.8 7\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "Clock/16": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"8\" r=\"6\" stroke=\"currentColor\"/><path d=\"M8 4.8V8L10.4 9.4\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "Fire/12": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6.5 1.5C6.5 3.5 4.2 4.3 4.2 6.6C4.2 8.2 5.3 9.5 6.8 9.5C8.3 9.5 9.5 8.3 9.5 6.6C9.5 4.8 8.2 3.4 6.5 1.5Z\" fill=\"currentColor\"/></svg>",
+      "Fire/16": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.5 2C8.5 4.6 5.4 5.7 5.4 8.8C5.4 11 6.9 12.8 9 12.8C11.1 12.8 12.6 11.1 12.6 8.8C12.6 6.3 10.8 4.4 8.5 2Z\" fill=\"currentColor\"/></svg>",
+      "Home/24": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 10.5L12 4L20 10.5V19C20 19.8284 19.3284 20.5 18.5 20.5H5.5C4.67157 20.5 4 19.8284 4 19V10.5Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M9.5 20.5V14.5H14.5V20.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>",
+      "Category/24": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"13.5\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"4\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg>",
+      "Recipe/24": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5 12H19V15C19 18 16.5 20 12 20C7.5 20 5 18 5 15V12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M8.5 8.5C8.5 7 9.5 6 9.5 4.5M12 8.5C12 7 13 6 13 4.5M15.5 8.5C15.5 7 16.5 6 16.5 4.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+      "User/16": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"5.5\" r=\"2.8\" stroke=\"currentColor\"/><path d=\"M3.2 13.5C3.8 11.2 5.6 9.8 8 9.8C10.4 9.8 12.2 11.2 12.8 13.5\" stroke=\"currentColor\" stroke-linecap=\"round\"/></svg>",
+      "User/24": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"8.2\" r=\"4\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M4.8 20C5.7 16.7 8.4 14.5 12 14.5C15.6 14.5 18.3 16.7 19.2 20\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"
+    });
+
+    window.DDMC_MEDIA = {};
 
     window.DDMC = (function () {
       let toastTimer = null;
@@ -1976,22 +2104,45 @@
         });
       }
 
-      /** 9. 注册多状态快照并与顶部工具栏联动 */
+      function _syncStateTabs(activeKey) {
+        const tabs = document.getElementById('viewer-state-tabs');
+        if (!tabs) return;
+        tabs.querySelectorAll('.ddmc-viewer-tab').forEach(btn => {
+          const isActive = btn.dataset.stateKey === activeKey;
+          btn.dataset.active = isActive ? 'true' : 'false';
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+      }
+
+      /** 9. 注册多状态快照并与顶部状态 Tab 联动 */
       function setupPrototype({ states = { default: { label: '默认' } }, onRender }) {
         stateDefinitions = states;
         renderCallback = onRender;
-        const select = document.getElementById('viewer-state-select');
-        if (select) {
-          select.innerHTML = Object.entries(states)
-            .map(([key, cfg]) => '<option value="' + key + '">' + (cfg.label || key) + '</option>')
-            .join('');
-          select.value = currentState;
-          select.onchange = (e) => setState(e.target.value);
+        const keys = Object.keys(states);
+        if (!states[currentState]) {
+          currentState = keys[0] || 'default';
         }
         const hashMatch = /^#state=(.+)$/.exec(window.location.hash);
         if (hashMatch && states[decodeURIComponent(hashMatch[1])]) {
           currentState = decodeURIComponent(hashMatch[1]);
-          if (select) select.value = currentState;
+        }
+        const tabs = document.getElementById('viewer-state-tabs');
+        if (tabs) {
+          tabs.innerHTML = Object.entries(states)
+            .map(([key, cfg]) => {
+              const active = key === currentState;
+              return (
+                '<button type="button" role="tab" class="ddmc-viewer-tab" ' +
+                  'data-state-key="' + key + '" data-active="' + (active ? 'true' : 'false') + '" ' +
+                  'aria-selected="' + (active ? 'true' : 'false') + '">' +
+                  (cfg.label || key) +
+                '</button>'
+              );
+            })
+            .join('');
+          tabs.querySelectorAll('.ddmc-viewer-tab').forEach(btn => {
+            btn.onclick = () => setState(btn.dataset.stateKey);
+          });
         }
         if (renderCallback) renderCallback(currentState, stateDefinitions[currentState]);
       }
@@ -1999,37 +2150,179 @@
       function setState(nextState) {
         if (!stateDefinitions[nextState]) return;
         currentState = nextState;
-        const select = document.getElementById('viewer-state-select');
-        if (select && select.value !== nextState) select.value = nextState;
-        window.location.hash = nextState === 'default' ? '' : 'state=' + encodeURIComponent(nextState);
+        _syncStateTabs(nextState);
+        const firstKey = Object.keys(stateDefinitions)[0] || 'default';
+        window.location.hash = nextState === firstKey ? '' : 'state=' + encodeURIComponent(nextState);
         if (renderCallback) renderCallback(currentState, stateDefinitions[currentState]);
       }
 
-      // 初始化顶部工具栏（主题、屏宽、楼层轮廓）
+      /** 9b. 离线高分截图（仅截取 390×844 页面本体为 2x PNG 并写入剪贴板，不含真机外框；不支持剪贴板时自动下载） */
+      async function _renderNodeToPngBlob(targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        const scale = 2;
+
+        const explicitTheme = document.documentElement.dataset.theme;
+        const effectiveTheme = (explicitTheme === 'dark' || explicitTheme === 'light')
+          ? explicitTheme
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+        const screenWrap = document.getElementById('viewer-screen-wrap');
+        const outlineAttr = (screenWrap && 'ddmcOutline' in screenWrap.dataset) ? ' data-ddmc-outline=""' : '';
+
+        const clone = targetEl.cloneNode(true);
+
+        // 1) 隐藏截图时的瞬时 Toast，避免把旧提示截进图里
+        const cloneToast = clone.querySelector('#app-toast');
+        if (cloneToast) {
+          cloneToast.dataset.visible = 'false';
+          cloneToast.style.display = 'none';
+        }
+
+        // 2) 同步表单实时值与已滚动容器的视觉偏移
+        const origNodes = [targetEl, ...targetEl.querySelectorAll('*')];
+        const cloneNodes = [clone, ...clone.querySelectorAll('*')];
+        for (let i = 0; i < origNodes.length && i < cloneNodes.length; i++) {
+          const orig = origNodes[i];
+          const copy = cloneNodes[i];
+          const tag = orig.tagName;
+          if (tag === 'INPUT') {
+            if (orig.type === 'checkbox' || orig.type === 'radio') {
+              if (orig.checked) copy.setAttribute('checked', 'checked');
+              else copy.removeAttribute('checked');
+            } else {
+              copy.setAttribute('value', orig.value);
+            }
+          } else if (tag === 'TEXTAREA') {
+            copy.textContent = orig.value;
+          }
+          if (orig.scrollTop > 0 || orig.scrollLeft > 0) {
+            const inner = document.createElement('div');
+            inner.style.transform = 'translate(' + (-orig.scrollLeft) + 'px,' + (-orig.scrollTop) + 'px)';
+            while (copy.firstChild) inner.appendChild(copy.firstChild);
+            copy.appendChild(inner);
+            copy.style.overflow = 'hidden';
+          }
+        }
+
+        const cssText = Array.from(document.querySelectorAll('style'))
+          .map(s => s.textContent || '')
+          .join('\n')
+          .replace(/\]\]>/g, ']]]]><![CDATA[>');
+
+        const serialized = new XMLSerializer().serializeToString(clone);
+        const svgDoc =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" data-theme="' + effectiveTheme + '">' +
+            '<style><![CDATA[' + cssText + ']]></style>' +
+            '<foreignObject x="0" y="0" width="' + w + '" height="' + h + '">' +
+              '<div xmlns="http://www.w3.org/1999/xhtml" data-theme="' + effectiveTheme + '"' + outlineAttr + ' style="width:' + w + 'px;height:' + h + 'px;overflow:hidden;font:var(--text-standard-14);color:var(--color-text-primary);-webkit-font-smoothing:antialiased;">' +
+                serialized +
+              '</div>' +
+            '</foreignObject>' +
+          '</svg>';
+
+        const img = new Image();
+        img.decoding = 'async';
+        const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDoc);
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = () => reject(new Error('SVG 渲染失败'));
+          img.src = dataUri;
+        });
+        if (img.decode) {
+          try { await img.decode(); } catch (_) {}
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        return await new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('PNG 编码失败'));
+          }, 'image/png');
+        });
+      }
+
+      function _downloadPngBlob(blob) {
+        const safeTitle = (document.title || 'ddapp-prototype').replace(/[\\/:*?"<>|\s]+/g, '-');
+        const filename = safeTitle + '-' + (currentState || 'default') + '.png';
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function captureScreenshot() {
+        const target = document.getElementById('app-viewport');
+        if (!target) throw new Error('未找到可截图的页面容器');
+
+        const blobPromise = _renderNodeToPngBlob(target);
+
+        if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+          try {
+            // 优先直接传 Promise<Blob> 以兼容 Safari 的同步用户手势要求
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+            return { mode: 'clipboard', blob: await blobPromise };
+          } catch (_) {
+            try {
+              const blob = await blobPromise;
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              return { mode: 'clipboard', blob };
+            } catch (_) {
+              const blob = await blobPromise;
+              _downloadPngBlob(blob);
+              return { mode: 'download', blob };
+            }
+          }
+        }
+
+        const blob = await blobPromise;
+        _downloadPngBlob(blob);
+        return { mode: 'download', blob };
+      }
+
+      // 初始化顶部工具栏（主题图标、真机外框显隐、楼层轮廓、截图复制）
       window.addEventListener('DOMContentLoaded', () => {
-        const themeSelect = document.getElementById('viewer-theme-select');
-        const btn375 = document.getElementById('btn-width-375');
-        const btn390 = document.getElementById('btn-width-390');
+        const themeTabs = document.getElementById('viewer-theme-tabs');
+        const btnFrame = document.getElementById('btn-frame-toggle');
+        const deviceShell = document.getElementById('viewer-device-shell');
         const btnOutline = document.getElementById('btn-outline-toggle');
         const screenWrap = document.getElementById('viewer-screen-wrap');
+        const btnShot = document.getElementById('btn-screenshot');
+        const btnShotLabel = document.getElementById('btn-screenshot-label');
 
-        if (themeSelect) {
-          themeSelect.onchange = (e) => {
-            const val = e.target.value;
-            if (val === 'system') delete document.documentElement.dataset.theme;
-            else document.documentElement.dataset.theme = val;
+        if (themeTabs) {
+          const themeBtns = themeTabs.querySelectorAll('[data-theme-mode]');
+          const applyTheme = (mode) => {
+            if (mode === 'system') delete document.documentElement.dataset.theme;
+            else document.documentElement.dataset.theme = mode;
+            themeBtns.forEach(btn => {
+              const active = btn.dataset.themeMode === mode;
+              btn.dataset.active = active ? 'true' : 'false';
+              btn.setAttribute('aria-checked', active ? 'true' : 'false');
+            });
           };
+          themeBtns.forEach(btn => {
+            btn.onclick = () => applyTheme(btn.dataset.themeMode);
+          });
         }
-        if (btn375 && btn390 && screenWrap) {
-          btn375.onclick = () => {
-            screenWrap.dataset.viewerScreen = '375';
-            btn375.className = 'ddmc-btn ddmc-btn--primary ddmc-btn--small';
-            btn390.className = 'ddmc-btn ddmc-btn--secondary ddmc-btn--small';
-          };
-          btn390.onclick = () => {
-            delete screenWrap.dataset.viewerScreen;
-            btn390.className = 'ddmc-btn ddmc-btn--primary ddmc-btn--small';
-            btn375.className = 'ddmc-btn ddmc-btn--secondary ddmc-btn--small';
+        if (btnFrame && deviceShell) {
+          let frameOn = deviceShell.dataset.deviceFrame !== 'off';
+          btnFrame.onclick = () => {
+            frameOn = !frameOn;
+            deviceShell.dataset.deviceFrame = frameOn ? 'on' : 'off';
+            btnFrame.dataset.active = frameOn ? 'true' : 'false';
+            btnFrame.setAttribute('aria-pressed', frameOn ? 'true' : 'false');
           };
         }
         if (btnOutline && screenWrap) {
@@ -2038,12 +2331,165 @@
             outlineOn = !outlineOn;
             if (outlineOn) screenWrap.dataset.ddmcOutline = '';
             else delete screenWrap.dataset.ddmcOutline;
-            btnOutline.className = outlineOn
-              ? 'ddmc-btn ddmc-btn--primary ddmc-btn--small'
-              : 'ddmc-btn ddmc-btn--secondary ddmc-btn--small';
+            btnOutline.dataset.active = outlineOn ? 'true' : 'false';
+            btnOutline.setAttribute('aria-pressed', outlineOn ? 'true' : 'false');
+          };
+        }
+        if (btnShot) {
+          let shotTimer = null;
+          btnShot.onclick = async () => {
+            if (btnShot.disabled) return;
+            btnShot.disabled = true;
+            if (btnShotLabel) btnShotLabel.textContent = '截图中...';
+            try {
+              const res = await captureScreenshot();
+              btnShot.dataset.active = 'true';
+              if (res.mode === 'clipboard') {
+                if (btnShotLabel) btnShotLabel.textContent = '已复制';
+                toast('截图已复制到剪贴板');
+              } else {
+                if (btnShotLabel) btnShotLabel.textContent = '已下载';
+                toast('当前环境不支持写入剪贴板，已自动下载 PNG');
+              }
+            } catch (err) {
+              if (btnShotLabel) btnShotLabel.textContent = '截图失败';
+              toast('截图失败，请重试');
+            } finally {
+              btnShot.disabled = false;
+              if (shotTimer) clearTimeout(shotTimer);
+              shotTimer = setTimeout(() => {
+                btnShot.dataset.active = 'false';
+                if (btnShotLabel) btnShotLabel.textContent = '截图';
+              }, 1800);
+            }
           };
         }
       });
+
+      /** 10. 生成高质感柔光商品图 Data URI（零外链、断网可看） */
+      function productImage(opts = {}) {
+        const palettes = {
+          red:    ['#FFF6F6', '#FFD9D9', '#FF9F9F'],
+          green:  ['#F3FCF6', '#D4F3DF', '#7FD89E'],
+          amber:  ['#FFF9EE', '#FFE4B8', '#FFBE66'],
+          purple: ['#F7F2FD', '#E2D2FA', '#B895F2'],
+          blue:   ['#F2F8FF', '#D1E7FF', '#80BFFF'],
+          rose:   ['#FFF3F7', '#FFD4E2', '#FF99BC'],
+          warm:   ['#FDF6F0', '#F5DFC9', '#DFB288']
+        };
+        const { glyph = '🍎', tone = 'green', badge = '' } = opts;
+        const [c0, c1, c2] = palettes[tone] || palettes.green;
+        const badgeSvg = badge
+          ? '<rect x="14" y="14" width="' + (badge.length * 14 + 18) + '" height="24" rx="12" fill="rgba(255,255,255,0.88)"/>' +
+            '<text x="' + (14 + (badge.length * 14 + 18) / 2) + '" y="27" font-size="11" font-weight="600" fill="#333333" text-anchor="middle" dominant-baseline="central" font-family="PingFang SC,sans-serif">' + badge + '</text>'
+          : '';
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+            '<defs>' +
+              '<radialGradient id="g" cx="50%" cy="42%" r="65%">' +
+                '<stop offset="0%" stop-color="' + c0 + '"/>' +
+                '<stop offset="100%" stop-color="' + c1 + '"/>' +
+              '</radialGradient>' +
+            '</defs>' +
+            '<rect width="200" height="200" fill="url(#g)"/>' +
+            '<circle cx="164" cy="36" r="46" fill="' + c2 + '" fill-opacity="0.16"/>' +
+            '<circle cx="34" cy="172" r="38" fill="' + c2 + '" fill-opacity="0.14"/>' +
+            '<ellipse cx="100" cy="156" rx="54" ry="12" fill="rgba(0,0,0,0.08)"/>' +
+            '<text x="100" y="102" font-size="88" text-anchor="middle" dominant-baseline="central">' + glyph + '</text>' +
+            badgeSvg +
+          '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      /** 10b. 读取按需注入的真实生鲜商品图（未命中时优雅回退到 productImage SVG） */
+      function media(key, fallbackOpts = {}) {
+        if (window.DDMC_MEDIA && window.DDMC_MEDIA[key]) {
+          return window.DDMC_MEDIA[key];
+        }
+        return productImage(fallbackOpts);
+      }
+
+      /** 11. 生成高质感场景横幅 / 菜谱封面 Data URI（零外链、断网可看） */
+      function sceneBanner(opts = {}) {
+        const themes = {
+          green: ['#16A34A', '#00B740', '#86EFAC'],
+          warm:  ['#EA580C', '#F97316', '#FED7AA'],
+          red:   ['#DC2626', '#FF3133', '#FCA5A5'],
+          gold:  ['#92400E', '#D29F24', '#FDE68A'],
+          dark:  ['#1E293B', '#334155', '#94A3B8']
+        };
+        const { glyphs = ['🍲', '🥩', '🥬'], tone = 'warm', width = 360, height = 220 } = opts;
+        const [c0, c1, c2] = themes[tone] || themes.warm;
+        const g0 = glyphs[0] || '🍲';
+        const g1 = glyphs[1] || '';
+        const g2 = glyphs[2] || '';
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '">' +
+            '<defs>' +
+              '<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="' + c0 + '"/>' +
+                '<stop offset="100%" stop-color="' + c1 + '"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<rect width="' + width + '" height="' + height + '" fill="url(#bg)"/>' +
+            '<circle cx="' + (width * 0.85) + '" cy="' + (height * 0.18) + '" r="84" fill="' + c2 + '" fill-opacity="0.22"/>' +
+            '<circle cx="' + (width * 0.14) + '" cy="' + (height * 0.88) + '" r="70" fill="#FFFFFF" fill-opacity="0.12"/>' +
+            '<ellipse cx="' + (width * 0.5) + '" cy="' + (height * 0.72) + '" rx="92" ry="18" fill="rgba(0,0,0,0.18)"/>' +
+            (g1 ? '<text x="' + (width * 0.27) + '" y="' + (height * 0.54) + '" font-size="56" text-anchor="middle" dominant-baseline="central">' + g1 + '</text>' : '') +
+            (g2 ? '<text x="' + (width * 0.74) + '" y="' + (height * 0.52) + '" font-size="54" text-anchor="middle" dominant-baseline="central">' + g2 + '</text>' : '') +
+            '<text x="' + (width * 0.5) + '" y="' + (height * 0.48) + '" font-size="84" text-anchor="middle" dominant-baseline="central">' + g0 + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      /** 12. 渲染标准数量步进器（23×23px，rounded-3） */
+      function stepper(opts = {}) {
+        const { count = 1, onMinusAttr = '', onPlusAttr = '' } = opts;
+        return (
+          '<div class="inline-flex items-center gap-2 shrink-0">' +
+            '<button type="button" ' + onMinusAttr + ' class="flex items-center justify-center rounded-3 border border-default" style="width:23px;height:23px;" aria-label="减少">' +
+              icon('Minus', 12, 'icon-primary') +
+            '</button>' +
+            '<span class="flex items-center justify-center type-header-12 text-primary rounded-3" style="min-width:28px;height:23px;background:var(--stepper-box-bg);">' + count + '</span>' +
+            '<button type="button" ' + onPlusAttr + ' class="flex items-center justify-center rounded-3 border border-default" style="width:23px;height:23px;" aria-label="增加">' +
+              icon('Plus', 12, 'icon-primary') +
+            '</button>' +
+          '</div>'
+        );
+      }
+
+      /** 13. 渲染一级页底部 5 格导航栏（TabBar + HomeIndicator） */
+      function tabBar(opts = {}) {
+        const { activeKey = 'home', cartCount = 0, onSelectFn = '' } = opts;
+        const tabs = [
+          { key: 'home', label: '首页', icon: 'Home' },
+          { key: 'category', label: '分类', icon: 'Category' },
+          { key: 'recipe', label: '吃什么', icon: 'Recipe' },
+          { key: 'cart', label: '购物车', icon: 'Cart' },
+          { key: 'profile', label: '我的', icon: 'User' }
+        ];
+        const itemsHtml = tabs.map(t => {
+          const active = t.key === activeKey;
+          const icCls = active ? 'icon-brand' : 'icon-secondary';
+          const txCls = active ? 'text-brand type-header-10' : 'text-secondary type-standard-10';
+          const badge = t.key === 'cart' && cartCount > 0
+            ? '<span class="ddmc-badge absolute" style="top:-2px;right:-6px;">' + (cartCount > 99 ? '99+' : cartCount) + '</span>'
+            : '';
+          const clickAttr = onSelectFn ? 'onclick="' + onSelectFn + '(\'' + t.key + '\')"' : 'onclick="DDMC.toast(\'切换到' + t.label + '\')"';
+          return (
+            '<button type="button" ' + clickAttr + ' class="flex-1 flex flex-col items-center justify-center gap-2">' +
+              '<span class="relative flex">' + icon(t.icon, 24, icCls) + badge + '</span>' +
+              '<span class="' + txCls + '">' + t.label + '</span>' +
+            '</button>'
+          );
+        }).join('');
+        return (
+          '<div class="shrink-0 bg-card border-t">' +
+            '<div class="flex items-center w-full" style="height:44px;">' + itemsHtml + '</div>' +
+            homeIndicator('bg-card') +
+          '</div>'
+        );
+      }
 
       return {
         icon,
@@ -2056,7 +2502,13 @@
         openSheet,
         closeSheet,
         setupPrototype,
-        setState
+        setState,
+        captureScreenshot,
+        productImage,
+        media,
+        sceneBanner,
+        stepper,
+        tabBar
       };
     })();
   </script>
@@ -2064,7 +2516,7 @@
   <!-- ==========================================================================
    * 8. 业务原型代码编写区（AI 在生成新页面时替换下方 script 内容）
    * ========================================================================== -->
-    <script id="prototype-app-script">
+  <script id="prototype-app-script">
     // =========================================================================
     // 时令鲜果尝鲜专场 · 高保真交互状态机与渲染逻辑
     // =========================================================================
