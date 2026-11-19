@@ -55,7 +55,7 @@ TARGETS = {
 
 COPY_FILES = ['SKILL.md', 'skill.json', 'demo-fresh-fruit-prototype.html']
 COPY_DIRS = ['references', 'scripts']
-ASSET_ITEMS = ['prototype-shell.html', 'fresh-media-pack.json', 'scenes']
+ASSET_ITEMS = ['prototype-shell.html', 'fresh-media-pack.json', 'tokens-extra.json', 'scenes']
 
 
 def _ignore_junk(_dir, names):

@@ -195,6 +195,11 @@ class TestScaffoldAndScenes(unittest.TestCase):
                 content = path.read_text(encoding='utf-8')
                 self.assertIn(f'<title>{meta["title"]}</title>', content)
 
+    def test_extra_tokens_injected_on_demand(self):
+        css = np._build_extra_tokens_css('const s = "height:var(--ad-slot-height)";')
+        self.assertIn('--ad-slot-height:', css)
+        self.assertEqual(np._build_extra_tokens_css('const s = "color:var(--color-brand-default)";'), '')
+
     def test_scene_injects_only_referenced_webp_media(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = np.scaffold('media-test', '媒体注入测试', tmp, scene='promo-venue')
@@ -223,6 +228,7 @@ class TestScaffoldAndScenes(unittest.TestCase):
             self.assertTrue((dest / '.ddapp-meta.json').exists())
             self.assertTrue((dest / 'assets' / 'prototype-shell.html').exists())
             self.assertTrue((dest / 'assets' / 'fresh-media-pack.json').exists())
+            self.assertTrue((dest / 'assets' / 'tokens-extra.json').exists())
             self.assertTrue((dest / 'assets' / 'scenes' / 'manifest.json').exists())
             self.assertFalse((dest / 'assets' / '商品图素材').exists())
             skill_text = (dest / 'SKILL.md').read_text(encoding='utf-8')

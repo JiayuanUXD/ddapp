@@ -62,7 +62,8 @@ python3 <已安装技能目录>/scripts/update_skill.py
 |---|---|
 | `SKILL.md` | `ddapp` 主手册：触发场景、5 步流程、自查清单、常见失误 |
 | `skill.json` | 技能包元信息（版本、关键词、支持的 19 个 AI 平台清单） |
-| `assets/prototype-shell.html` | **公共底座**。含完整 CSS 变量、工具类、字体、图标、iPhone 外壳与 `window.DDMC` 运行时 |
+| `assets/prototype-shell.html` | **轻量公共底座**（约 106 KB）。含 317 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
+| `assets/tokens-extra.json` | **长尾 CSS 变量按需补注库**（420 个历史细分组件变量）。业务代码引用时由 `new_prototype.py` 自动按需注入，保持底座轻量 |
 | `assets/scenes/` | **1:1 黄金场景设计稿库**。按 Figma 全链路页面沉淀的 12 大高保真场景脚本（`home` / `promo-venue` / `category` / `search-overlay` / `search-result` / `product-detail` / `cart` / `checkout` / `order-detail` / `profile` / `vip-club` / `recipe-ai`） |
 | `assets/fresh-media-pack.json` | **离线生鲜实拍图素材包**。由 `scripts/build_media_pack.py` 将本地商品素材压缩为轻量 WebP Base64，脚手架按需注入，零外链且体积小 |
 | `demo-fresh-fruit-prototype.html` | 做完的完整示例（时令鲜果专场），不知道怎么写的先看它 |

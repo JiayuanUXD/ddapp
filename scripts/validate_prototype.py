@@ -57,7 +57,7 @@ CHECKED_CLASS_RE = re.compile(
     r'|rounded-[a-z0-9-]+'
     r'|type-(?:header|standard|paragraph|price|strike)-[a-z0-9-]+)$'
 )
-ICON_DEF_RE = re.compile(r'"([^"\\]+/\d+)"\s*:\s*"<svg')
+ICON_DEF_RE = re.compile(r'"([^"\\]+)"\s*:\s*"<svg')
 ICON_CALL_RE = re.compile(r"""DDMC\.icon\(\s*(['"])([^'"]+)\1(?:\s*,\s*(\d+))?""")
 PX_RE = re.compile(r'(-?\d+(?:\.\d+)?)px')
 REMOTE_RE = re.compile(
@@ -168,7 +168,12 @@ def validate_content(content, label):
                 icon_size = im.group(3) or '24'
                 key = f'{icon_name}/{icon_size}'
                 fallback_key = f'{icon_name}/24'
-                if key not in defined_icons and fallback_key not in defined_icons and key not in seen_bad_icons:
+                if (
+                    key not in defined_icons
+                    and icon_name not in defined_icons
+                    and fallback_key not in defined_icons
+                    and key not in seen_bad_icons
+                ):
                     seen_bad_icons.add(key)
                     avail_names = sorted({k.split('/')[0] for k in defined_icons})
                     close = difflib.get_close_matches(icon_name, avail_names, n=3, cutoff=0.4)

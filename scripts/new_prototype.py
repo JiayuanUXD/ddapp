@@ -25,8 +25,10 @@ SHELL_PATH = ASSETS_DIR / 'prototype-shell.html'
 SCENES_DIR = ASSETS_DIR / 'scenes'
 MANIFEST_PATH = SCENES_DIR / 'manifest.json'
 MEDIA_PACK_PATH = ASSETS_DIR / 'fresh-media-pack.json'
+EXTRA_TOKENS_PATH = ASSETS_DIR / 'tokens-extra.json'
 NAME_RE = re.compile(r'^[a-z][a-z0-9-]*$')
 MEDIA_REF_RE = re.compile(r"""DDMC\.media\(\s*(['"])([^'"]+)\1""")
+VAR_REF_RE = re.compile(r'var\(\s*(--[a-zA-Z0-9-]+)')
 
 STARTER = """    DDMC.setupPrototype({
       states: {
@@ -67,6 +69,37 @@ def _build_media_bundle(script_body):
     return bundle
 
 
+def _build_extra_tokens_css(script_body):
+    if not EXTRA_TOKENS_PATH.exists():
+        return ''
+    refs = set(VAR_REF_RE.findall(script_body))
+    if not refs:
+        return ''
+    pack = json.loads(EXTRA_TOKENS_PATH.read_text(encoding='utf-8'))
+    light_map = pack.get('light', {})
+    dark_map = pack.get('dark', {})
+    needed = {v for v in refs if v in light_map or v in dark_map}
+    if not needed:
+        return ''
+    changed = True
+    while changed:
+        changed = False
+        for v in list(needed):
+            for val in (light_map.get(v, ''), dark_map.get(v, '')):
+                for dep in VAR_REF_RE.findall(val):
+                    if (dep in light_map or dep in dark_map) and dep not in needed:
+                        needed.add(dep)
+                        changed = True
+    blocks = []
+    light_lines = [f'  {k}: {light_map[k]};' for k in sorted(needed) if k in light_map]
+    dark_lines = [f'  {k}: {dark_map[k]};' for k in sorted(needed) if k in dark_map]
+    if light_lines:
+        blocks.append(':root {\n' + '\n'.join(light_lines) + '\n}')
+    if dark_lines:
+        blocks.append('[data-theme="dark"] {\n' + '\n'.join(dark_lines) + '\n}')
+    return '\n'.join(blocks)
+
+
 def scaffold(name, title=None, out_dir='.', scene='blank'):
     if not NAME_RE.match(name or ''):
         raise ValueError(f'页面英文名不合法：{name!r}（要求小写字母开头，仅含小写字母/数字/连字符）')
@@ -88,6 +121,9 @@ def scaffold(name, title=None, out_dir='.', scene='blank'):
 
     shell = SHELL_PATH.read_text(encoding='utf-8')
     content = re.sub(r'<title>.*?</title>', f'<title>{escape(resolved_title)}</title>', shell, count=1, flags=re.S)
+    extra_css = _build_extra_tokens_css(script_body)
+    if extra_css:
+        content = content.replace('/* DDMC_EXTRA_TOKENS_SLOT */', extra_css, 1)
     media_bundle = _build_media_bundle(script_body)
     if media_bundle:
         media_json = json.dumps(media_bundle, ensure_ascii=False)
