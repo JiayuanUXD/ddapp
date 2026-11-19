@@ -167,7 +167,8 @@
             '</div>'
           )).join('') +
         '</div>' +
-        DDMC.homeIndicator('bg-page');
+        DDMC.homeIndicator('bg-page')
+      );
     }
 
     function renderServiceSubPage() {
@@ -188,7 +189,8 @@
           '</div>' +
           '<button type="button" onclick="DDMC.toast(\'正在接入 7×24h 专属人工客服\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge ddmc-btn--full">联系在线客服</button>' +
         '</div>' +
-        DDMC.homeIndicator('bg-page');
+        DDMC.homeIndicator('bg-page')
+      );
     }
 
     function renderView() {

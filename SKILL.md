@@ -2,7 +2,7 @@
 name: ddapp
 description: Use when the user wants a standalone single-file HTML high-fidelity mobile app prototype, interactive demo, or UI mockup for instant fresh grocery / O2O retail (叮咚买菜、生鲜电商、即时零售、前置仓到家、买菜 App) or general mobile commerce flows—with no repo checkout needed. Trigger on mobile App design & prototyping requests (高保真原型、交互原型、App 页面、移动端 UI、单文件 HTML、可交互 demo、评审稿、mockup、深色/暗黑模式、半屏弹窗/Bottom Sheet、吸底栏、双列瀑布流、金刚区、SKU 规格弹窗、多状态切换) and instant fresh e-commerce scenarios (生鲜首页、时令/大促会场、秒杀、分类导购、搜索浮层与结果页、商详页、购物车/加购/凑单、我常买/复购、结算提单/配送时段预约、订单履约与骑手轨迹、绿卡会员/省钱月卡、个人中心/领券/优惠券、菜谱/一键买齐食材/AI 饮食管家，以及果蔬、肉禽蛋、水产海鲜、乳品烘焙、快手菜等品类活动). Example prompts: "帮我搭个…原型，能发给同事看", "画一个生鲜秒杀会场/商详/凑单购物车/提单页高保真 demo", "根据这段 PRD 出移动端交互原型，双击就能打开". 产出物是零依赖自包含 .html 文件；若需修改特定业务仓库内的页面配置（如 page.json）或走项目工程构建流程，不要用本技能。
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # ddapp · 叮咚移动端高保真原型生成技能

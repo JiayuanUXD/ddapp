@@ -2003,6 +2003,9 @@
       function setupPrototype({ states = { default: { label: '默认' } }, onRender }) {
         stateDefinitions = states;
         renderCallback = onRender;
+        if (!stateDefinitions[currentState]) {
+          currentState = Object.keys(stateDefinitions)[0] || 'default';
+        }
         const select = document.getElementById('viewer-state-select');
         if (select) {
           select.innerHTML = Object.entries(states)

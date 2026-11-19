@@ -189,7 +189,8 @@
             '</div>' +
           '</div>' +
         '</div>' +
-        DDMC.homeIndicator('bg-page');
+        DDMC.homeIndicator('bg-page')
+      );
     }
 
     function renderSheets() {
