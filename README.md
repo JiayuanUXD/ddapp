@@ -1,20 +1,25 @@
-# ddds · 叮咚高保真原型技能包
+# ddapp · 叮咚移动端高保真原型技能包
 
 用一段文字需求，生成一个**双击就能打开、可以直接发给别人**的叮咚移动端高保真原型（单个 HTML 文件）。
 
-不需要装环境、不需要构建、不需要联网。设计变量、价格字体、图标、iPhone 预览外壳、状态/主题/屏宽切换工具栏都打包在这个仓库里。
+不需要装环境、不需要构建、不需要联网。设计变量、价格字体、图标、生鲜实拍压缩图包、iPhone 预览外壳、状态/主题/屏宽切换工具栏都打包在这个仓库里。
+
+仓库地址：https://git.ddxq.mobi/liujiayuan/ddapp
 
 ## 这是什么
 
-一份写给 AI 的操作手册（`SKILL.md`）+ 一个自带全部设计资源的母版（`assets/prototype-shell.html`）。
+一份写给 AI 的操作手册（`SKILL.md`）+ 一套自带全部设计资源的公共底座（`assets/prototype-shell.html`）+ 12 个 Figma 全链路黄金场景母版（`assets/scenes/`）。
 
 AI 读到手册、照着母版写页面，产出物是一个 `.html` 文件。发给同事，对方双击就能点点看——不用打开 Figma，不用等前端。
 
-## 怎么用
+## 怎么安装
 
-推荐使用内置的一键安装脚本（支持 **19 种主流 AI 工具**，自动命名为 `ddapp`、排除原始大图保持轻量、并自动固化 `SKILL.md` 中的脚本路径）：
+先拉取本仓库，再使用内置的一键安装脚本（支持 **19 种主流 AI 工具**，自动命名为 `ddapp`、排除原始大图保持轻量、自动固化 `SKILL.md` 中的脚本路径，并写入版本元数据以便后续检查更新）：
 
 ```bash
+git clone git@git.ddxq.mobi:liujiayuan/ddapp.git
+cd ddapp
+
 # 查看全部 19 个支持的 AI 工具及对应路径
 python3 scripts/install_skill.py --list-targets
 
@@ -25,7 +30,7 @@ python3 scripts/install_skill.py --target codex,workbuddy,trae --global --force
 python3 scripts/install_skill.py --target claude,cursor --project-dir /path/to/your-project
 ```
 
-也可以手动把 `SKILL.md`、`assets/`、`references/`、`scripts/` 复制到对应工具的技能目录（**目录名必须叫 `ddapp`**），或直接对 AI 说「照这个仓库里 `SKILL.md` 的流程做」。
+也可以手动把 `SKILL.md`、`skill.json`、`assets/`、`references/`、`scripts/` 复制到对应工具的技能目录（**目录名必须叫 `ddapp`**），或直接对 AI 说「照这个仓库里 `SKILL.md` 的流程做」。
 
 然后像这样提需求：
 
@@ -33,23 +38,44 @@ python3 scripts/install_skill.py --target claude,cursor --project-dir /path/to/y
 
 AI 会先给楼层蓝图（有哪些区块、几个状态），确认后生成文件。
 
+## 自动更新提醒与一键升级
+
+通过 `install_skill.py` 安装的 `ddapp` 会自动携带 `.ddapp-meta.json` 版本与仓库元数据：
+
+- **低打扰自动检查**：每次执行 `new_prototype.py` 时顺带静默检查上游 `main` 是否有新提交（**24 小时缓存节流 + 2 秒超时 + 非交互 SSH**，断网或未连内网时自动跳过，绝不阻塞使用）。
+- **发现新版提醒**：有更新时会在终端输出 `⚡ 发现 ddapp 新版本` 提示，AI 在交付说明末尾也会提醒用户是否需要升级。
+- **手动检查与一键升级**：
+
+```bash
+# 立即检查当前已安装的 ddapp 是否有新版本
+python3 <已安装技能目录>/scripts/update_skill.py --check
+
+# 一键拉取最新代码并原地升级当前已安装的 ddapp
+python3 <已安装技能目录>/scripts/update_skill.py
+```
+
+如需完全关闭自动版本检查，可设置环境变量 `DDAPP_NO_UPDATE_CHECK=1`，或给 `new_prototype.py` 加 `--no-update-check`。
+
 ## 里面有什么
 
 | 文件 | 作用 |
 |---|---|
-| `SKILL.md` | 主手册：什么时候用、5 步流程、自查清单、常见失误 |
+| `SKILL.md` | `ddapp` 主手册：触发场景、5 步流程、自查清单、常见失误 |
+| `skill.json` | 技能包元信息（版本、关键词、支持的 19 个 AI 平台清单） |
 | `assets/prototype-shell.html` | **公共底座**。含完整 CSS 变量、工具类、字体、图标、iPhone 外壳与 `window.DDMC` 运行时 |
 | `assets/scenes/` | **1:1 黄金场景设计稿库**。按 Figma 全链路页面沉淀的 12 大高保真场景脚本（`home` / `promo-venue` / `category` / `search-overlay` / `search-result` / `product-detail` / `cart` / `checkout` / `order-detail` / `profile` / `vip-club` / `recipe-ai`） |
-| `assets/fresh-media-pack.json` | **离线生鲜实拍图素材包**。由 `scripts/build_media_pack.py` 将 `assets/商品图素材/` 压缩为轻量 WebP Base64，脚手架按需注入，零外链且体积小 |
+| `assets/fresh-media-pack.json` | **离线生鲜实拍图素材包**。由 `scripts/build_media_pack.py` 将本地商品素材压缩为轻量 WebP Base64，脚手架按需注入，零外链且体积小 |
 | `demo-fresh-fruit-prototype.html` | 做完的完整示例（时令鲜果专场），不知道怎么写的先看它 |
 | `references/01-design-tokens.md` | 颜色、字号、间距、圆角、暗黑模式规则 |
 | `references/02-ui-and-biz-specs.md` | `window.DDMC` API 速查 + 按钮/商品卡/步进器/优惠券/吸底栏/半屏层的标准写法 |
 | `references/03-block-and-page-patterns.md` | 三类页面骨架 + 高频场景的楼层配方与 `--scene` 映射 |
+| `scripts/install_skill.py` | 跨平台一键安装器：支持 19 个 AI 工具、逗号多选与版本元数据写入 |
+| `scripts/update_skill.py` | 版本检查与一键升级器：24h 节流静默检查 + 一键原地升级 |
 | `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes` 与 `--scene <id>`，一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
+| `scripts/validate_prototype.py` | 交付校验器：机器裁决零硬编码样式/字号、CSS 变量与图标真伪、零外链、状态数等硬规矩 |
 | `scripts/build_media_pack.py` | 素材包构建器：将 `assets/商品图素材/` 批量裁剪压缩为 WebP Base64（`280×280`） |
 | `scripts/inline_images.py` | 本地图片离线内联器：将原型中引用的本地图片一键压缩转为 WebP Base64 |
-| `scripts/validate_prototype.py` | 交付校验器：机器裁决零硬编码样式/字号、CSS 变量与图标真伪、零外链、状态数等硬规矩 |
-| `scripts/tests/` | 脚手架、校验器与全部黄金场景母版的回归测试 |
+| `scripts/tests/` | 脚手架、校验器、安装/升级器与全部黄金场景母版的回归测试 |
 
 ## 直接看示例
 
@@ -63,13 +89,14 @@ AI 会先给楼层蓝图（有哪些区块、几个状态），确认后生成�
 
 ## 脚本自检
 
-技能自带两个 python3 标准库脚本（无第三方依赖；产出的原型依然零环境要求）：
+核心脚手架、校验器、安装与升级脚本均仅使用 python3 标准库（零第三方依赖；产出的原型依然零环境要求）：
 
 ```bash
 python3 scripts/new_prototype.py --list-scenes                                                  # 查看全部黄金场景母版
 python3 scripts/new_prototype.py watermelon-fest --scene promo-venue --title "夏季西瓜节会场"    # 克隆会场场景母版
 python3 scripts/validate_prototype.py demo-fresh-fruit-prototype.html                           # 校验原型（demo 应通过）
-python3 -m unittest discover -s scripts/tests                                                   # 回归测试（含全部场景）
+python3 scripts/install_skill.py --list-targets                                                 # 查看全部 19 个可安装平台
+python3 -m unittest discover -s scripts/tests -v                                                # 回归测试（含全部场景与升级链路）
 ```
 
 ## 几条硬规矩
@@ -79,12 +106,12 @@ python3 -m unittest discover -s scripts/tests                                   
 - **零硬编码样式**。不写 `#fff`、不写 `padding: 15px`。颜色和尺寸一律走设计变量，否则切深色模式会翻车。
 - **真交互，不是空壳**。加购要让购物车数量变、领券要改合计、结算要打开面板并能提交。
 - **文案和计算一致**。说「已抵扣」就得真算了门槛；不够就说「还差多少」。
-- **不依赖网络**。图片用内联 SVG，发给别人、断网也能看。
+- **不依赖网络**。商品图内置 30 张离线 WebP 实拍素材包与内联 SVG 兜底，发给别人、断网也能看。
 
 其中零硬编码样式、不依赖网络、多状态由 `scripts/validate_prototype.py` 机器裁决；真交互与文案计算仍需人工判断。
 
 ## 和设计系统仓库的关系
 
-这里是**独立可携带**的原型工具：拿到这一个仓库就能出图，不依赖任何其它项目。
+`ddapp` 是**独立可携带**的原型工具：拿到这一个仓库就能出图，不依赖任何其它项目。
 
 设计系统的正式组件、页面配置、校验流程在另一个仓库里，那边有自己的规则；本仓库只负责「用文字需求快速出一版能讨论的高保真」。

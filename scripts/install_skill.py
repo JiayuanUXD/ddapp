@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""叮咚高保真原型技能（ddapp）跨平台一键安装脚本（仅用 python3 标准库）。
+"""ddapp 叮咚移动端高保真原型技能跨平台一键安装脚本（仅用 python3 标准库）。
 
 支持将技能安装到 19 种常见 AI 编程/设计工具（项目级或全局级）：
   - 自动创建规范目录名 `ddapp`
   - 仅复制运行必需文件（排除原始大尺寸 `assets/商品图素材/` 与 `__pycache__`，保持轻量）
   - 自动将目标 `SKILL.md` 中的 `<本技能目录>` 替换为实际安装路径
+  - 自动写入 `.ddapp-meta.json` 记录版本、Commit 与上游仓库，供后续静默检查更新与一键升级
 
 用法：
   python3 scripts/install_skill.py --list-targets
@@ -14,12 +15,20 @@
 """
 
 import argparse
+import json
+import os
 import shutil
+import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILL_NAME = 'ddapp'
+DEFAULT_REPO_URL = 'git@git.ddxq.mobi:liujiayuan/ddapp.git'
+DEFAULT_BRANCH = 'main'
+META_FILENAME = '.ddapp-meta.json'
+UPDATE_CACHE_FILENAME = '.ddapp-update-cache.json'
 
 # platform -> (显示名称, 项目级相对目录, 全局级相对用户主目录)
 TARGETS = {
@@ -44,16 +53,81 @@ TARGETS = {
     'warp':        ('Warp',                 '.warp/skills',        '.warp/skills'),
 }
 
-COPY_FILES = ['SKILL.md', 'demo-fresh-fruit-prototype.html']
+COPY_FILES = ['SKILL.md', 'skill.json', 'demo-fresh-fruit-prototype.html']
 COPY_DIRS = ['references', 'scripts']
 ASSET_ITEMS = ['prototype-shell.html', 'fresh-media-pack.json', 'scenes']
 
 
 def _ignore_junk(_dir, names):
-    return [n for n in names if n in ('__pycache__', '.DS_Store') or n.endswith('.pyc')]
+    return [
+        n for n in names
+        if n in ('__pycache__', '.DS_Store', META_FILENAME, UPDATE_CACHE_FILENAME)
+        or n.endswith('.pyc')
+    ]
 
 
-def install_to(dest_skill_dir: Path, force: bool = False) -> Path:
+def _run_git(args, cwd: Path) -> str:
+    env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}
+    try:
+        res = subprocess.run(
+            ['git', *args],
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            timeout=3,
+            env=env,
+        )
+        if res.returncode == 0:
+            return res.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return ''
+
+
+def read_skill_version(source_root: Path = REPO_ROOT) -> str:
+    skill_json = source_root / 'skill.json'
+    if skill_json.exists():
+        try:
+            data = json.loads(skill_json.read_text(encoding='utf-8'))
+            if data.get('version'):
+                return str(data['version'])
+        except (OSError, json.JSONDecodeError):
+            pass
+    return '0.0.0'
+
+
+def detect_source_git_info(source_root: Path = REPO_ROOT, repo_url: str = None, branch: str = None) -> dict:
+    commit = _run_git(['rev-parse', 'HEAD'], source_root)
+    detected_url = _run_git(['remote', 'get-url', 'origin'], source_root)
+    detected_branch = _run_git(['rev-parse', '--abbrev-ref', 'HEAD'], source_root)
+    if detected_branch in ('', 'HEAD'):
+        detected_branch = DEFAULT_BRANCH
+    return {
+        'commit': commit,
+        'repoUrl': repo_url or detected_url or DEFAULT_REPO_URL,
+        'branch': branch or detected_branch or DEFAULT_BRANCH,
+    }
+
+
+def install_to(
+    dest_skill_dir: Path,
+    force: bool = False,
+    *,
+    source_root: Path = REPO_ROOT,
+    target: str = None,
+    is_global: bool = None,
+    repo_url: str = None,
+    branch: str = None,
+) -> Path:
+    dest_skill_dir = Path(dest_skill_dir).resolve()
+    prev_meta = {}
+    prev_meta_path = dest_skill_dir / META_FILENAME
+    if prev_meta_path.exists():
+        try:
+            prev_meta = json.loads(prev_meta_path.read_text(encoding='utf-8'))
+        except (OSError, json.JSONDecodeError):
+            prev_meta = {}
+
     if dest_skill_dir.exists():
         if not force:
             raise FileExistsError(f'目标已存在：{dest_skill_dir}（如需覆盖请加 --force）')
@@ -62,19 +136,19 @@ def install_to(dest_skill_dir: Path, force: bool = False) -> Path:
     dest_skill_dir.mkdir(parents=True, exist_ok=True)
 
     for fname in COPY_FILES:
-        src = REPO_ROOT / fname
+        src = source_root / fname
         if src.exists():
             shutil.copy2(src, dest_skill_dir / fname)
 
     for dname in COPY_DIRS:
-        src = REPO_ROOT / dname
+        src = source_root / dname
         if src.exists():
             shutil.copytree(src, dest_skill_dir / dname, ignore=_ignore_junk)
 
     dest_assets = dest_skill_dir / 'assets'
     dest_assets.mkdir(parents=True, exist_ok=True)
     for item in ASSET_ITEMS:
-        src = REPO_ROOT / 'assets' / item
+        src = source_root / 'assets' / item
         if not src.exists():
             continue
         if src.is_dir():
@@ -86,6 +160,26 @@ def install_to(dest_skill_dir: Path, force: bool = False) -> Path:
     if skill_md.exists():
         text = skill_md.read_text(encoding='utf-8')
         skill_md.write_text(text.replace('<本技能目录>', str(dest_skill_dir)), encoding='utf-8')
+
+    git_info = detect_source_git_info(
+        source_root,
+        repo_url=repo_url or prev_meta.get('repoUrl'),
+        branch=branch or prev_meta.get('branch'),
+    )
+    meta = {
+        'name': SKILL_NAME,
+        'version': read_skill_version(source_root),
+        'commit': git_info['commit'],
+        'repoUrl': git_info['repoUrl'],
+        'branch': git_info['branch'],
+        'target': target if target is not None else prev_meta.get('target', 'custom'),
+        'isGlobal': is_global if is_global is not None else prev_meta.get('isGlobal', False),
+        'installedAt': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+    }
+    (dest_skill_dir / META_FILENAME).write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2) + '\n',
+        encoding='utf-8',
+    )
 
     return dest_skill_dir
 
@@ -115,14 +209,17 @@ def print_targets():
 
 
 def main():
-    parser = argparse.ArgumentParser(description='叮咚高保真原型技能（ddapp）一键安装器')
+    parser = argparse.ArgumentParser(description='ddapp 叮咚移动端高保真原型技能一键安装器')
     parser.add_argument(
         '--target', '-t',
         help='目标平台（支持逗号多选如 codex,workbuddy,trae，或填 all；用 --list-targets 查看全部）',
     )
+    parser.add_argument('--dest', help='直接安装到指定目标目录（供 update_skill.py 或自定义路径使用）')
     parser.add_argument('--list-targets', action='store_true', help='列出所有支持的 AI 工具平台与安装路径')
     parser.add_argument('--global', dest='is_global', action='store_true', help='安装到用户主目录（全局可用）')
     parser.add_argument('--project-dir', default='.', help='项目根目录（非全局模式下有效，默认当前目录）')
+    parser.add_argument('--repo-url', default=None, help='覆盖写入 .ddapp-meta.json 的上游仓库地址')
+    parser.add_argument('--branch', default=None, help='覆盖写入 .ddapp-meta.json 的跟踪分支（默认 main）')
     parser.add_argument('--force', '-f', action='store_true', help='覆盖已存在的安装目录')
     args = parser.parse_args()
 
@@ -130,8 +227,23 @@ def main():
         print_targets()
         return
 
+    if args.dest:
+        dest = Path(args.dest).resolve()
+        try:
+            install_to(
+                dest,
+                force=args.force,
+                repo_url=args.repo_url,
+                branch=args.branch,
+            )
+            print(f'  ✓ [custom     ] 已安装到 {dest}')
+        except FileExistsError as exc:
+            print(f'  ✗ {exc}', file=sys.stderr)
+            sys.exit(1)
+        return
+
     if not args.target:
-        parser.error('请指定 --target <平台名> 或使用 --list-targets 查看全部平台')
+        parser.error('请指定 --target <平台名>、--dest <路径>，或使用 --list-targets 查看全部平台')
 
     try:
         selected = parse_targets(args.target)
@@ -145,14 +257,21 @@ def main():
     for t in selected:
         dest = resolve_target_dir(t, args.is_global, project_dir)
         try:
-            install_to(dest, force=args.force)
+            install_to(
+                dest,
+                force=args.force,
+                target=t,
+                is_global=args.is_global,
+                repo_url=args.repo_url,
+                branch=args.branch,
+            )
             installed.append((t, dest))
             print(f'  ✓ [{t:11s}] 已安装到 {dest}')
         except FileExistsError as exc:
             print(f'  ✗ [{t:11s}] {exc}', file=sys.stderr)
             sys.exit(1)
 
-    print(f'\n完成：已安装 {SKILL_NAME} 到 {len(installed)} 个平台（SKILL.md 脚本路径已自动固化）。')
+    print(f'\n完成：已安装 {SKILL_NAME} 到 {len(installed)} 个平台（SKILL.md 脚本路径与更新元数据已自动写入）。')
 
 
 if __name__ == '__main__':

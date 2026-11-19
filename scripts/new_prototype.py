@@ -122,17 +122,35 @@ def print_scenes():
         print(f'      说明：{meta.get("summary", "")}\n')
 
 
+def _maybe_print_update_notice():
+    """静默检查 ddapp 是否有新版本（24h 节流 + 2s 超时，任何异常均吞掉，绝不影响原型生成）。"""
+    try:
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import update_skill
+        result = update_skill.check_for_update()
+        notice = update_skill.format_update_notice(result)
+        if notice:
+            print('\n' + notice)
+    except Exception:
+        pass
+
+
 def main():
-    parser = argparse.ArgumentParser(description='叮咚单文件原型脚手架')
+    parser = argparse.ArgumentParser(description='ddapp 叮咚单文件原型脚手架')
     parser.add_argument('name', nargs='?', help='页面英文名（小写字母/数字/连字符）')
     parser.add_argument('--scene', '-s', default='blank', help='黄金场景母版 ID（默认 blank；用 --list-scenes 查看全部）')
     parser.add_argument('--title', default=None, help='页面中文名（写入 <title>，省略时取场景默认标题）')
     parser.add_argument('--out-dir', default='.', help='输出目录，默认当前目录')
     parser.add_argument('--list-scenes', action='store_true', help='列出所有可用的黄金场景母版')
+    parser.add_argument('--no-update-check', action='store_true', help='本次跳过静默版本更新检查')
     args = parser.parse_args()
 
     if args.list_scenes:
         print_scenes()
+        if not args.no_update_check:
+            _maybe_print_update_notice()
         return
 
     if not args.name:
@@ -151,6 +169,8 @@ def main():
     else:
         print('  1. 在 <script id="prototype-app-script"> 中按用户需求做差量修改（优先改第 1 段数据区，按需增删第 3 段楼层）')
     print(f'  2. 完成后运行 python3 scripts/validate_prototype.py {out}')
+    if not args.no_update_check:
+        _maybe_print_update_notice()
 
 
 if __name__ == '__main__':

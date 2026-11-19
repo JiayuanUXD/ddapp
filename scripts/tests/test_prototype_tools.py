@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """校验器、脚手架与黄金场景母版的回归测试。运行：python3 -m unittest discover -s scripts/tests -v"""
 
+import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +17,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 import install_skill as inst
 import new_prototype as np
+import update_skill as upd
 import validate_prototype as vp
 
 DEMO = REPO_ROOT / 'demo-fresh-fruit-prototype.html'
@@ -203,9 +207,11 @@ class TestScaffoldAndScenes(unittest.TestCase):
     def test_install_skill_creates_lightweight_bundle_and_rewrites_paths(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest = inst.resolve_target_dir('claude', False, Path(tmp))
-            inst.install_to(dest, force=True)
+            inst.install_to(dest, force=True, target='claude', is_global=False)
             self.assertEqual(dest.name, 'ddapp')
             self.assertTrue((dest / 'SKILL.md').exists())
+            self.assertTrue((dest / 'skill.json').exists())
+            self.assertTrue((dest / '.ddapp-meta.json').exists())
             self.assertTrue((dest / 'assets' / 'prototype-shell.html').exists())
             self.assertTrue((dest / 'assets' / 'fresh-media-pack.json').exists())
             self.assertTrue((dest / 'assets' / 'scenes' / 'manifest.json').exists())
@@ -213,6 +219,11 @@ class TestScaffoldAndScenes(unittest.TestCase):
             skill_text = (dest / 'SKILL.md').read_text(encoding='utf-8')
             self.assertNotIn('<本技能目录>', skill_text)
             self.assertIn(str(dest), skill_text)
+            meta = json.loads((dest / '.ddapp-meta.json').read_text(encoding='utf-8'))
+            self.assertEqual(meta['name'], 'ddapp')
+            self.assertEqual(meta['target'], 'claude')
+            self.assertFalse(meta['isGlobal'])
+            self.assertTrue(meta['repoUrl'])
 
     def test_install_skill_multi_targets_and_list(self):
         parsed = inst.parse_targets('codex,workbuddy,trae,codebuddy')
@@ -222,6 +233,121 @@ class TestScaffoldAndScenes(unittest.TestCase):
         self.assertEqual(res.returncode, 0)
         for name in ['codex', 'workbuddy', 'trae', 'codebuddy', 'claude', 'cursor', 'qoder']:
             self.assertIn(name, res.stdout)
+
+
+class TestUpdateMechanism(unittest.TestCase):
+    def _init_mock_upstream_repo(self, repo_dir: Path, version: str = '1.2.0'):
+        repo_dir.mkdir(parents=True, exist_ok=True)
+        (repo_dir / 'SKILL.md').write_text('path: <本技能目录>/scripts/new_prototype.py\n', encoding='utf-8')
+        (repo_dir / 'skill.json').write_text(json.dumps({'name': 'ddapp', 'version': version}), encoding='utf-8')
+        (repo_dir / 'assets').mkdir(exist_ok=True)
+        (repo_dir / 'assets' / 'prototype-shell.html').write_text('<html>shell</html>', encoding='utf-8')
+        (repo_dir / 'scripts').mkdir(exist_ok=True)
+        shutil.copy2(SCRIPTS_DIR / 'install_skill.py', repo_dir / 'scripts' / 'install_skill.py')
+        shutil.copy2(SCRIPTS_DIR / 'update_skill.py', repo_dir / 'scripts' / 'update_skill.py')
+
+        def git(*args):
+            subprocess.run(['git', *args], cwd=str(repo_dir), check=True, capture_output=True, text=True)
+
+        git('init', '-b', 'main')
+        git('config', 'user.email', 'test@ddapp.local')
+        git('config', 'user.name', 'Test Bot')
+        git('add', '-A')
+        git('commit', '-m', f'release {version}')
+        return subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(repo_dir), check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def test_check_update_cache_and_one_click_upgrade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            upstream = tmp_path / 'upstream'
+            commit_v1 = self._init_mock_upstream_repo(upstream, version='1.2.0')
+
+            installed_dir = tmp_path / 'installed' / 'ddapp'
+            inst.install_to(
+                installed_dir,
+                force=True,
+                source_root=upstream,
+                target='codex',
+                is_global=True,
+                repo_url=str(upstream),
+                branch='main',
+            )
+
+            # 1) 刚安装完：已是最新
+            r1 = upd.check_for_update(installed_dir, force=True)
+            self.assertEqual(r1['status'], 'up_to_date')
+            self.assertFalse(r1['hasUpdate'])
+            self.assertEqual(r1['localCommit'], commit_v1)
+
+            # 2) 上游推送新提交 v1.3.0
+            (upstream / 'skill.json').write_text(json.dumps({'name': 'ddapp', 'version': '1.3.0'}), encoding='utf-8')
+            (upstream / 'SKILL.md').write_text('v1.3.0 path: <本技能目录>/scripts/new_prototype.py\n', encoding='utf-8')
+            subprocess.run(['git', 'add', '-A'], cwd=str(upstream), check=True, capture_output=True)
+            subprocess.run(['git', 'commit', '-m', 'release 1.3.0'], cwd=str(upstream), check=True, capture_output=True)
+            commit_v2 = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(upstream), check=True,
+                                       capture_output=True, text=True).stdout.strip()
+
+            # 3) 24h 节流缓存生效：不加 force 时仍命中缓存（不频繁触网）
+            r_cached = upd.check_for_update(installed_dir, force=False, ttl_seconds=86400)
+            self.assertTrue(r_cached.get('cached'))
+            self.assertFalse(r_cached['hasUpdate'])
+
+            # 4) 缓存过期或 force=True：立即发现新版本并生成提醒文案
+            r2 = upd.check_for_update(installed_dir, force=True)
+            self.assertEqual(r2['status'], 'update_available')
+            self.assertTrue(r2['hasUpdate'])
+            self.assertEqual(r2['remoteCommit'], commit_v2)
+            notice = upd.format_update_notice(r2)
+            self.assertIn('发现 ddapp 新版本', notice)
+            self.assertIn('update_skill.py', notice)
+
+            # 5) 一键原地升级，保留 target/isGlobal，并重写 <本技能目录>
+            info = upd.upgrade_skill(installed_dir)
+            self.assertEqual(info['oldVersion'], '1.2.0')
+            self.assertEqual(info['newVersion'], '1.3.0')
+            self.assertEqual(info['newCommit'], commit_v2)
+            new_meta = upd.load_meta(installed_dir)
+            self.assertEqual(new_meta['target'], 'codex')
+            self.assertTrue(new_meta['isGlobal'])
+            self.assertEqual(new_meta['commit'], commit_v2)
+            skill_text = (installed_dir / 'SKILL.md').read_text(encoding='utf-8')
+            self.assertIn('v1.3.0', skill_text)
+            self.assertIn(str(installed_dir), skill_text)
+            self.assertNotIn('<本技能目录>', skill_text)
+
+            # 6) 升级后再检查：恢复为 up_to_date
+            r3 = upd.check_for_update(installed_dir, force=True)
+            self.assertEqual(r3['status'], 'up_to_date')
+            self.assertFalse(r3['hasUpdate'])
+
+    def test_offline_and_opt_out_and_git_repo_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            installed_dir = tmp_path / 'ddapp'
+            inst.install_to(
+                installed_dir,
+                force=True,
+                repo_url='/nonexistent/ddapp-unreachable.git',
+                branch='main',
+            )
+            r_off = upd.check_for_update(installed_dir, force=True, timeout=1.0)
+            self.assertEqual(r_off['status'], 'offline')
+            self.assertFalse(r_off['hasUpdate'])
+
+            prev = os.environ.get('DDAPP_NO_UPDATE_CHECK')
+            os.environ['DDAPP_NO_UPDATE_CHECK'] = '1'
+            try:
+                r_dis = upd.check_for_update(installed_dir, force=False)
+                self.assertEqual(r_dis['status'], 'disabled')
+            finally:
+                if prev is None:
+                    os.environ.pop('DDAPP_NO_UPDATE_CHECK', None)
+                else:
+                    os.environ['DDAPP_NO_UPDATE_CHECK'] = prev
+
+            with self.assertRaises(RuntimeError):
+                upd.upgrade_skill(REPO_ROOT)
 
 
 if __name__ == '__main__':

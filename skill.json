@@ -1,8 +1,9 @@
 {
   "name": "ddapp",
-  "displayName": "叮咚移动端高保真原型技能包",
-  "description": "用一段文字需求直出叮咚移动端 1:1 高保真可交互单文件 HTML 原型。内置 12 大 Figma 全链路黄金场景母版、737 个浅/暗黑语义设计变量、DdmcSans 价格字体、30 张离线压缩生鲜实拍图包、iPhone 16 Pro 外壳与自动化交付校验器。",
+  "displayName": "ddapp · 叮咚移动端高保真原型技能包",
+  "description": "用一段文字需求直出叮咚移动端 1:1 高保真可交互单文件 HTML 原型。内置 12 大 Figma 全链路黄金场景母版、737 个浅/暗黑语义设计变量、DdmcSans 价格字体、30 张离线压缩生鲜实拍图包、iPhone 16 Pro 外壳、自动化交付校验器与静默版本更新提醒。",
   "version": "1.2.0",
+  "repository": "https://git.ddxq.mobi/liujiayuan/ddapp",
   "license": "MIT",
   "keywords": [
     "ddapp",
