@@ -7,6 +7,7 @@
 用法：
   python3 scripts/new_prototype.py --list-scenes
   python3 scripts/new_prototype.py <页面英文名> [--scene <场景ID>] [--title "<页面中文名>"] [--out-dir <目录>]
+  python3 scripts/new_prototype.py --refresh-media <原型.html> [--offline-media]
 
 示例：
   python3 scripts/new_prototype.py watermelon-fest --scene promo-venue --title "夏季西瓜节会场"
@@ -16,18 +17,22 @@
 import argparse
 import json
 import re
+import stat
 import sys
 from html import escape
 from pathlib import Path
+
+from media_library import resolve_media, write_atomically
 
 ASSETS_DIR = Path(__file__).resolve().parent.parent / 'assets'
 SHELL_PATH = ASSETS_DIR / 'prototype-shell.html'
 SCENES_DIR = ASSETS_DIR / 'scenes'
 MANIFEST_PATH = SCENES_DIR / 'manifest.json'
-MEDIA_PACK_PATH = ASSETS_DIR / 'fresh-media-pack.json'
 EXTRA_TOKENS_PATH = ASSETS_DIR / 'tokens-extra.json'
 NAME_RE = re.compile(r'^[a-z][a-z0-9-]*$')
 MEDIA_REF_RE = re.compile(r"""DDMC\.media\(\s*(['"])([^'"]+)\1""")
+MEDIA_SLOT_RE = re.compile(r'^[ \t]*window\.DDMC_MEDIA[ \t]*=[ \t]*(\{[^\r\n]*\})[ \t]*;[ \t]*(?=\r?$)', re.M)
+APP_SCRIPT_RE = re.compile(r'<script id="prototype-app-script">(.*?)</script>', re.S)
 VAR_REF_RE = re.compile(r'var\(\s*(--[a-zA-Z0-9-]+)')
 
 STARTER = """    DDMC.setupPrototype({
@@ -52,21 +57,32 @@ def load_scenes():
     return {item['id']: item for item in data.get('scenes', [])}
 
 
-def _build_media_bundle(script_body):
-    if not MEDIA_PACK_PATH.exists():
-        return {}
-    keys = sorted({m.group(2) for m in MEDIA_REF_RE.finditer(script_body)})
-    if not keys:
-        return {}
-    pack = json.loads(MEDIA_PACK_PATH.read_text(encoding='utf-8'))
-    items = pack.get('items', {})
-    aliases = pack.get('aliases', {})
-    bundle = {}
-    for k in keys:
-        resolved = aliases.get(k, k)
-        if resolved in items:
-            bundle[k] = items[resolved]['dataUri']
-    return bundle
+def _build_media_bundle(script_body, *, offline=False, previous=None):
+    keys = {match[2] for match in MEDIA_REF_RE.finditer(script_body)}
+    return resolve_media(keys, offline=offline, assets_dir=ASSETS_DIR, previous=previous)
+
+
+def _media_json(bundle):
+    return json.dumps(bundle, ensure_ascii=True).replace('<', r'\u003c')
+
+
+def refresh_media(path, *, offline=False):
+    path = Path(path)
+    content = path.read_bytes().decode('utf-8')
+    scripts = list(APP_SCRIPT_RE.finditer(content))
+    slots = list(MEDIA_SLOT_RE.finditer(content, 0, scripts[0].start())) if len(scripts) == 1 else []
+    if len(slots) != 1:
+        raise ValueError('原型需要一个业务脚本槽和一个图片槽')
+    slot = slots[0]
+    previous = json.loads(slot[1])
+    bundle = _build_media_bundle(scripts[0][1], offline=offline, previous=previous)
+    start, end = slot.span(1)
+    updated = f'{content[:start]}{_media_json(bundle)}{content[end:]}'
+    if updated != content:
+        if path.read_bytes() != content.encode('utf-8'):
+            raise ValueError('取图期间文件已被修改，请重新刷新图片')
+        write_atomically(path, updated.encode('utf-8'), mode=stat.S_IMODE(path.stat().st_mode))
+    return len(bundle)
 
 
 def _build_extra_tokens_css(script_body):
@@ -100,9 +116,12 @@ def _build_extra_tokens_css(script_body):
     return '\n'.join(blocks)
 
 
-def scaffold(name, title=None, out_dir='.', scene='blank'):
-    if not NAME_RE.match(name or ''):
+def scaffold(name, title=None, out_dir='.', scene='blank', *, offline=False):
+    if not NAME_RE.fullmatch(name or ''):
         raise ValueError(f'页面英文名不合法：{name!r}（要求小写字母开头，仅含小写字母/数字/连字符）')
+    out = Path(out_dir) / f'{name}-prototype.html'
+    if out.exists():
+        raise FileExistsError(f'已存在，拒绝覆盖：{out}')
 
     scenes = load_scenes()
     if scene and scene != 'blank':
@@ -120,14 +139,13 @@ def scaffold(name, title=None, out_dir='.', scene='blank'):
         resolved_title = title or name
 
     shell = SHELL_PATH.read_text(encoding='utf-8')
-    content = re.sub(r'<title>.*?</title>', f'<title>{escape(resolved_title)}</title>', shell, count=1, flags=re.S)
+    content = re.sub(r'<title>.*?</title>', lambda _: f'<title>{escape(resolved_title)}</title>', shell, count=1, flags=re.S)
     extra_css = _build_extra_tokens_css(script_body)
     if extra_css:
         content = content.replace('/* DDMC_EXTRA_TOKENS_SLOT */', extra_css, 1)
-    media_bundle = _build_media_bundle(script_body)
+    media_bundle = _build_media_bundle(script_body, offline=offline)
     if media_bundle:
-        media_json = json.dumps(media_bundle, ensure_ascii=False)
-        content = content.replace('window.DDMC_MEDIA = {};', f'window.DDMC_MEDIA = {media_json};', 1)
+        content = content.replace('window.DDMC_MEDIA = {};', f'window.DDMC_MEDIA = {_media_json(media_bundle)};', 1)
     content = re.sub(
         r'(<script id="prototype-app-script">).*?(</script>)',
         lambda m: m.group(1) + '\n' + script_body + m.group(2),
@@ -135,11 +153,9 @@ def scaffold(name, title=None, out_dir='.', scene='blank'):
         count=1,
         flags=re.S,
     )
-    out = Path(out_dir) / f'{name}-prototype.html'
-    if out.exists():
-        raise FileExistsError(f'已存在，拒绝覆盖：{out}')
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(content, encoding='utf-8')
+    with out.open('x', encoding='utf-8') as target:
+        target.write(content)
     return out
 
 
@@ -180,6 +196,8 @@ def main():
     parser.add_argument('--title', default=None, help='页面中文名（写入 <title>，省略时取场景默认标题）')
     parser.add_argument('--out-dir', default='.', help='输出目录，默认当前目录')
     parser.add_argument('--list-scenes', action='store_true', help='列出所有可用的黄金场景母版')
+    parser.add_argument('--refresh-media', type=Path, metavar='原型.html', help='按当前引用更新已生成原型的图片槽')
+    parser.add_argument('--offline-media', action='store_true', help='只使用本地素材和缓存')
     parser.add_argument('--no-update-check', action='store_true', help='本次跳过静默版本更新检查')
     args = parser.parse_args()
 
@@ -189,14 +207,23 @@ def main():
             _maybe_print_update_notice()
         return
 
-    if not args.name:
+    if not args.name and not args.refresh_media:
         parser.error('请提供页面英文名，或使用 --list-scenes 查看可用场景')
+    if args.name and args.refresh_media:
+        parser.error('刷新图片时只需指定 --refresh-media，不需要页面英文名')
 
     try:
-        out = scaffold(args.name, args.title, args.out_dir, scene=args.scene)
-    except (ValueError, FileExistsError, FileNotFoundError, OSError) as exc:
+        if args.refresh_media:
+            count = refresh_media(args.refresh_media, offline=args.offline_media)
+        else:
+            out = scaffold(args.name, args.title, args.out_dir, scene=args.scene, offline=args.offline_media)
+    except (ValueError, OSError) as exc:
         print(f'错误：{exc}', file=sys.stderr)
         sys.exit(1)
+
+    if args.refresh_media:
+        print(f'✓ 已刷新 {args.refresh_media}（内联 {count} 项图库素材）')
+        return
 
     print(f'✓ 已生成 {out}（场景：{args.scene}）')
     print('下一步：')
@@ -204,7 +231,8 @@ def main():
         print('  1. 编辑 <script id="prototype-app-script"> 中的状态机与楼层渲染（参考 references/ 与 demo）')
     else:
         print('  1. 在 <script id="prototype-app-script"> 中按用户需求做差量修改（优先改第 1 段数据区，按需增删第 3 段楼层）')
-    print(f'  2. 完成后运行 python3 scripts/validate_prototype.py {out}')
+    print(f'  2. 修改了素材键时运行 python3 scripts/new_prototype.py --refresh-media "{out}"')
+    print(f'  3. 完成后运行 python3 scripts/validate_prototype.py "{out}"')
     if not args.no_update_check:
         _maybe_print_update_notice()
 

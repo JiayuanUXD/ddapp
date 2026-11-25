@@ -16,7 +16,7 @@
 | `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。 |
 | `DDMC.price(value, opts)` | 渲染叮咚专属拆分价格（`DdmcSans` 字体）。`opts`: `{ size: 'detail' \| 'card' \| 'compact' \| 'cart', tone: 'default' \| 'member', unit: '/份', originalPrice: '29.9', prefix: '预估到手', memberPrice: '16.8' }`。 |
 | `DDMC.cartButton(opts)` | 渲染商品卡右下角超椭圆绿底加购按钮。`opts`: `{ size: 'large'(26) \| 'medium'(22) \| 'small'(18), count: 0, outOfStock: false, disabled: false, onClickAttr: 'onclick="..."' }`。 |
-| `DDMC.media(key, fallbackOpts)` | **首选视觉素材 API**：自动读取按需注入的 61 张官方压缩 WebP/SVG 素材——含 30+ 生鲜商品实拍（`strawberry`、`blueberry`、`cherry`、`cabbage`、`spinach`、`greens`、`steak`、`beef`、`egg`、`shrimp`、`grouper`、`yogurt`、`bakery`、`recipe-beef` 等）、12 类透明去背金刚位/分类图标（`cat-veg`、`cat-meat`、`cat-seafood`、`cat-fruit`、`cat-dairy`、`cat-deli`、`cat-quick`、`cat-grain`、`cat-drink`、`cat-hotpot`、`cat-frozen`、`cat-clean`）、首页氛围图与心智卡（`home-hero`、`home-outing-banner`、`home-tab-1`~`5`）、购物车换购/赠品图（`cart-soda`、`cart-gift`、`cart-swap-1`~`4`）及我的页头像/彩色活动图标（`user-avatar`、`ad-orchard`、`ad-pond`、`ad-vip`、`ad-invite`、`ad-welfare`）；未命中时回退到 `DDMC.productImage(fallbackOpts)`。 |
+| `DDMC.media(key, fallbackOpts)` | 读取已内联的素材，键见 `assets/media-catalog.json`。类目图缺失时按类目回退为 SVG，商品图缺失时使用 `DDMC.productImage(fallbackOpts)`。 |
 | `DDMC.productImage(opts)` | 兜底生成高质感柔光商品图离线 SVG Data URI。`opts`: `{ glyph: '🍒', tone: 'red' \| 'green' \| 'amber' \| 'purple' \| 'blue' \| 'rose' \| 'warm', badge: '智利空运' }`。 |
 | `DDMC.sceneBanner(opts)` | 生成多层渐变场景横幅 / 菜谱封面离线 SVG Data URI。`opts`: `{ glyphs: ['🥩','🥦','🍄'], tone: 'green' \| 'warm' \| 'red' \| 'gold' \| 'dark', width: 360, height: 220 }`。 |
 | `DDMC.stepper(opts)` | 渲染紧凑数量步进器（`- 1 +`，`22×22px` 轻底圆角按钮）。`opts`: `{ count: 1, onMinusAttr: 'onclick="..."', onPlusAttr: 'onclick="..."' }`。 |
@@ -28,6 +28,14 @@
 | `DDMC.toast(text, duration)` | 在手机屏幕中央弹出毛玻璃轻提示（默认 1800ms 自动消失）。 |
 | `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。 |
 | `DDMC.setupPrototype({ states, onRender })` | 注册页面状态列表（与顶部工具条「状态 Tab」自动同步），并在状态切换或数据变更时触发重绘。 |
+
+---
+
+## 素材规范
+
+- **商品图**使用 1:1 白底实拍或概念图，主体完整居中，柔光棚拍，同组视角一致。建议使用 280 × 280 WebP，单张控制在 32 KiB 内。需要还原包装、品牌和 SKU 时使用对应实拍。
+- **类目图标**沿用叮咚分类素材的透明背景和安全区，尺寸 112 × 112。**活动横幅与宽幅封面**按场景裁切，单张控制在 80 KiB 内。首页两张横幅保留 540 × 320 和 540 × 170。
+- 场景使用 `DDMC.media('shrimp')` 这样的字面量，脚手架按引用装配，素材保存在 HTML 内。增删素材键后，运行 `python3 "<本技能目录>/scripts/new_prototype.py" --refresh-media "<原型.html>"`。自带本地图可使用图片内联脚本转成 data URI。
 
 ---
 

@@ -48,6 +48,29 @@ python3 scripts/install_skill.py --target claude,cursor --project-dir /path/to/y
 
 需求清晰时，AI 会先给出页面楼层、状态和关键交互，再生成原型。影响主流程的信息不明确时，AI 会先确认。
 
+## 素材图库与离线交付
+
+轻量安装包带 4 张核心类目图和 2 张首页横幅，其余类目有可辨认的 SVG 兜底。腾讯云 COS 图库已配置为默认来源，镜像地址可通过 `DDAPP_MEDIA_BASE_URL` 指定。生成脚本只下载当前页面引用的素材，保存在 `~/.cache/ddapp/media/` 并内联进 HTML。接收原型的人可以断网打开。 [图库索引](assets/media-catalog.json) · [COS 素材示例](https://ddapp-1253925058.cos.ap-shanghai.myqcloud.com/icon/ad-invite.3ce05909b6b7.webp)
+
+```bash
+# 从默认图库取图
+python3 scripts/new_prototype.py grocery-home --scene home
+
+# 修改页面里的 DDMC.media 素材键后，补齐新引用
+python3 scripts/new_prototype.py --refresh-media grocery-home-prototype.html
+
+# 只用本地素材和缓存生成
+python3 scripts/new_prototype.py offline-home --scene home --offline-media --no-update-check
+```
+
+图库不可达时，安装版使用随包图、缓存与 SVG 占位。维护图库时，先导出已有素材包，再将导出的 `product/`、`icon/` 和 `banner/` 目录放到图库地址下，并同步仓库里的索引和随包素材。
+
+```bash
+python3 scripts/build_media_pack.py --source-pack assets/fresh-media-pack.json \
+  --export-gallery /tmp/ddapp-gallery \
+  --base-url https://ddapp-1253925058.cos.ap-shanghai.myqcloud.com
+```
+
 ## 自动更新提醒与一键升级
 
 通过 `install_skill.py` 安装的 `ddapp` 会自动携带 `.ddapp-meta.json` 版本与仓库元数据：
@@ -75,7 +98,8 @@ python3 <已安装技能目录>/scripts/update_skill.py
 | `assets/prototype-shell.html` | **轻量公共底座**（约 106 KB）。含 317 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
 | `assets/tokens-extra.json` | **长尾 CSS 变量按需补注库**（420 个历史细分组件变量）。业务代码引用时由 `new_prototype.py` 自动按需注入，保持底座轻量 |
 | `assets/scenes/` | **1:1 黄金场景设计稿库**。按 Figma 全链路页面沉淀的 12 大高保真场景脚本（`home` / `promo-venue` / `category` / `search-overlay` / `search-result` / `product-detail` / `cart` / `checkout` / `order-detail` / `profile` / `vip-club` / `recipe-ai`） |
-| `assets/fresh-media-pack.json` | **离线生鲜实拍图素材包**。由 `scripts/build_media_pack.py` 将本地商品素材压缩为轻量 WebP Base64，脚手架按需注入，零外链且体积小 |
+| `assets/media-catalog.json` / `assets/media-fallback.json` | 图库素材键、版本路径、校验值与 6 张随包兜底图 |
+| `assets/fresh-media-pack.json` | 源码仓库中的全量素材备份，可导出图库文件或用于本地生成 |
 | `demo-fresh-fruit-prototype.html` | 做完的完整示例（时令鲜果专场），不知道怎么写的先看它 |
 | `references/01-design-tokens.md` | 颜色、字号、间距、圆角、暗黑模式规则 |
 | `references/02-ui-and-biz-specs.md` | `window.DDMC` API 速查 + 按钮/商品卡/步进器/优惠券/吸底栏/半屏层的标准写法 |
@@ -84,7 +108,7 @@ python3 <已安装技能目录>/scripts/update_skill.py
 | `scripts/update_skill.py` | 版本检查与一键升级器：24h 节流静默检查 + 一键原地升级 |
 | `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes` 与 `--scene <id>`，一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
 | `scripts/validate_prototype.py` | 交付校验器：机器裁决零硬编码样式/字号、CSS 变量与图标真伪、零外链、状态数等硬规矩 |
-| `scripts/build_media_pack.py` | 素材包构建器：将 `assets/商品图素材/` 批量裁剪压缩为 WebP Base64（`280×280`） |
+| `scripts/build_media_pack.py` | 从原图构建素材包，或将已有素材包导出为独立图片和图库索引 |
 | `scripts/inline_images.py` | 本地图片离线内联器：将原型中引用的本地图片一键压缩转为 WebP Base64 |
 | `scripts/tests/` | 脚手架、校验器、安装/升级器与全部黄金场景母版的回归测试 |
 
@@ -117,7 +141,7 @@ python3 -m unittest discover -s scripts/tests -v                                
 - **零硬编码样式**。不写 `#fff`、不写 `padding: 15px`。颜色和尺寸一律走设计变量，否则切深色模式会翻车。
 - **真交互，不是空壳**。加购要让购物车数量变、领券要改合计、结算要打开面板并能提交。
 - **文案和计算一致**。说「已抵扣」就得真算了门槛；不够就说「还差多少」。
-- **不依赖网络**。技能内置 61 张离线 WebP 素材，覆盖商品实拍、类目图标、活动图和导航图标，也提供内联 SVG 兜底。
+- **交付文件可离线**。图库只在生成阶段取图，使用的图片随 HTML 一起交付。
 
 其中零硬编码样式、不依赖网络、多状态由 `scripts/validate_prototype.py` 机器裁决；真交互与文案计算仍需人工判断。
 

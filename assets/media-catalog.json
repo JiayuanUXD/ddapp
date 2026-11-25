@@ -1,0 +1,373 @@
+{
+  "baseUrl": "https://ddapp-1253925058.cos.ap-shanghai.myqcloud.com",
+  "aliases": {
+    "基围虾": "shrimp",
+    "小番茄": "cherry-tomato",
+    "小米辣椒": "chili",
+    "山竹": "mangosteen",
+    "杏子": "apricot",
+    "橙": "orange",
+    "洋葱": "onion",
+    "火龙果": "dragonfruit",
+    "烘焙可颂": "bakery",
+    "牛排": "steak",
+    "牛肉": "beef",
+    "白菜": "cabbage",
+    "石斑鱼": "grouper",
+    "胡萝卜": "carrot",
+    "茄子": "eggplant",
+    "茼蒿": "chrysanthemum",
+    "草莓": "strawberry",
+    "菠菜": "spinach",
+    "蒜苗": "garlic-sprout",
+    "蓝莓": "blueberry",
+    "蚕豆": "broad-bean",
+    "西红柿": "tomato",
+    "车厘子": "cherry",
+    "酸奶": "yogurt",
+    "金针菇": "enoki",
+    "青椒": "green-pepper",
+    "香蕉": "banana",
+    "鸡毛菜": "greens",
+    "鸡蛋": "egg",
+    "黑椒牛柳芦笋": "recipe-beef",
+    "首页氛围头图": "home-hero",
+    "出游营销横幅": "home-outing-banner",
+    "寻味中国": "home-tab-1",
+    "有机汇": "home-tab-2",
+    "澳洲直达": "home-tab-3",
+    "配料干净": "home-tab-4",
+    "低卡减脂": "home-tab-5",
+    "蔬菜豆制品图标": "cat-veg",
+    "肉禽蛋图标": "cat-meat",
+    "水产海鲜图标": "cat-seafood",
+    "水果鲜花图标": "cat-fruit",
+    "乳品烘焙图标": "cat-dairy",
+    "熟食卤味图标": "cat-deli",
+    "快手菜图标": "cat-quick",
+    "粮油调味图标": "cat-grain",
+    "酒水饮料图标": "cat-drink",
+    "火锅到家图标": "cat-hotpot",
+    "速食冻品图标": "cat-frozen",
+    "个护清洁图标": "cat-clean",
+    "元气森林气泡水": "cart-soda",
+    "艾草精美小锤": "cart-gift",
+    "换购好物1": "cart-swap-1",
+    "换购好物2": "cart-swap-2",
+    "换购好物3": "cart-swap-3",
+    "换购好物4": "cart-swap-4",
+    "用户头像": "user-avatar",
+    "邀友领好礼": "ad-invite",
+    "福利中心": "ad-welfare",
+    "叮咚果园": "ad-orchard",
+    "叮咚鱼塘": "ad-pond",
+    "免费领绿卡": "ad-vip"
+  },
+  "items": {
+    "shrimp": {
+      "path": "product/shrimp.266205b868c8.webp",
+      "sha256": "266205b868c814eeac12b1b556b153b48558a7d3fabc48deb9a162a0074bb3d6",
+      "kind": "product"
+    },
+    "cherry-tomato": {
+      "path": "product/cherry-tomato.0a671b0416c9.webp",
+      "sha256": "0a671b0416c97a56a8b037020fb5539a7a3b7a366bd7d5757ee882cdffd9c26e",
+      "kind": "product"
+    },
+    "chili": {
+      "path": "product/chili.cd7e86b05126.webp",
+      "sha256": "cd7e86b051265d3559aa5f6d2c2be85fdc916f7be6ccddc3dad684329ec0afff",
+      "kind": "product"
+    },
+    "mangosteen": {
+      "path": "product/mangosteen.ac843a76dfd3.webp",
+      "sha256": "ac843a76dfd3c901572a20100d14fbce702b5e3e7bf941d612a071332d42f69e",
+      "kind": "product"
+    },
+    "apricot": {
+      "path": "product/apricot.f9fe4186cd0a.webp",
+      "sha256": "f9fe4186cd0a12cdc7dacc0c2c6cc62949764e90b6d093f681f9e8a6bb8e1179",
+      "kind": "product"
+    },
+    "orange": {
+      "path": "product/orange.a193450687a5.webp",
+      "sha256": "a193450687a51576dedca27980f5e17803372ab6627b24131583905ab788b602",
+      "kind": "product"
+    },
+    "onion": {
+      "path": "product/onion.eb2064e812d0.webp",
+      "sha256": "eb2064e812d043e2178c92a4185fa4eed184f90236aee9347b4dfc7ef37841b3",
+      "kind": "product"
+    },
+    "dragonfruit": {
+      "path": "product/dragonfruit.d67d01d47060.webp",
+      "sha256": "d67d01d47060077f633bccab25560340f5d0cdf8a524696033c580c3e729957a",
+      "kind": "product"
+    },
+    "bakery": {
+      "path": "product/bakery.f510dfee3b06.webp",
+      "sha256": "f510dfee3b068dd2ae4e4e5e10aa6eb9f3f7c25297746883deb0b9f6b58f876c",
+      "kind": "product"
+    },
+    "steak": {
+      "path": "product/steak.9a82fca76c10.webp",
+      "sha256": "9a82fca76c1059f6d25a92b48c3b70b5bc7df00f1804091e7bdb6f4531ec11be",
+      "kind": "product"
+    },
+    "beef": {
+      "path": "product/beef.f596d928a048.webp",
+      "sha256": "f596d928a048cdf2e83893a6022b42f0d34d84425847e25a5b7e0bd683a116a2",
+      "kind": "product"
+    },
+    "cabbage": {
+      "path": "product/cabbage.ec16ed336c1a.webp",
+      "sha256": "ec16ed336c1a3f042dd8954217e8f7da3348add7127d1cb7212be556baff979d",
+      "kind": "product"
+    },
+    "grouper": {
+      "path": "product/grouper.b09fd87bbe7c.webp",
+      "sha256": "b09fd87bbe7cb7f62ca55f071f54a0b89b5866ef064bf2b184ed83185cc0b141",
+      "kind": "product"
+    },
+    "carrot": {
+      "path": "product/carrot.ea463364ef63.webp",
+      "sha256": "ea463364ef6370087b10d7d10469834b8e50234a3f37c802ad1a49b0cd007b1e",
+      "kind": "product"
+    },
+    "eggplant": {
+      "path": "product/eggplant.700a372e1cb7.webp",
+      "sha256": "700a372e1cb734f47d4f4d2b54fc3c75ef7bb42eb7532b429cffb0da269b9434",
+      "kind": "product"
+    },
+    "chrysanthemum": {
+      "path": "product/chrysanthemum.0a611f6c32ed.webp",
+      "sha256": "0a611f6c32ed17505803fd2039029d7173455c7d83b3ae64a9ab2ab50e228da8",
+      "kind": "product"
+    },
+    "strawberry": {
+      "path": "product/strawberry.68ba6a2b11d8.webp",
+      "sha256": "68ba6a2b11d833208f195b7f7340d5ec5c82d7988e1579ee1f8887d19e649156",
+      "kind": "product"
+    },
+    "spinach": {
+      "path": "product/spinach.cd103d6fce7c.webp",
+      "sha256": "cd103d6fce7c934b26b94b09a8387b7263648a74e3904088c29feba902977d7b",
+      "kind": "product"
+    },
+    "garlic-sprout": {
+      "path": "product/garlic-sprout.6651ba30f2a9.webp",
+      "sha256": "6651ba30f2a90e41c55c58ce20478a9fbcf5eb7041416abdecd436aa7eeb608d",
+      "kind": "product"
+    },
+    "blueberry": {
+      "path": "product/blueberry.9887a00d8376.webp",
+      "sha256": "9887a00d837680a3f2bb1312150de03cc64c07160bdefbd3ed2027af44a25d3b",
+      "kind": "product"
+    },
+    "broad-bean": {
+      "path": "product/broad-bean.84676e782eea.webp",
+      "sha256": "84676e782eeac9c0cc75f87f6deab1910b06a1c9491c7b59355dfd4be38f5c7d",
+      "kind": "product"
+    },
+    "tomato": {
+      "path": "product/tomato.ac5b459f0bbc.webp",
+      "sha256": "ac5b459f0bbcf4a619a86e741a5db784e6da15417904872941cf9a975b5299df",
+      "kind": "product"
+    },
+    "cherry": {
+      "path": "product/cherry.2fa1375aacbd.webp",
+      "sha256": "2fa1375aacbddc1e3e9bb3846e52a26186efb566e3f6aa15e7213fae445c9f6f",
+      "kind": "product"
+    },
+    "yogurt": {
+      "path": "product/yogurt.cd98ed28e98d.webp",
+      "sha256": "cd98ed28e98d36d50f983848558edcbb71f4a50d8b87c546690e28fe3ce3e2aa",
+      "kind": "product"
+    },
+    "enoki": {
+      "path": "product/enoki.dbdea8e41a0b.webp",
+      "sha256": "dbdea8e41a0b7cdbee749cc85ea456c1f9bcb8229366cbf8b839b420297e4cf2",
+      "kind": "product"
+    },
+    "green-pepper": {
+      "path": "product/green-pepper.410a02326677.webp",
+      "sha256": "410a02326677a01b8703818a7568df56d383cca7404a5fdb2b96fd48865700e0",
+      "kind": "product"
+    },
+    "banana": {
+      "path": "product/banana.7da64b6f254d.webp",
+      "sha256": "7da64b6f254d7a4ab76f868f8a2dc69388f4a8f7e2c6904edcd2edc75fbf5f0a",
+      "kind": "product"
+    },
+    "greens": {
+      "path": "product/greens.bb6f88be7fd9.webp",
+      "sha256": "bb6f88be7fd9ee98ff1582feacc42b1a1d4a9a7439cb0e179e6810103938bd64",
+      "kind": "product"
+    },
+    "egg": {
+      "path": "product/egg.827f1fef9917.webp",
+      "sha256": "827f1fef99171693f82cdcf2bd84d43092c89e0a477355d471d0f31fa0d53d51",
+      "kind": "product"
+    },
+    "recipe-beef": {
+      "path": "banner/recipe-beef.0fdb4a3c0d20.webp",
+      "sha256": "0fdb4a3c0d2085de758ece71548f799edd3ee94903eff906a3c316ba62a525ad",
+      "kind": "banner"
+    },
+    "home-hero": {
+      "path": "banner/home-hero.0ff59fb5b523.webp",
+      "sha256": "0ff59fb5b523a6d13afbbceecace0f60943a936014f3784dfd1ff570de376265",
+      "kind": "banner"
+    },
+    "home-outing-banner": {
+      "path": "banner/home-outing-banner.726eac90f8ed.webp",
+      "sha256": "726eac90f8ed43b868b89126c47d868dcf726783574e729f8308794c50c53fa0",
+      "kind": "banner"
+    },
+    "home-tab-1": {
+      "path": "icon/home-tab-1.3a50a996b305.webp",
+      "sha256": "3a50a996b30537577a3785c78ad963558514ee1d7f52778b8911fa2382f408a5",
+      "kind": "icon"
+    },
+    "home-tab-2": {
+      "path": "icon/home-tab-2.9e9b3cf9fcc2.webp",
+      "sha256": "9e9b3cf9fcc2fa22a3724d9ded36e939ebf9d3ef8e269e2817a849fc466059dc",
+      "kind": "icon"
+    },
+    "home-tab-3": {
+      "path": "icon/home-tab-3.bc62306647eb.webp",
+      "sha256": "bc62306647eb1531468de24b0984afa78bf5a7070987fdd9aa89e9e76694293a",
+      "kind": "icon"
+    },
+    "home-tab-4": {
+      "path": "icon/home-tab-4.1dafea3d45ff.webp",
+      "sha256": "1dafea3d45ff776a572fa12576605e77eaac7693b06dc4179890f778dd2f6091",
+      "kind": "icon"
+    },
+    "home-tab-5": {
+      "path": "icon/home-tab-5.3e48bbb3e8d8.webp",
+      "sha256": "3e48bbb3e8d8d6fda28fb2a2663793dfb11d3971e297b61c80dba10c69fabc49",
+      "kind": "icon"
+    },
+    "cat-veg": {
+      "path": "icon/cat-veg.66c8a0c2bb85.webp",
+      "sha256": "66c8a0c2bb85cbd5b368013c512e60f5b948da447906740d8d0f93473e6d979d",
+      "kind": "icon"
+    },
+    "cat-meat": {
+      "path": "icon/cat-meat.7240c0d340ba.webp",
+      "sha256": "7240c0d340ba51dd57a78da6fe4e1a3a27bf5db91c897fcf6479cc57b9ecc6bc",
+      "kind": "icon"
+    },
+    "cat-seafood": {
+      "path": "icon/cat-seafood.4b28ed8077b4.webp",
+      "sha256": "4b28ed8077b4fcd54b912eeb5853755e669a57d6a79a5358b63881b61ae385d0",
+      "kind": "icon"
+    },
+    "cat-fruit": {
+      "path": "icon/cat-fruit.27bc2e5cc6bc.webp",
+      "sha256": "27bc2e5cc6bc4d56c638d9d52a83210e45c41fddf9c050b34440a994ba6103f6",
+      "kind": "icon"
+    },
+    "cat-dairy": {
+      "path": "icon/cat-dairy.88bd875e5c9f.webp",
+      "sha256": "88bd875e5c9ffdfc5cafaa820391a9e9bb1a6d8d20b4351f1272c2641998e1f1",
+      "kind": "icon"
+    },
+    "cat-deli": {
+      "path": "icon/cat-deli.9db25b1e4df2.webp",
+      "sha256": "9db25b1e4df2454bc5f059a8144288ba659a4b4de08b2ff7fc33fd1457721abc",
+      "kind": "icon"
+    },
+    "cat-quick": {
+      "path": "icon/cat-quick.f17b48645d08.webp",
+      "sha256": "f17b48645d08d1173f38ea9ccfdccda1b9e2b131dc8b4eb14d2dc459460134fa",
+      "kind": "icon"
+    },
+    "cat-grain": {
+      "path": "icon/cat-grain.0102879f7684.webp",
+      "sha256": "0102879f768473eed2bc29af3efbef99bde66a30b3a8c362838a1903b75ba19e",
+      "kind": "icon"
+    },
+    "cat-drink": {
+      "path": "icon/cat-drink.362efcb3fc27.webp",
+      "sha256": "362efcb3fc275de963bbba34941619d10671f47a93ca4379327727dbfad9668f",
+      "kind": "icon"
+    },
+    "cat-hotpot": {
+      "path": "icon/cat-hotpot.f404bce9a4bd.webp",
+      "sha256": "f404bce9a4bd96383387b14a7686e7920851843541d1838335ff20cd0e59d232",
+      "kind": "icon"
+    },
+    "cat-frozen": {
+      "path": "icon/cat-frozen.a4b6c2218546.webp",
+      "sha256": "a4b6c2218546da1968d98eed5d08a0874fa09aae9ac805e06eeb58afebb18f62",
+      "kind": "icon"
+    },
+    "cat-clean": {
+      "path": "icon/cat-clean.fed8fc9adbb3.webp",
+      "sha256": "fed8fc9adbb307338199b6721f4f0fc3813fe9f6f0359438f7f329dd6f08106f",
+      "kind": "icon"
+    },
+    "cart-soda": {
+      "path": "product/cart-soda.f5be8015d22d.webp",
+      "sha256": "f5be8015d22dba0068ed15491f1847ee7e5589154a97ae1509092969677169a0",
+      "kind": "product"
+    },
+    "cart-gift": {
+      "path": "product/cart-gift.4fd4377f8caf.webp",
+      "sha256": "4fd4377f8caf3938abcade2b3e0bb896bb73e466a374599f44dba45d5edf3ab4",
+      "kind": "product"
+    },
+    "cart-swap-1": {
+      "path": "product/cart-swap-1.9f085adf2c86.webp",
+      "sha256": "9f085adf2c860790d2d1382fdfbe060c4d227d759e7c64baac47a453cc589585",
+      "kind": "product"
+    },
+    "cart-swap-2": {
+      "path": "product/cart-swap-2.4bd591a0b2b6.webp",
+      "sha256": "4bd591a0b2b6cbc634432fc4569b90e5f37cda1fc0e1d36005e68bffcdbc60fc",
+      "kind": "product"
+    },
+    "cart-swap-3": {
+      "path": "product/cart-swap-3.6eb107903726.webp",
+      "sha256": "6eb107903726656ee3edff66c2359e72cd96966c8498ddbe926793ea2abdd46f",
+      "kind": "product"
+    },
+    "cart-swap-4": {
+      "path": "product/cart-swap-4.75eec7402848.webp",
+      "sha256": "75eec7402848e72c5dcfbd780cfac5d6e1ec9654f91cedfe08087b6e9c49c6b4",
+      "kind": "product"
+    },
+    "user-avatar": {
+      "path": "icon/user-avatar.d002b61c3b6f.webp",
+      "sha256": "d002b61c3b6ff4734e034c13bf717a9a055535f581805a04850f4855bea1a98d",
+      "kind": "icon"
+    },
+    "ad-invite": {
+      "path": "icon/ad-invite.3ce05909b6b7.webp",
+      "sha256": "3ce05909b6b74997371aca70a176c7c4dd89f59695972c3f55e4d6d7bb276387",
+      "kind": "icon"
+    },
+    "ad-welfare": {
+      "path": "icon/ad-welfare.bad4ff355b01.webp",
+      "sha256": "bad4ff355b01808c2e52f4a736dac81ba397d959293ad0708363e1dd242d24bc",
+      "kind": "icon"
+    },
+    "ad-orchard": {
+      "path": "icon/ad-orchard.af388c394bea.svg",
+      "sha256": "af388c394beab9a9bdffbfdb9e3a87e61db3bb27b2daef7cda3ababe61a7821b",
+      "kind": "icon"
+    },
+    "ad-pond": {
+      "path": "icon/ad-pond.de43ad6dde84.svg",
+      "sha256": "de43ad6dde842147931109ffa0d86bdc6214c5b7905f37e4d1eb94989461049d",
+      "kind": "icon"
+    },
+    "ad-vip": {
+      "path": "icon/ad-vip.0bf2db57a7ac.svg",
+      "sha256": "0bf2db57a7acfe8337b1624cabed4cad58ac1ed1aa0a841ed1cd991d42932acd",
+      "kind": "icon"
+    }
+  }
+}

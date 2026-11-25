@@ -55,7 +55,8 @@ TARGETS = {
 
 COPY_FILES = ['SKILL.md', 'skill.json', 'demo-fresh-fruit-prototype.html']
 COPY_DIRS = ['references', 'scripts']
-ASSET_ITEMS = ['prototype-shell.html', 'fresh-media-pack.json', 'tokens-extra.json', 'scenes']
+ASSET_ITEMS = ['prototype-shell.html', 'tokens-extra.json', 'scenes']
+GALLERY_ASSET_ITEMS = ['media-catalog.json', 'media-fallback.json']
 
 
 def _ignore_junk(_dir, names):
@@ -147,8 +148,12 @@ def install_to(
 
     dest_assets = dest_skill_dir / 'assets'
     dest_assets.mkdir(parents=True, exist_ok=True)
-    for item in ASSET_ITEMS:
-        src = source_root / 'assets' / item
+    source_assets = source_root / 'assets'
+    media_items = GALLERY_ASSET_ITEMS if all((source_assets / item).is_file() for item in GALLERY_ASSET_ITEMS) else [
+        'fresh-media-pack.json'
+    ]
+    for item in ASSET_ITEMS + media_items:
+        src = source_assets / item
         if not src.exists():
             continue
         if src.is_dir():

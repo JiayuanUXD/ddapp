@@ -188,7 +188,7 @@ class TestScaffoldAndScenes(unittest.TestCase):
         self.assertEqual(len(scenes), 12)
         with tempfile.TemporaryDirectory() as tmp:
             for sid, meta in scenes.items():
-                path = np.scaffold(f'test-{sid}', None, tmp, scene=sid)
+                path = np.scaffold(f'test-{sid}', None, tmp, scene=sid, offline=True)
                 result = vp.validate_file(path)
                 self.assertEqual(result.errors, [], f'Scene {sid} failed validation: {result.errors}')
                 self.assertTrue(result.passed)
@@ -202,11 +202,10 @@ class TestScaffoldAndScenes(unittest.TestCase):
 
     def test_scene_injects_only_referenced_webp_media(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = np.scaffold('media-test', '媒体注入测试', tmp, scene='promo-venue')
-            content = path.read_text(encoding='utf-8')
-            self.assertIn('data:image/webp;base64,', content)
-            self.assertIn('"strawberry"', content)
-            self.assertNotIn('"grouper"', content)
+            path = np.scaffold('media-test', '媒体注入测试', tmp, scene='home', offline=True)
+            bundle = json.loads(np.MEDIA_SLOT_RE.search(path.read_text(encoding='utf-8'))[1])
+            self.assertTrue(bundle['cat-veg'].startswith('data:image/webp;base64,'))
+            self.assertNotIn('recipe-beef', bundle)
 
     def test_cli_list_scenes(self):
         res = subprocess.run([sys.executable, str(SCRIPTS_DIR / 'new_prototype.py'), '--list-scenes'],
@@ -227,7 +226,9 @@ class TestScaffoldAndScenes(unittest.TestCase):
             self.assertTrue((dest / 'skill.json').exists())
             self.assertTrue((dest / '.ddapp-meta.json').exists())
             self.assertTrue((dest / 'assets' / 'prototype-shell.html').exists())
-            self.assertTrue((dest / 'assets' / 'fresh-media-pack.json').exists())
+            self.assertFalse((dest / 'assets' / 'fresh-media-pack.json').exists())
+            self.assertTrue((dest / 'assets' / 'media-catalog.json').exists())
+            self.assertTrue((dest / 'assets' / 'media-fallback.json').exists())
             self.assertTrue((dest / 'assets' / 'tokens-extra.json').exists())
             self.assertTrue((dest / 'assets' / 'scenes' / 'manifest.json').exists())
             self.assertFalse((dest / 'assets' / '商品图素材').exists())

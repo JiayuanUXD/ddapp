@@ -2,7 +2,7 @@
 name: ddapp
 description: Use when the user wants a standalone single-file HTML high-fidelity mobile app prototype, interactive demo, or UI mockup for instant fresh grocery / O2O retail (叮咚买菜、生鲜电商、即时零售、前置仓到家、买菜 App) or general mobile commerce flows—with no repo checkout needed. Trigger on mobile App design & prototyping requests (高保真原型、交互原型、App 页面、移动端 UI、单文件 HTML、可交互 demo、评审稿、mockup、深色/暗黑模式、半屏弹窗/Bottom Sheet、吸底栏、双列瀑布流、金刚区、SKU 规格弹窗、多状态切换) and instant fresh e-commerce scenarios (生鲜首页、时令/大促会场、秒杀、分类导购、搜索浮层与结果页、商详页、购物车/加购/凑单、我常买/复购、结算提单/配送时段预约、订单履约与骑手轨迹、绿卡会员/省钱月卡、个人中心/领券/优惠券、菜谱/一键买齐食材/AI 饮食管家，以及果蔬、肉禽蛋、水产海鲜、乳品烘焙、快手菜等品类活动). Example prompts: "帮我搭个…原型，能发给同事看", "画一个生鲜秒杀会场/商详/凑单购物车/提单页高保真 demo", "根据这段 PRD 出移动端交互原型，双击就能打开". 产出物是零依赖自包含 .html 文件；若需修改特定业务仓库内的页面配置（如 page.json）或走项目工程构建流程，不要用本技能。
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # ddapp · 叮咚移动端高保真原型生成技能
@@ -23,6 +23,7 @@ metadata:
 
 - `assets/prototype-shell.html`：**单文件高保真原型公共底座**（含完整 CSS 变量、工具类、iPhone 16 Pro 可开关真机外壳、默认 390px 视口、顶部状态 Tab / 主题图标 / 真机框 / 楼层轮廓 / 一键截图工具栏、`window.DDMC` 运行时辅助函数）。**严禁全文读取本文件**，始终通过 `scripts/new_prototype.py` 复制生成。
 - `assets/scenes/`：**1:1 黄金场景设计稿库**（基于 Figma `App全链路页面` 收敛，由 `manifest.json` 索引，每个 `.js` 仅 200~350 行三段式业务代码）。命中既有场景时**优先用 `--scene <id>` 直接克隆，再做差量修改**，最大程度还原设计稿。
+- `assets/media-catalog.json` 与 `assets/media-fallback.json` 提供 61 项素材的图库索引和 6 张随包图（蔬菜、肉禽蛋、水产、水果及两张首页横幅）。其余类目自带离线 SVG，操作图标沿用底座 SVG。
 - `references/01-design-tokens.md`：语义颜色、字号排版类、间距白名单（`0/1/2/3/4/6/8/9/12/16/18/24/32px`）、圆角阶梯（`3/6/8/12/18/full`）与暗黑模式 5 条铁律。
 - `references/02-ui-and-biz-specs.md`：`window.DDMC` 内置 API 速查（含 `productImage` / `sceneBanner` / `stepper` / `tabBar`），以及按钮、搜索栏、价格、加购车按钮、商品卡、优惠券、吸底栏、半屏浮层的标准 HTML 代码片段。
 - `references/03-block-and-page-patterns.md`：三大页面骨架（一级页 / 二级页 / 半屏浮层）与高频业务场景的楼层搭配蓝图、新楼层创作规范。
@@ -62,7 +63,8 @@ metadata:
    - **换主题/换商品/改门槛**：优先只改第 1 段 `SCENE_CONFIG` 与商品数组，保留第 3 段设计稿楼层 DOM 零走样；
    - **新增/调整模块**：在第 3 段新增或编辑独立 `renderBlockXxx()` 函数（根节点加 `data-ddmc-block="<BlockName>"`）；
    - **所有价格**用 `DDMC.price(value, opts)`，**所有加购按钮**用 `DDMC.cartButton(opts)`，**电商富商卡/活动条/绿卡大卡/粉红神券条**优先直接调用 `DDMC.richProductCard`、`DDMC.promoStrip`、`DDMC.vipBannerCard`、`DDMC.couponBelt`（勿手拼简陋 HTML）；
-   - **所有生鲜商品/金刚位/氛围头图/头像**必须用 `DDMC.media(key, fallbackOpts)`（已内置 61 张官方压缩素材，含 `cat-veg`~`cat-clean` 12 类透明去背图标、`home-hero`、`home-outing-banner`、`home-tab-1`~`5`、`user-avatar` 等），**严禁在金刚位或分类顶栏用灰方块 + 裸 Emoji 敷衍**；若使用自定义本地图，交付前跑 `python3 <本技能目录>/scripts/inline_images.py <原型.html>` 一键压缩内联；
+   - **生鲜商品、类目图、氛围头图和头像**优先使用 `DDMC.media('素材键', fallbackOpts)`。可用键见 `assets/media-catalog.json`。脚手架从索引配置的腾讯云 COS 图库按引用取图并内联，已有图片通过缓存复用。`DDAPP_MEDIA_BASE_URL` 可覆盖图库地址。商品图统一用 1:1 白底、柔光、主体完整居中的图片，需还原 SKU 时使用对应实拍。类目图优先使用图库透明图，缺图时使用底座自带的 SVG。
+   - **增删或替换了素材键**时，运行 `python3 "<本技能目录>/scripts/new_prototype.py" --refresh-media "<原型.html>"`，再运行交付校验。断网生成时用 `--offline-media` 复用随包图、已有缓存和 SVG。自定义本地图可用 `python3 "<本技能目录>/scripts/inline_images.py" "<原型.html>"` 内联。
    - **一级页信息密度红线**：首页/分类/购物车/我的页默认态必须内容饱满，严禁下半屏出现大面积留白（例如购物车默认勾选商品展示真实合计与换购泳道；分类页左侧不少于 8 个类目且右侧含推荐搭配；我的页完整展示 3 合 1 绿卡大卡、神券横条与双行服务宫格）；
    - **半屏弹窗**写在 `#app-sheets` 中，通过 `DDMC.openSheet('<id>')` / `DDMC.closeSheet()` 控制。
 3. 写完后按第 4 步运行校验器。
@@ -92,6 +94,6 @@ metadata:
 | “我直接手写一个普通 HTML + Tailwind CDN 吧” | **禁止**。必须基于 `assets/prototype-shell.html` 生成，否则会丢失 `DdmcSans` 价格字体、26 个原生图标、iPhone 16 Pro 外壳、NightDim 夜间蒙层与全部叮咚语义变量。 |
 | “价格直接写 `<span>¥19.90</span>` 就行” | **禁止**。叮咚价格有严格的字号配比与小数点拆分规则，必须调用 `DDMC.price('19.9', { size: 'card', unit: '/份' })`。 |
 | “卡片背景写 `background: #fff`，文字写 `#333`” | **禁止**。写死白底黑字会导致切到「深色」模式时变成刺眼白块。卡片一律用 `.bg-card`，页面底用 `.bg-page`，文字用 `.text-primary` / `.text-secondary` / `.text-tertiary`。 |
-| “商品图先写个 Unsplash 链接，回头再换” | **禁止**。原型要断网可看：图片一律内联 SVG 占位（`data:image/svg+xml;charset=utf-8,` + `encodeURIComponent`，写法见 `references/02` 商品卡示例）；用户给的产品图压到单张 500KB 内再转 Base64 内联。 |
+| “商品图先写个 Unsplash 链接，回头再换” | **交付前内联**。图库图片由脚手架生成时取用，自定义图片用内联工具处理。图库缺图可使用 SVG 占位，确保接收者用一个 HTML 就能查看。 |
 | “点击按钮弹个 `DDMC.toast('操作成功')` 就算有交互了” | **禁止只弹 Toast**。点击加购必须让购物车数量 `+1`；点击领券必须把按钮变成“已领取/去使用”；点击促销行/明细必须拉起真实的 `Sheet` 半屏面板。 |
 | “间距随便写 `15px`、`22px`，圆角写 `10px`” | **禁止**。间距只允许白名单 `0/1/2/3/4/6/8/9/12/16/18/24/32px`（微间距 1~6、紧凑 3/6/9/12、楼层 8/9、容器 16/18/24/32）；圆角只允许 `3/6/8/12/18px` 与 `rounded-full`：小标签 3、中控件 6/8、大卡片 12、半屏/弹窗 18。 |

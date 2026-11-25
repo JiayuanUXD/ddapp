@@ -1789,10 +1789,73 @@
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
 
-      /** 10b. 读取按需注入的真实生鲜商品图（未命中时优雅回退到 productImage SVG） */
+      const categoryArt = {
+        'cat-veg': `<path fill="#2BA961" d="M20 36C9 36 7 27 8 20c8 0 14 4 16 10C21 20 27 10 40 9c1 14-4 23-14 26l-1 6h-4z"/>
+          <path d="M24 34 34 17M23 34l-9-8" fill="none" stroke="#C7F2B5" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-meat': `<path fill="#D65A58" d="M10 30c0-7 6-10 11-14 5-4 7-7 12-7 6 0 9 5 9 11 0 10-8 18-18 19-8 1-14-3-14-9Z"/>
+          <path d="M16 30c0-5 5-7 9-10 3-2 5-6 8-6 4 0 5 4 5 7 0 7-7 13-14 13-4 0-7-1-8-4Z" fill="none" stroke="#FFC2A7" stroke-width="2"/>
+          <path d="M25 27l7-5" stroke="#FFC2A7" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-seafood': `<path fill="#599DB5" d="M33 20l9-6v20l-9-6C26 40 12 36 6 24c6-12 20-16 27-4Z"/>
+          <path d="M24 18c3 4 3 8 0 12" fill="none" stroke="#C8F1F5" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="23" r="2" fill="#204F69"/>`,
+        'cat-fruit': `<circle cx="24" cy="27" r="13" fill="#F69C3C"/>
+          <path fill="#369661" d="M24 15c0-6 5-9 12-8-1 6-5 9-12 8Z"/>
+          <path d="M16 25c1-4 3-6 7-7" fill="none" stroke="#FFD595" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-dairy': `<path fill="#70A9CF" d="M12 19l6-10h14l5 10v20H12z"/>
+          <path fill="#C6E8F5" d="M18 9h14l-5 10H12zM27 19l5-10 5 10v20H27z"/>
+          <path fill="#F6FCFD" d="M12 22h15v9H12z"/>`,
+        'cat-deli': `<path d="M30 21l8-8c-2-3 2-6 4-2 3 1 2 6-2 5l-8 8Z" fill="#F6D59C"/>
+          <path d="M34 23c0 6-6 15-13 17-6 2-12-2-13-8-1-7 6-15 14-16 5-1 12 2 12 7Z" fill="#BF7643"/>
+          <path d="M13 31c0-4 4-8 8-9" fill="none" stroke="#EBAA6F" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-quick': `<rect x="8" y="14" width="32" height="24" rx="5" fill="#DD8A48"/>
+          <rect x="11" y="17" width="26" height="16" rx="3" fill="#FFE7BB"/>
+          <path d="M21 17v16" stroke="#DD8A48" stroke-width="2"/><circle cx="16" cy="24" r="3" fill="#70A958"/>
+          <path d="M26 22h7m-7 5h7" stroke="#DB7753" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-grain': `<path d="M16 39 33 10" stroke="#8C663A" stroke-width="2" stroke-linecap="round"/>
+          <path fill="#D7A451" d="M30 15c-5 0-7-4-4-9 5 2 6 5 4 9ZM28 21c0-5 5-8 10-6-1 6-5 8-10 6ZM24 27c-5 0-8-5-5-10 5 2 7 6 5 10ZM21 31c1-5 6-7 11-5-2 5-6 7-11 5ZM18 35c-5 0-8-4-6-9 6 1 8 4 6 9Z"/>`,
+        'cat-drink': `<rect x="19" y="8" width="10" height="5" rx="2" fill="#408E64"/>
+          <path d="M20 12h8v5c0 2 6 3 6 8v11a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V25c0-5 6-6 6-8Z" fill="#75BE89"/>
+          <path fill="#E6F6C6" d="M14 25h20v8H14z"/>`,
+        'cat-hotpot': `<path d="M18 9c-7 5 5 7-2 12M28 9c-7 5 5 7-2 12" fill="none" stroke="#E7A47D" stroke-width="2" stroke-linecap="round"/>
+          <path d="M8 26h32l-4 9a5 5 0 0 1-5 4H17a5 5 0 0 1-5-4Z" fill="#D65A4C"/>
+          <path d="M6 26h36" stroke="#AD4134" stroke-width="3" stroke-linecap="round"/>`,
+        'cat-frozen': `<path d="M24 9v30M11 16l26 16m0-16L11 32M20 11l4 4 4-4m-8 26 4-4 4 4M10 21l6-2-1-6m18 22-1-6 6-2m0-6-6-2 1-6M15 35l1-6-6-2" fill="none" stroke="#619BCC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        'cat-clean': `<path fill="#6CB4A9" d="M21 13h7v8l7 8v9a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3v-9l8-8Z"/>
+          <path fill="none" stroke="#397F76" stroke-width="3" stroke-linecap="round" d="M25 14V9h9M13 15h-4M13 10l-3-2"/>
+          <path fill="#CAF0E4" d="M13 30h22v6H13z"/>`,
+        generic: `<path d="m17 23 7-12 7 12" fill="none" stroke="#3C9B67" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M9 22h30l-4 14a3 3 0 0 1-3 2H16a3 3 0 0 1-3-2Z" fill="#81CBA1"/>
+          <path d="M20 27v6m8-6v6" stroke="#E4F8EE" stroke-width="2" stroke-linecap="round"/>`
+      };
+
+      // 与 media-catalog.json 的分类别名对应，供离线原型使用。
+      const categoryAliases = {
+        '蔬菜豆制品图标': 'cat-veg',
+        '肉禽蛋图标': 'cat-meat',
+        '水产海鲜图标': 'cat-seafood',
+        '水果鲜花图标': 'cat-fruit',
+        '乳品烘焙图标': 'cat-dairy',
+        '熟食卤味图标': 'cat-deli',
+        '快手菜图标': 'cat-quick',
+        '粮油调味图标': 'cat-grain',
+        '酒水饮料图标': 'cat-drink',
+        '火锅到家图标': 'cat-hotpot',
+        '速食冻品图标': 'cat-frozen',
+        '个护清洁图标': 'cat-clean'
+      };
+
+      /** 10b. 优先使用注入的图片，分类缺图时使用内联矢量图。 */
       function media(key, fallbackOpts = {}) {
         if (window.DDMC_MEDIA && window.DDMC_MEDIA[key]) {
           return window.DDMC_MEDIA[key];
+        }
+        const categoryKey = typeof key === 'string' && Object.hasOwn(categoryAliases, key)
+          ? categoryAliases[key]
+          : key;
+        if (typeof categoryKey === 'string' && categoryKey.startsWith('cat-')) {
+          if (window.DDMC_MEDIA?.[categoryKey]) return window.DDMC_MEDIA[categoryKey];
+          const art = categoryArt[categoryKey] || categoryArt.generic;
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${art}</svg>`;
+          return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         }
         return productImage(fallbackOpts);
       }

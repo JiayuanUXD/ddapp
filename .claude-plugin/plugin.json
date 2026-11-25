@@ -1,7 +1,7 @@
 {
   "name": "ddapp",
-  "description": "ddapp · 叮咚移动端高保真单文件 HTML 原型生成器：内置 12 大 Figma 全链路黄金场景母版、完整浅/暗黑设计变量、DdmcSans 价格字体、离线生鲜实拍图包、交付校验器与一键更新机制。",
-  "version": "1.3.0",
+  "description": "ddapp · 叮咚移动端高保真单文件 HTML 原型生成器。内置 12 个业务场景、深浅主题、DdmcSans 价格字体和离线兜底素材，支持从图库按需取图与内联。",
+  "version": "1.4.0",
   "repository": "https://git.ddxq.mobi/liujiayuan/ddapp",
   "keywords": [
     "ddapp",
