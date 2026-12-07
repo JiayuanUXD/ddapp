@@ -1,6 +1,6 @@
     // =========================================================================
-    // 场景母版：search-result（搜索结果页 · 双列/单列切换 + 四维排序快筛）
-    // 对应 Figma：搜索-结果页/双列商卡 (25708:91092) / 搜索-结果页/单列商卡 (25708:91178)
+    // 场景母版：search-result（搜索结果页 · 双列/单列切换 + 混排榜单促销卡 + 四维排序快筛）
+    // 对应 Figma：搜索-结果页/双列商卡 (25708:91092) / 单列商卡 (25708:91178) & ddmc-ds search
     // 三段式结构：1. 数据配置区 → 2. 状态机与交互区 → 3. 独立楼层渲染区
     // =========================================================================
 
@@ -18,7 +18,23 @@
         { key: 'default', label: '综合' },
         { key: 'sales', label: '销量' },
         { key: 'price', label: '价格' }
-      ]
+      ],
+      rankingCard: {
+        type: '人气榜',
+        title: '低温酸奶热卖榜',
+        subtitle: '2.1万人已回购',
+        items: [
+          { rank: '1', name: '简爱0%蔗糖', price: '15.9', image: DDMC.media('yogurt', { glyph: '🥛', tone: 'blue' }) },
+          { rank: '2', name: '丹东红颜草莓', price: '19.9', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
+          { rank: '3', name: '云南高山蓝莓', price: '14.8', image: DDMC.media('blueberry', { glyph: '🫐', tone: 'purple' }) }
+        ]
+      },
+      promoCard: {
+        tag: '换购专场',
+        title: '乳品满39享超值换购',
+        desc: '黄油可颂/鲜鸡蛋 最低¥6.9带走',
+        cta: '去凑单'
+      }
     };
 
     const SEARCH_PRODUCTS = [
@@ -33,6 +49,7 @@
     // 【第 2 段：状态机与交互事件区】
     let state = {
       layout: 'waterfall', // 'waterfall' | 'list'
+      mixedCards: false,   // 混排榜单卡 + 促销卡（对齐 ddmc-ds mixed-grid）
       sortBy: 'default',   // 'default' | 'sales' | 'priceAsc' | 'priceDesc'
       activeTag: 'all',
       promoOnly: false,
@@ -43,13 +60,15 @@
     function resetByStateName(stateName) {
       DDMC.closeSheet();
       if (stateName === 'waterfall') {
-        state = { layout: 'waterfall', sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1 } };
+        state = { layout: 'waterfall', mixedCards: false, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1 } };
+      } else if (stateName === 'mixedGrid') {
+        state = { layout: 'waterfall', mixedCards: true, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1 } };
       } else if (stateName === 'list') {
-        state = { layout: 'list', sortBy: 'sales', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1, s4: 1 } };
+        state = { layout: 'list', mixedCards: false, sortBy: 'sales', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1, s4: 1 } };
       } else if (stateName === 'filterSheet') {
-        state = { layout: 'waterfall', sortBy: 'priceAsc', activeTag: 'zeroSugar', promoOnly: true, emptyMode: false, cart: { s1: 1 } };
+        state = { layout: 'waterfall', mixedCards: false, sortBy: 'priceAsc', activeTag: 'zeroSugar', promoOnly: true, emptyMode: false, cart: { s1: 1 } };
       } else if (stateName === 'empty') {
-        state = { layout: 'waterfall', sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: true, cart: {} };
+        state = { layout: 'waterfall', mixedCards: false, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: true, cart: {} };
       }
     }
 
@@ -201,9 +220,58 @@
           '</div>'
         );
       }
+      if (state.mixedCards) {
+        const first = items[0] ? renderWaterfallCard(items[0]) : '';
+        const rest = items.slice(1).map(renderWaterfallCard).join('');
+        return (
+          '<div data-ddmc-block="ProductWaterfall" class="p-9 flex flex-col gap-9">' +
+            '<div class="rounded-card p-12 flex items-center justify-between gap-9" style="background:var(--search-promotion-card-exchange-bg);border:0.5px solid var(--color-status-error-border);">' +
+              '<div class="flex flex-col gap-3 min-w-0">' +
+                '<div class="flex items-center gap-4">' +
+                  '<span class="px-4 py-2 rounded-3 type-header-10 text-inverse" style="background:var(--color-price-default);">' + SCENE_CONFIG.promoCard.tag + '</span>' +
+                  '<span class="type-header-14 text-primary truncate">' + SCENE_CONFIG.promoCard.title + '</span>' +
+                '</div>' +
+                '<span class="type-standard-11 text-secondary truncate">' + SCENE_CONFIG.promoCard.desc + '</span>' +
+              '</div>' +
+              '<button type="button" onclick="handleTogglePromo()" class="ddmc-btn ddmc-btn--danger ddmc-btn--medium shrink-0">' + SCENE_CONFIG.promoCard.cta + '</button>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-9">' +
+              first +
+              renderSearchRankingCard() +
+              rest +
+            '</div>' +
+          '</div>'
+        );
+      }
       return (
         '<div data-ddmc-block="ProductWaterfall" class="p-9 grid grid-cols-2 gap-9">' +
           items.map(renderWaterfallCard).join('') +
+        '</div>'
+      );
+    }
+
+    function renderSearchRankingCard() {
+      const rc = SCENE_CONFIG.rankingCard;
+      return (
+        '<div class="rounded-card p-9 flex flex-col justify-between gap-8" style="background:var(--search-content-ranking-background);border:0.5px solid var(--color-border-default);">' +
+          '<div class="flex flex-col gap-3">' +
+            '<span class="inline-flex self-start px-4 py-2 rounded-3 type-header-10 text-member-gold" style="background:var(--product-card-rank-tag-bg);">' + rc.type + '</span>' +
+            '<span class="type-header-14 text-primary">' + rc.title + '</span>' +
+            '<span class="type-standard-11 text-tertiary">' + rc.subtitle + '</span>' +
+          '</div>' +
+          '<div class="flex flex-col gap-6">' +
+            rc.items.map(it => (
+              '<div class="flex items-center gap-6 bg-card rounded-6 p-4">' +
+                '<span class="type-header-11 text-member-gold shrink-0">TOP' + it.rank + '</span>' +
+                '<img src="' + it.image + '" alt="" class="rounded-4 object-cover shrink-0" style="width:32px;height:32px;" />' +
+                '<div class="flex flex-col min-w-0 flex-1">' +
+                  '<span class="type-standard-11 text-primary truncate">' + it.name + '</span>' +
+                  DDMC.price(it.price, { size: 'compact' }) +
+                '</div>' +
+              '</div>'
+            )).join('') +
+          '</div>' +
+          '<button type="button" onclick="handleSortClick(\'sales\')" class="ddmc-btn ddmc-btn--secondary ddmc-btn--medium ddmc-btn--full">看完整榜单</button>' +
         '</div>'
       );
     }
@@ -247,8 +315,8 @@
                 '</div>' +
               '</div>' +
               '<div class="flex items-center gap-12 pt-8 border-t">' +
-                '<button type="button" onclick="handleApplyFilterSheet(\'all\', false)" class="ddmc-btn ddmc-btn--neutral ddmc-btn--xlarge flex-1">重置</button>' +
-                '<button type="button" onclick="DDMC.closeSheet()" class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge flex-1">查看 ' + getFilteredProducts().length + ' 件商品</button>' +
+                '<button type="button" onclick="handleApplyFilterSheet(\'all\', false)" class="ddmc-btn ddmc-btn--neutral ddmc-btn--xxlarge flex-1">重置</button>' +
+                '<button type="button" onclick="DDMC.closeSheet()" class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge flex-1">查看 ' + getFilteredProducts().length + ' 件商品</button>' +
               '</div>' +
             '</div>' +
             DDMC.homeIndicator('bg-card') +
@@ -281,6 +349,7 @@
     DDMC.setupPrototype({
       states: {
         waterfall:   { label: '双列瀑布流商卡态' },
+        mixedGrid:   { label: '混排榜单促销态' },
         list:        { label: '单列商卡销量排序态' },
         filterSheet: { label: '筛选半屏面板展开态' },
         empty:       { label: '无结果兜底推荐态' }

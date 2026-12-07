@@ -75,11 +75,25 @@ class TestValidator(unittest.TestCase):
         self.assertTrue(any('图标' in e and 'NonExistentIcon' in e for e in result.errors))
 
     def test_unknown_utility_class_flagged(self):
-        content = inject(self.demo, 'const _bad = \'<div class="gap-10 p-15 type-header-15">x</div>\';')
+        content = inject(self.demo, 'const _bad = \'<div class="gap-10 p-15 type-header-15 ddmc-btn--huge">x</div>\';')
         result = vp.validate_content(content, 'bad.html')
         self.assertTrue(any('类名' in e and '.gap-10' in e for e in result.errors))
         self.assertTrue(any('类名' in e and '.p-15' in e for e in result.errors))
         self.assertTrue(any('类名' in e and '.type-header-15' in e for e in result.errors))
+        self.assertTrue(any('类名' in e and '.ddmc-btn--huge' in e for e in result.errors))
+
+    def test_solid_xxlarge_button_allowed_and_dup_singleton_warns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = np.scaffold('btn-check', '按钮校验', tmp, scene='coupons', offline=True)
+            base = path.read_text(encoding='utf-8')
+        content = inject(
+            base,
+            'const _okBtn = \'<button class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge">保存</button>\';'
+            'function _dup(el){ el.innerHTML = \'<div data-ddmc-block="DemoHeader">1</div><div data-ddmc-block="DemoHeader">2</div>\'; }'
+        )
+        result = vp.validate_content(content, 'warn.html')
+        self.assertEqual(result.errors, [])
+        self.assertTrue(any('重复出现' in w and 'DemoHeader' in w for w in result.warnings))
 
     def test_missing_image_dim_on_header_backdrop_flagged(self):
         content = self.demo.replace('ddmc-image-dim', 'ddmc-no-dim')
@@ -185,7 +199,7 @@ class TestScaffoldAndScenes(unittest.TestCase):
 
     def test_all_registered_scenes_scaffold_and_pass_validation(self):
         scenes = np.load_scenes()
-        self.assertEqual(len(scenes), 12)
+        self.assertEqual(len(scenes), 19)
         with tempfile.TemporaryDirectory() as tmp:
             for sid, meta in scenes.items():
                 path = np.scaffold(f'test-{sid}', None, tmp, scene=sid, offline=True)
@@ -196,8 +210,9 @@ class TestScaffoldAndScenes(unittest.TestCase):
                 self.assertIn(f'<title>{meta["title"]}</title>', content)
 
     def test_extra_tokens_injected_on_demand(self):
-        css = np._build_extra_tokens_css('const s = "height:var(--ad-slot-height)";')
+        css = np._build_extra_tokens_css('const s = "height:var(--ad-slot-height);background:var(--search-content-ranking-background)";')
         self.assertIn('--ad-slot-height:', css)
+        self.assertIn('--search-content-ranking-background:', css)
         self.assertEqual(np._build_extra_tokens_css('const s = "color:var(--color-brand-default)";'), '')
 
     def test_scene_injects_only_referenced_webp_media(self):

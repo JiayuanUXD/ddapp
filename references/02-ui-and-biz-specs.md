@@ -12,7 +12,7 @@
 |---|---|
 | `DDMC.icon(name, size, className)` | 渲染内置矢量图标。常用 `name`：`'Left 2'`, `'Right 2'`, `'Down 2'`, `'Up 2'`, `'Close'`, `'Sheet Close'`, `'Cart'`, `'Share'`, `'Star'`, `'Scanner'`, `'Search'`, `'Location'`, `'locate'`, `'Headphones'`, `'Check 1'`, `'Check 2'`, `'circle-Check'`, `'circle-Close'`, `'Bell'`, `'Settings'`, `'Filter'`, `'Refresh'`, `'Plus'`, `'Minus'`, `'More'`, `'Trash'`, `'Play'`, `'Clock'`, `'Fire'`, `'Home'`, `'Category'`, `'Recipe'`, `'User'`；`size` 支持 `12 / 16 / 24 / 32`。 |
 | `DDMC.statusBar(theme, time)` | 渲染 59px 高 iOS 状态栏。`theme`: `'dark'`（浅色白底页头用深色字，夜间自动变白字）或 `'light'`（彩色/深色头图上固定白字）。 |
-| `DDMC.navBar(opts)` | 渲染 44px 高二级页导航栏。`opts`: `{ appearance: 'standard' \| 'immersive', title, leftAction: 'back' \| 'close' \| 'none', onBackAttr, showCart, cartCount, onCartAttr, showShare, onShareAttr, showService, rightText, onRightTextAttr }`。 |
+| `DDMC.navBar(opts)` | 渲染 44px 高二级页导航栏（已对齐 `ddmc-ds` 设计稿：32×32 点击帧、图标距屏幕边 13px、右侧图标间距 20px、左侧 `hit-area-min-e` / 右侧 `hit-area-min-y`）。`opts`: `{ appearance: 'standard' \| 'immersive', title, leftAction: 'back' \| 'close' \| 'none', onBackAttr, showCart, cartCount, onCartAttr, showShare, onShareAttr, showService, rightText, onRightTextAttr }`。 |
 | `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。 |
 | `DDMC.price(value, opts)` | 渲染叮咚专属拆分价格（`DdmcSans` 字体）。`opts`: `{ size: 'detail' \| 'card' \| 'compact' \| 'cart', tone: 'default' \| 'member', unit: '/份', originalPrice: '29.9', prefix: '预估到手', memberPrice: '16.8' }`。 |
 | `DDMC.cartButton(opts)` | 渲染商品卡右下角超椭圆绿底加购按钮。`opts`: `{ size: 'large'(26) \| 'medium'(22) \| 'small'(18), count: 0, outOfStock: false, disabled: false, onClickAttr: 'onclick="..."' }`。 |
@@ -42,11 +42,16 @@
 ## 二、 核心业务组件标准 HTML 写法
 
 ### 1. 通用按钮（Button）
-- **4 种尺寸**：`ddmc-btn--xlarge`（42px 高，底部主操作栏专用）、`ddmc-btn--large`（30px 高）、`ddmc-btn--medium`（24px 高）、`ddmc-btn--small`（20px 高）。
-- **4 种变体**：`ddmc-btn--primary`（品牌绿渐变主按钮）、`ddmc-btn--secondary`（绿框白底）、`ddmc-btn--neutral`（灰框白底）、`ddmc-btn--danger`（红渐变抢购/支付按钮）。
+- **5 种尺寸**：`ddmc-btn--xxlarge`（44px 高，**半屏面板/弹层底部确认按钮专用**，通常配 `solid`）、`ddmc-btn--xlarge`（42px 高，页面底部固定操作栏专用，配 `primary` 或 `danger`）、`ddmc-btn--large`（30px 高）、`ddmc-btn--medium`（24px 高）、`ddmc-btn--small`（20px 高）。
+- **5 种变体**：`ddmc-btn--primary`（品牌绿渐变主操作）、`ddmc-btn--solid`（品牌纯色无渐变，用于半屏/弹层底部确认）、`ddmc-btn--secondary`（绿框白底）、`ddmc-btn--neutral`（灰框白底）、`ddmc-btn--danger`（红渐变抢购/支付按钮）。
 ```html
+<!-- 页面底部固定操作栏主按钮 -->
 <button type="button" class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge ddmc-btn--full" onclick="...">
   加入购物车
+</button>
+<!-- 半屏面板 / 弹层底部确认按钮 -->
+<button type="button" class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge ddmc-btn--full" onclick="...">
+  保存并使用
 </button>
 <button type="button" class="ddmc-btn ddmc-btn--neutral ddmc-btn--medium" onclick="...">
   查看详情

@@ -1,8 +1,8 @@
 {
   "name": "ddapp",
   "displayName": "ddapp · 叮咚移动端高保真原型技能包",
-  "description": "用一段文字需求生成可离线打开的叮咚移动端高保真交互 HTML。内置 12 个业务场景、深浅主题、DdmcSans 价格字体和离线兜底素材，支持从图库按需取图与内联。",
-  "version": "1.4.0",
+  "description": "用一段文字需求生成可离线打开的叮咚移动端高保真交互 HTML。内置 19 个全链路业务场景、深浅主题、DdmcSans 价格字体和离线兜底素材，支持从图库按需取图与内联。",
+  "version": "1.5.0",
   "repository": "https://git.ddxq.mobi/liujiayuan/ddapp",
   "license": "MIT",
   "keywords": [

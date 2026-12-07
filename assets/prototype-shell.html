@@ -741,6 +741,24 @@
       height: max(100%, var(--size-touch-min));
       transform: translateY(-50%);
     }
+    .hit-area-min-e::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: max(100%, var(--size-touch-min));
+      height: max(100%, var(--size-touch-min));
+      transform: translateY(-50%);
+    }
+    .hit-area-min-s::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: max(100%, var(--size-touch-min));
+      height: max(100%, var(--size-touch-min));
+      transform: translateY(-50%);
+    }
 
     /* ==========================================================================
      * 5. 查看器顶部工具栏 + iPhone 16 Pro 手机外壳 + 页面容器
@@ -1001,9 +1019,11 @@
     .ddmc-btn:active { opacity: var(--opacity-pressed); }
     .ddmc-btn[disabled] { pointer-events: none; opacity: var(--opacity-disabled); }
     .ddmc-btn--primary { background-image: var(--gradient-brand); color: var(--color-text-inverse); }
+    .ddmc-btn--solid { background-color: var(--color-bg-brand); color: var(--color-text-inverse); }
     .ddmc-btn--secondary { background: transparent; color: var(--color-brand-default); box-shadow: inset 0 0 0 0.5px var(--color-brand-default); }
     .ddmc-btn--neutral { background: transparent; color: var(--color-text-primary); box-shadow: inset 0 0 0 0.5px var(--button-neutral-border); }
     .ddmc-btn--danger { background-image: var(--button-danger-gradient-bg); color: var(--color-text-inverse); }
+    .ddmc-btn--xxlarge { height: var(--size-44); padding: 0 var(--space-16); gap: var(--space-4); font: var(--text-header-16); }
     .ddmc-btn--xlarge { height: var(--size-42); padding: var(--space-12) var(--space-24); gap: var(--space-6); font: var(--text-header-16); }
     .ddmc-btn--large { height: var(--size-30); padding: var(--space-6) var(--space-12); gap: var(--space-3); font: var(--text-header-14); }
     .ddmc-btn--medium { height: var(--size-24); padding: var(--space-5) var(--space-9); gap: var(--space-3); font: var(--button-label-md); }
@@ -1350,7 +1370,7 @@
         const leftIcon = leftAction === 'close' ? 'Close' : 'Left 2';
         const leftTag = onBackAttr ? 'button type="button"' : 'span';
         const leftHtml = leftAction !== 'none'
-          ? '<' + leftTag + ' ' + onBackAttr + ' class="relative flex hit-area-min" aria-label="' + (leftAction === 'close' ? '关闭' : '返回') + '">' + icon(leftIcon, 24, iconCls) + '</' + leftTag.split(' ')[0] + '>'
+          ? '<' + leftTag + ' ' + onBackAttr + ' class="relative flex p-4 hit-area-min-e" aria-label="' + (leftAction === 'close' ? '关闭' : '返回') + '">' + icon(leftIcon, 24, iconCls) + '</' + leftTag.split(' ')[0] + '>'
           : '';
 
         let rightHtml = '';
@@ -1360,26 +1380,26 @@
         } else {
           if (showShare) {
             const sTag = onShareAttr ? 'button type="button"' : 'span';
-            rightHtml += '<' + sTag + ' ' + onShareAttr + ' class="relative flex hit-area-min-y" aria-label="分享">' + icon('Share', 24, iconCls) + '</' + sTag.split(' ')[0] + '>';
+            rightHtml += '<' + sTag + ' ' + onShareAttr + ' class="relative flex p-4 hit-area-min-y" aria-label="分享">' + icon('Share', 24, iconCls) + '</' + sTag.split(' ')[0] + '>';
           }
           if (showCart) {
             const cTag = onCartAttr ? 'button type="button"' : 'span';
-            const badgeHtml = cartCount > 0 ? '<span class="ddmc-badge absolute" style="top:-4px;right:-6px;">' + (cartCount > 99 ? '99+' : cartCount) + '</span>' : '';
-            rightHtml += '<' + cTag + ' ' + onCartAttr + ' class="relative flex hit-area-min-y" aria-label="购物车">' + icon('Cart', 24, iconCls) + badgeHtml + '</' + cTag.split(' ')[0] + '>';
+            const badgeHtml = cartCount > 0 ? '<span class="ddmc-badge absolute" style="top:0;right:0;">' + (cartCount > 99 ? '99+' : cartCount) + '</span>' : '';
+            rightHtml += '<' + cTag + ' ' + onCartAttr + ' class="relative flex p-4 hit-area-min-y" aria-label="购物车">' + icon('Cart', 24, iconCls) + badgeHtml + '</' + cTag.split(' ')[0] + '>';
           }
           if (showService) {
             const svTag = onServiceAttr ? 'button type="button"' : 'span';
-            rightHtml += '<' + svTag + ' ' + onServiceAttr + ' class="relative flex hit-area-min-y" aria-label="客服">' + icon('Headphones', 24, iconCls) + '</' + svTag.split(' ')[0] + '>';
+            rightHtml += '<' + svTag + ' ' + onServiceAttr + ' class="relative flex p-4 hit-area-min-y" aria-label="客服">' + icon('Headphones', 24, iconCls) + '</' + svTag.split(' ')[0] + '>';
           }
         }
 
         return (
           '<div class="flex w-full items-center justify-between shrink-0 ' + bgCls + '" style="min-height:var(--nav-bar-height);">' +
-            '<div class="flex shrink-0 items-center px-9 py-9" style="min-width:var(--nav-bar-side-width);">' + leftHtml + '</div>' +
+            '<div class="flex shrink-0 items-center px-9 py-6" style="min-width:var(--nav-bar-side-width);">' + leftHtml + '</div>' +
             '<div class="flex flex-1 items-center justify-center overflow-hidden">' +
               (title ? '<span class="type-header-16 truncate ' + textCls + '">' + title + '</span>' : '') +
             '</div>' +
-            '<div class="flex shrink-0 items-center justify-end gap-18 px-9 py-9" style="min-width:var(--nav-bar-side-width);">' + rightHtml + '</div>' +
+            '<div class="flex shrink-0 items-center justify-end gap-12 px-9 py-6" style="min-width:var(--nav-bar-side-width);">' + rightHtml + '</div>' +
           '</div>'
         );
       }

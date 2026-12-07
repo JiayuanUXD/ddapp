@@ -55,8 +55,11 @@ CLASS_ATTR_RE = re.compile(r'class\s*=\s*(["\'])(.*?)\1', re.S)
 CHECKED_CLASS_RE = re.compile(
     r'^(?:(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap)-\d+'
     r'|rounded-[a-z0-9-]+'
-    r'|type-(?:header|standard|paragraph|price|strike)-[a-z0-9-]+)$'
+    r'|type-(?:header|standard|paragraph|price|strike)-[a-z0-9-]+'
+    r'|ddmc-btn--[a-z0-9-]+)$'
 )
+SINGLETON_BLOCK_RE = re.compile(r'data-ddmc-block\s*=\s*["\']([A-Za-z0-9_-]*(?:Header|Footer|SettleBar|PayBar|ActionBar|TabBar|InputBar))["\']')
+INNER_HTML_RE = re.compile(r'\.innerHTML\s*=\s*(.*?);', re.S)
 ICON_DEF_RE = re.compile(r'"([^"\\]+)"\s*:\s*"<svg')
 ICON_CALL_RE = re.compile(r"""DDMC\.icon\(\s*(['"])([^'"]+)\1(?:\s*,\s*(\d+))?""")
 PX_RE = re.compile(r'(-?\d+(?:\.\d+)?)px')
@@ -204,6 +207,19 @@ def validate_content(content, label):
         blocks = app.count('data-ddmc-block')
         if blocks < 1:
             result.errors.append('[楼层] 未找到 data-ddmc-block 标记，每个业务区块根节点必须标注')
+
+        # 页面级设计检查（对齐 ddmc-ds design-checks.ts）：同一次 innerHTML 拼装内不重复放同名页头/页脚/操作栏
+        seen_dup_singletons = set()
+        for ih in INNER_HTML_RE.finditer(app):
+            expr = ih.group(1)
+            counts = {}
+            for bm in SINGLETON_BLOCK_RE.finditer(expr):
+                bname = bm.group(1)
+                counts[bname] = counts.get(bname, 0) + 1
+            for bname, cnt in counts.items():
+                if cnt > 1 and bname not in seen_dup_singletons:
+                    seen_dup_singletons.add(bname)
+                    result.warnings.append(f'[设计] 同一渲染片段内重复出现 {cnt} 次页头/页脚/操作栏楼层 {bname}，请确认是否误重复')
     elif not missing:
         result.errors.append('[母版] 未找到 <script id="prototype-app-script"> 业务脚本槽')
 

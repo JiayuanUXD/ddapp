@@ -20,7 +20,7 @@
 
 ## 这是什么
 
-`ddapp` 内置技能说明、共用原型底座和 12 个业务场景母版。命中已有场景时，Codex 先复用其页面结构和交互，再按需求调整商品、文案与楼层。 [技能说明](SKILL.md) · [原型底座](assets/prototype-shell.html) · [场景清单](assets/scenes/manifest.json)
+`ddapp` 内置技能说明、共用原型底座和 19 个业务场景母版。命中已有场景时，Codex 先复用其页面结构和交互，再按需求调整商品、文案与楼层。 [技能说明](SKILL.md) · [原型底座](assets/prototype-shell.html) · [场景清单](assets/scenes/manifest.json)
 
 ## 怎么安装
 
@@ -96,8 +96,8 @@ python3 <已安装技能目录>/scripts/update_skill.py
 | `SKILL.md` | `ddapp` 主手册：触发场景、5 步流程、自查清单、常见失误 |
 | `skill.json` | 技能包元信息（版本、关键词、支持的 19 个 AI 平台清单） |
 | `assets/prototype-shell.html` | **轻量公共底座**（约 106 KB）。含 317 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
-| `assets/tokens-extra.json` | **长尾 CSS 变量按需补注库**（420 个历史细分组件变量）。业务代码引用时由 `new_prototype.py` 自动按需注入，保持底座轻量 |
-| `assets/scenes/` | **1:1 黄金场景设计稿库**。按 Figma 全链路页面沉淀的 12 大高保真场景脚本（`home` / `promo-venue` / `category` / `search-overlay` / `search-result` / `product-detail` / `cart` / `checkout` / `order-detail` / `profile` / `vip-club` / `recipe-ai`） |
+| `assets/tokens-extra.json` | **长尾 CSS 变量按需补注库**（501 个浅色 / 95 个暗黑细分组件变量，与 `ddmc-ds` 同步）。业务代码引用时由 `new_prototype.py` 自动按需注入，保持底座轻量 |
+| `assets/scenes/` | **1:1 黄金场景设计稿库**。与 `ddmc-ds` 21 页全链路对齐沉淀的 19 大高保真场景脚本（`home` / `promo-venue` / `category` / `search-overlay` / `search-result` / `product-detail` / `product-reviews` / `cart` / `checkout` / `order-detail` / `order-list` / `profile` / `coupons` / `customer-service` / `message-center` / `address-select` / `vip-club` / `quality-love` / `recipe-ai`） |
 | `assets/media-catalog.json` / `assets/media-fallback.json` | 图库素材键、版本路径、校验值与 6 张随包兜底图 |
 | `assets/fresh-media-pack.json` | 源码仓库中的全量素材备份，可导出图库文件或用于本地生成 |
 | `demo-fresh-fruit-prototype.html` | 做完的完整示例（时令鲜果专场），不知道怎么写的先看它 |

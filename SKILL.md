@@ -2,7 +2,7 @@
 name: ddapp
 description: Use when the user wants a standalone single-file HTML high-fidelity mobile app prototype, interactive demo, or UI mockup for instant fresh grocery / O2O retail (叮咚买菜、生鲜电商、即时零售、前置仓到家、买菜 App) or general mobile commerce flows—with no repo checkout needed. Trigger on mobile App design & prototyping requests (高保真原型、交互原型、App 页面、移动端 UI、单文件 HTML、可交互 demo、评审稿、mockup、深色/暗黑模式、半屏弹窗/Bottom Sheet、吸底栏、双列瀑布流、金刚区、SKU 规格弹窗、多状态切换) and instant fresh e-commerce scenarios (生鲜首页、时令/大促会场、秒杀、分类导购、搜索浮层与结果页、商详页、购物车/加购/凑单、我常买/复购、结算提单/配送时段预约、订单履约与骑手轨迹、绿卡会员/省钱月卡、个人中心/领券/优惠券、菜谱/一键买齐食材/AI 饮食管家，以及果蔬、肉禽蛋、水产海鲜、乳品烘焙、快手菜等品类活动). Example prompts: "帮我搭个…原型，能发给同事看", "画一个生鲜秒杀会场/商详/凑单购物车/提单页高保真 demo", "根据这段 PRD 出移动端交互原型，双击就能打开". 产出物是零依赖自包含 .html 文件；若需修改特定业务仓库内的页面配置（如 page.json）或走项目工程构建流程，不要用本技能。
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # ddapp · 叮咚移动端高保真原型生成技能
@@ -39,7 +39,7 @@ metadata:
 
 ### 第 1 步：需求解析与黄金场景匹配
 阅读用户的文字需求，先跑 `python3 <本技能目录>/scripts/new_prototype.py --list-scenes`（或查阅 `assets/scenes/manifest.json`）判断是否命中已有黄金场景设计稿：
-- **命中已知场景（优先走「克隆 + 差量修改」）**：全链路已内置 **12 大黄金场景**——`home`（首页）、`promo-venue`（会场/大促）、`category`（分类导购）、`search-overlay`（搜索浮层/联想）、`search-result`（搜索结果双列/单列）、`product-detail`（商品详情）、`cart`（购物车/我常买）、`checkout`（提单/支付成功）、`order-detail`（订单履约/列表）、`profile`（个人中心/优惠券/客服）、`vip-club`（绿卡会员主页）、`recipe-ai`（灵魂菜谱/AI饮食管家） → 直接用 `--scene <场景ID>` 克隆 1:1 设计稿，再基于用户需求改数据/增删楼层/调交互。
+- **命中已知场景（优先走「克隆 + 差量修改」）**：全链路已内置 **19 大黄金场景**——`home`（首页）、`promo-venue`（会场/大促/疯抢/满减/新品变体）、`category`（分类导购）、`search-overlay`（搜索浮层/联想）、`search-result`（搜索结果双列/混排榜单/单列）、`product-detail`（商品详情）、`product-reviews`（商品评价详情）、`cart`（购物车/我常买）、`checkout`（提单/支付成功）、`order-detail`（订单履约）、`order-list`（订单列表）、`profile`（个人中心）、`coupons`（我的优惠券/膨胀/兑换）、`customer-service`（联系客服/绿卡专属客服）、`message-center`（消息中心）、`address-select`（选择收货地址）、`vip-club`（绿卡会员主页）、`quality-love`（品质之爱频道）、`recipe-ai`（灵魂菜谱/AI饮食管家） → 直接用 `--scene <场景ID>` 克隆 1:1 设计稿，再基于用户需求改数据/增删楼层/调交互。
 - **跨场景组合**：以主场景 `--scene` 启动，参考另一场景的独立楼层渲染函数插入。
 - **全新创意页**：使用 `--scene blank` 空白骨架，按 `references/01~03` 从零拼装。
 
