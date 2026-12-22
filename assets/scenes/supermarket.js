@@ -12,11 +12,11 @@
         { id: 'recommend', name: '推荐', icon: DDMC.media('cat-drink', { glyph: '🛒', tone: 'green' }), subs: ['全部', '当季尝鲜', '回购榜', '新品'] },
         { id: 'drinks', name: '饮品', icon: DDMC.media('cart-soda', { glyph: '🥤', tone: 'blue' }), subs: ['全部', '果汁饮料', '茶饮料', '碳酸饮料', '气泡水'] },
         { id: 'snacks', name: '零食', icon: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }), subs: ['全部', '烘焙糕点', '坚果炒货', '膨化食品'] },
-        { id: 'instant', name: '速食', icon: DDMC.media('cat-quick', { glyph: '🍜', tone: 'amber' }), subs: ['全部', '方便面', '自热食品', '即食汤包'] },
+        { id: 'instant', name: '速食', icon: DDMC.media('cat-quick', { glyph: '🍜', tone: 'amber' }), subs: ['全部', '火锅底料', '自热食品', '即食汤包'] },
         { id: 'care', name: '洗护', icon: DDMC.media('cat-clean', { glyph: '🧴', tone: 'purple' }), subs: ['全部', '衣物清洁', '个人护理', '纸品湿巾'] }
       ],
       heroSlides: [
-        { id: 'hero-1', tag: '超市爆款', title: '叮咚V5 HPP 鲜榨特小凤西瓜汁 750ml', desc: '冷压锁鲜 · 配料只有西瓜', price: '24.9', unit: '/瓶', image: DDMC.media('orange', { glyph: '🍉', tone: 'rose' }) },
+        { id: 'hero-1', tag: '超市爆款', title: '叮咚V5 HPP 鲜榨海南甜橙汁 750ml', desc: '冷压锁鲜 · 配料只有甜橙', price: '24.9', unit: '/瓶', image: DDMC.media('orange', { glyph: '🍊', tone: 'amber' }) },
         { id: 'hero-2', tag: '回购TOP1', title: '元气森林白桃味苏打气泡水 480ml*6', desc: '0糖0脂0卡 · 冰镇更爽口', price: '26.9', unit: '/组', image: DDMC.media('cart-soda', { glyph: '🍑', tone: 'blue' }) }
       ]
     };
@@ -26,8 +26,8 @@
       { id: 'sm-2', cat: 'snacks', sub: '烘焙糕点', cornerBadge: '新品', titleTag: '自有品牌', title: '保萝工坊法国黄油可颂 4只装', benefit: '发酵黄油 | 早餐下午茶首选', tags: [{ label: '2件8.8折', tone: 'pink' }], rankText: '超市烘焙榜第1名', price: '12.9', originalPrice: '16.9', unit: '/袋', image: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }) },
       { id: 'sm-3', cat: 'drinks', sub: '果汁饮料', cornerBadge: '', titleTag: 'V5定制', title: '鲜榨海南甜橙维C果汁 300ml', benefit: 'NFC非浓缩还原 | 每瓶约3颗橙', tags: [{ label: '特价', tone: 'pink' }, { label: '冷链配送', tone: 'green' }], rankText: '', price: '9.9', originalPrice: '13.9', unit: '/瓶', image: DDMC.media('orange', { glyph: '🍊', tone: 'amber' }) },
       { id: 'sm-4', cat: 'snacks', sub: '烘焙糕点', cornerBadge: '回购', titleTag: '', title: '简爱0%蔗糖高蛋白原味酸奶 400g', benefit: '生牛乳+乳酸菌 | 家庭分享装', tags: [{ label: '满59减10', tone: 'pink' }], rankText: '低温乳品榜第1名', price: '15.9', originalPrice: '19.9', unit: '/杯', image: DDMC.media('yogurt', { glyph: '🥛', tone: 'blue' }) },
-      { id: 'sm-5', cat: 'instant', sub: '方便面', cornerBadge: '', titleTag: '热销', title: '叮咚大满贯黑椒牛柳意面 270g', benefit: '微波3分钟即食 | 深夜解馋', tags: [{ label: '换购好物', tone: 'pink' }], rankText: '', price: '14.9', originalPrice: '19.9', unit: '/盒', image: DDMC.media('cart-swap-1', { glyph: '🍝', tone: 'red' }) },
-      { id: 'sm-6', cat: 'care', sub: '个人护理', cornerBadge: '囤货', titleTag: '', title: '叮咚严选原生木浆柔纸巾 6包', benefit: '湿水不易破 | 母婴适用无香', tags: [{ label: '满59减10', tone: 'pink' }, { label: '家庭装', tone: 'green' }], rankText: '日用纸品TOP1', price: '16.8', originalPrice: '22.9', unit: '/提', image: DDMC.media('cart-gift', { glyph: '🧻', tone: 'purple' }) }
+      { id: 'sm-5', cat: 'instant', sub: '火锅底料', cornerBadge: '', titleTag: '热销', title: '麻婆风味牛油锅底', benefit: '牛油醇厚 | 在家涮火锅', tags: [{ label: '换购好物', tone: 'pink' }], rankText: '', price: '14.9', originalPrice: '19.9', unit: '/袋', image: DDMC.media('cart-swap-2', { glyph: '🍲', tone: 'red' }) },
+      { id: 'sm-6', cat: 'care', sub: '个人护理', cornerBadge: '囤货', titleTag: '', title: '艾草养生小锤 1个', benefit: '轻敲肩颈 | 居家放松', tags: [{ label: '满59减10', tone: 'pink' }], rankText: '个人护理榜第1名', price: '16.8', originalPrice: '22.9', unit: '/个', image: DDMC.media('cart-gift', { glyph: '🌿', tone: 'purple' }) }
     ];
 
     // 【第 2 段：状态机与交互事件区】
@@ -251,7 +251,7 @@
       const summary = getCartSummary();
       document.getElementById('app-root').innerHTML =
         renderBlockSupermarketHeader() +
-        '<div class="ddmc-page-scroll bg-page">' +
+        '<div data-scroll-key="' + state.activeCat + '-' + state.activeSub + '" class="ddmc-page-scroll bg-page">' +
           (state.stickyMode ? '' : renderBlockSupermarketHero() + renderBlockSupermarketCategories()) +
           renderBlockSupermarketFeed() +
         '</div>' +

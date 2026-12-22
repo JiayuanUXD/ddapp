@@ -290,7 +290,7 @@
     function renderView(openSheetId) {
       document.getElementById('app-root').innerHTML =
         renderBlockOrderListHeader() +
-        '<div class="ddmc-page-scroll bg-page">' +
+        '<div data-scroll-key="' + state.activeTab + '" class="ddmc-page-scroll bg-page">' +
           renderBlockOrderCardList() +
         '</div>' +
         DDMC.homeIndicator('bg-page');

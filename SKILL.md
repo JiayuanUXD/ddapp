@@ -27,10 +27,11 @@ metadata:
 - `references/01-design-tokens.md`：语义颜色、字号排版类、间距白名单（`0/1/2/3/4/6/8/9/12/16/18/24/32px`）、圆角阶梯（`3/6/8/12/18/full`）与暗黑模式 5 条铁律。
 - `references/02-ui-and-biz-specs.md`：`window.DDMC` 内置 API 速查（含 `productImage` / `sceneBanner` / `stepper` / `tabBar`），以及按钮、搜索栏、价格、加购车按钮、商品卡、优惠券、吸底栏、半屏浮层的标准 HTML 代码片段。
 - `references/03-block-and-page-patterns.md`：三大页面骨架（一级页 / 二级页 / 半屏浮层）与高频业务场景的楼层搭配蓝图、新楼层创作规范。
-- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2088 行之后的业务脚本段**（切勿从第 1 行读取前 2087 行重复底座）。
+- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2283 行之后的业务脚本段**（切勿从第 1 行读取前 2282 行重复底座）。
 - `scripts/new_prototype.py`：**脚手架**。支持 `--list-scenes` 查看全部黄金场景，一条命令从底座 + 场景设计稿拼装新原型（第 3 步用），并会静默检查 `ddapp` 是否有新版本。
 - `scripts/validate_prototype.py`：**交付校验器**。机器裁决零硬编码颜色/间距/圆角/字号、CSS 变量真伪、图标名真伪、零远程资源、状态数 ≥ 3、楼层标记、母版完整性（第 4 步用）。
 - `scripts/update_skill.py`：**版本检查与一键升级器**。支持 `--check` 手动检查更新，直接运行即可从上游仓库一键原地升级当前已安装的 `ddapp`。
+- `scripts/tests/test_browser_behavior.py`：在无头 Chrome 里真正点击页面的行为测试（滚动、弹层、输入法、结算流程、390px 溢出），找不到浏览器时自动跳过。
 - `scripts/tests/test_prototype_tools.py`：脚手架、校验器、安装/升级器与全部黄金场景母版的回归测试（`python3 -m unittest discover -s scripts/tests`）。
 
 ---
@@ -66,7 +67,8 @@ metadata:
    - **生鲜商品、类目图、氛围头图和头像**优先使用 `DDMC.media('素材键', fallbackOpts)`。可用键见 `assets/media-catalog.json`。脚手架从索引配置的腾讯云 COS 图库按引用取图并内联，已有图片通过缓存复用。`DDAPP_MEDIA_BASE_URL` 可覆盖图库地址。商品图统一用 1:1 白底、柔光、主体完整居中的图片，需还原 SKU 时使用对应实拍。类目图优先使用图库透明图，缺图时使用底座自带的 SVG。
    - **增删或替换了素材键**时，运行 `python3 "<本技能目录>/scripts/new_prototype.py" --refresh-media "<原型.html>"`，再运行交付校验。断网生成时用 `--offline-media` 复用随包图、已有缓存和 SVG。自定义本地图可用 `python3 "<本技能目录>/scripts/inline_images.py" "<原型.html>"` 内联。
    - **一级页信息密度红线**：首页/分类/购物车/我的页默认态必须内容饱满，严禁下半屏出现大面积留白（例如购物车默认勾选商品展示真实合计与换购泳道；分类页左侧不少于 8 个类目且右侧含推荐搭配；我的页完整展示 3 合 1 绿卡大卡、神券横条与双行服务宫格）；
-   - **半屏弹窗**写在 `#app-sheets` 中，通过 `DDMC.openSheet('<id>')` / `DDMC.closeSheet()` 控制。
+   - **半屏弹窗**写在 `#app-sheets` 中，通过 `DDMC.openSheet('<id>')` / `DDMC.closeSheet()` 控制。重绘不会关闭已打开的弹层，操作完需要收起时必须显式调用 `DDMC.closeSheet()`；
+   - **重绘会自动保住滚动位置**，加购、勾选后不用自己处理。切换分类、筛选、排序等换成另一份列表、应回到顶部时，给滚动容器加随条件变化的 `data-scroll-key`（写法见 `references/02-ui-and-biz-specs.md`）。
 3. 写完后按第 4 步运行校验器。
 
 ### 第 4 步：自查清单（生成后必核）

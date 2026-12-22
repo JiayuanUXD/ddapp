@@ -40,6 +40,8 @@ python3 scripts/install_skill.py --target codex,workbuddy,trae --global --force
 python3 scripts/install_skill.py --target claude,cursor --project-dir /path/to/your-project
 ```
 
+`--force` 只会覆盖 `ddapp` 自己的安装目录：目标是其他目录或 Git 仓库时会拒绝执行；新版本先在临时目录装好再换入，中途失败会还原旧版本。
+
 也可以手动把 `SKILL.md`、`skill.json`、`assets/`、`references/`、`scripts/` 复制到对应工具的技能目录（**目录名必须叫 `ddapp`**），或直接对 AI 说「照这个仓库里 `SKILL.md` 的流程做」。
 
 然后像这样提需求：

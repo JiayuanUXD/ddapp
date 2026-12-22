@@ -57,7 +57,7 @@
     };
 
     window.handleSelectAddress = function (id) {
-      const target = state.saved.find(a => a.id === id);
+      const target = [...state.saved, ...SCENE_CONFIG.nearbyList].find(a => a.id === id);
       if (target && target.disabled) {
         DDMC.toast('该地址超出当前前置仓配送范围');
         return;
@@ -148,7 +148,7 @@
             savedList.map(a => {
               const selected = state.selectedId === a.id;
               return (
-                '<button type="button" onclick="handleSelectAddress(\'' + a.id + '\')" class="flex items-start justify-between gap-9 pb-9 border-b text-left w-full">' +
+                '<button type="button" aria-pressed="' + selected + '" onclick="handleSelectAddress(\'' + a.id + '\')" class="flex items-start justify-between gap-9 pb-9 border-b text-left w-full">' +
                   '<div class="flex flex-col gap-4 flex-1 min-w-0">' +
                     '<div class="flex items-center gap-4 flex-wrap">' +
                       a.tags.map(t => (
@@ -169,12 +169,12 @@
           '<div class="bg-card rounded-card p-12 flex flex-col gap-9">' +
             '<span class="type-standard-12 text-tertiary">附近推荐地址</span>' +
             nearbyList.map(n => (
-              '<button type="button" onclick="DDMC.toast(\'已选择附近地址：' + n.title + '\')" class="flex items-center justify-between gap-8 pb-8 border-b text-left w-full">' +
+              '<button type="button" aria-pressed="' + (state.selectedId === n.id) + '" onclick="handleSelectAddress(\'' + n.id + '\')" class="flex items-center justify-between gap-8 pb-8 border-b text-left w-full">' +
                 '<div class="flex flex-col gap-3 min-w-0">' +
                   '<span class="type-header-14 text-primary truncate">' + n.title + '</span>' +
                   '<span class="type-standard-11 text-tertiary truncate">' + n.subtitle + '</span>' +
                 '</div>' +
-                DDMC.icon('Right 2', 16, 'icon-tertiary') +
+                (state.selectedId === n.id ? DDMC.icon('circle-Check', 24, 'icon-brand') : DDMC.icon('Right 2', 16, 'icon-tertiary')) +
               '</button>'
             )).join('') +
           '</div>' +

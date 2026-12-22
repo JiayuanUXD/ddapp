@@ -231,7 +231,7 @@
                 '<button type="button" onclick="handleSelectSort(\'price\')" class="type-standard-11 ' + (state.sortBy === 'price' ? 'text-brand type-header-11' : 'text-secondary') + '">价格 ⇅</button>' +
               '</div>' +
             '</div>' +
-            '<div class="flex-1 overflow-y-auto p-9 flex flex-col gap-9">' +
+            '<div data-scroll-key="' + [state.topCat, state.sideCat, state.activeSubTag, state.sortBy].join('-') + '" class="flex-1 overflow-y-auto p-9 flex flex-col gap-9">' +
               (items[0] ? DDMC.richProductCard(items[0], { layout: 'list', cartCount: state.cart[items[0].id] || 0, onAddAttr: 'onclick="handleCatAddCart(\'' + items[0].id + '\')"' }) : '') +
               renderInlineBundleBlock() +
               items.slice(1).map(item => DDMC.richProductCard(item, {

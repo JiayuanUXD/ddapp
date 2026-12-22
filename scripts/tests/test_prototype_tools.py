@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = SCRIPTS_DIR.parent
@@ -38,6 +39,14 @@ class TestValidator(unittest.TestCase):
         result = vp.validate_file(DEMO)
         self.assertEqual(result.errors, [])
         self.assertTrue(result.passed)
+
+    def test_demo_embeds_current_shell_runtime(self):
+        """示例页内嵌了一份底座，底座修复后示例也要重新拼装，否则会继续示范旧问题。"""
+        def runtime(text):
+            return re.search(r'window\.DDMC = \(function.*?</script>', text, re.S)[0]
+        self.assertEqual(runtime(self.demo), runtime(SHELL.read_text(encoding='utf-8')))
+        script_line = self.demo[:self.demo.index('<script id="prototype-app-script">')].count('\n') + 1
+        self.assertIn(f'只读第 {script_line} 行之后', (REPO_ROOT / 'SKILL.md').read_text(encoding='utf-8'))
 
     def test_hardcoded_hex_flagged(self):
         content = inject(self.demo, 'const _bad = \'<div style="background:#fff">x</div>\';')
@@ -267,6 +276,104 @@ class TestScaffoldAndScenes(unittest.TestCase):
         self.assertEqual(res.returncode, 0)
         for name in ['codex', 'workbuddy', 'trae', 'codebuddy', 'claude', 'cursor', 'qoder']:
             self.assertIn(name, res.stdout)
+
+
+class TestInstallSafety(unittest.TestCase):
+    """--force 只允许覆盖 ddapp 自己的安装目录，且失败时不能丢掉旧版本。"""
+
+    def test_force_refuses_directory_that_is_not_ddapp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            skills = Path(tmp) / 'skills'
+            other = skills / 'other-skill' / 'SKILL.md'
+            other.parent.mkdir(parents=True)
+            other.write_text('---\nname: other-skill\n---\n', encoding='utf-8')
+            res = subprocess.run(
+                [sys.executable, str(SCRIPTS_DIR / 'install_skill.py'), '--dest', str(skills), '--force'],
+                capture_output=True, text=True)
+            self.assertEqual(res.returncode, 1)
+            self.assertIn('不是 ddapp 安装目录', res.stderr)
+            self.assertNotIn('Traceback', res.stderr)
+            self.assertEqual(sorted(p.name for p in skills.iterdir()), ['other-skill'])
+            self.assertTrue(other.exists())
+
+    def test_force_refuses_source_checkout_and_its_parents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'workspace' / 'ddapp'
+            shutil.copytree(REPO_ROOT, source, ignore=shutil.ignore_patterns('.git', '__pycache__', '*.png'))
+            for dest in (source, source.parent, source / 'assets'):
+                with self.subTest(dest=dest.name), self.assertRaises(inst.UnsafeDestinationError):
+                    inst.install_to(dest, force=True, source_root=source)
+            self.assertTrue((source / 'SKILL.md').exists())
+            self.assertTrue((source / 'assets' / 'prototype-shell.html').exists())
+
+    def test_force_replaces_legacy_copy_without_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / 'ddapp'
+            dest.mkdir()
+            (dest / 'SKILL.md').write_text('---\nname: ddapp\n---\nold\n', encoding='utf-8')
+            (dest / 'stale.txt').write_text('old', encoding='utf-8')
+            inst.install_to(dest, force=True)
+            self.assertFalse((dest / 'stale.txt').exists())
+            self.assertTrue((dest / 'assets' / 'prototype-shell.html').exists())
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ['ddapp'])
+
+    def test_failed_install_keeps_previous_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / 'ddapp'
+            inst.install_to(dest, force=True)
+            (dest / 'marker.txt').write_text('previous', encoding='utf-8')
+            with mock.patch.object(inst, 'read_skill_version', side_effect=OSError('disk full')):
+                with self.assertRaises(OSError):
+                    inst.install_to(dest, force=True)
+            self.assertEqual((dest / 'marker.txt').read_text(encoding='utf-8'), 'previous')
+            self.assertTrue((dest / 'SKILL.md').exists())
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ['ddapp'])
+
+    def test_reinstall_inside_source_checkout_is_allowed(self):
+        """默认 --project-dir 是当前目录，在源码仓库里运行会装到仓库内的 .claude/skills/ddapp。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'ddapp'
+            shutil.copytree(REPO_ROOT, source, ignore=shutil.ignore_patterns('.git', '__pycache__', '*.png'))
+            dest = source / '.claude' / 'skills' / 'ddapp'
+            inst.install_to(dest, force=True, source_root=source)
+            inst.install_to(dest, force=True, source_root=source)
+            self.assertTrue((dest / 'SKILL.md').exists())
+
+    def test_backup_survives_when_restore_also_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp).resolve() / 'ddapp'
+            inst.install_to(dest, force=True)
+            (dest / 'marker.txt').write_text('previous', encoding='utf-8')
+            real_replace = os.replace
+
+            def broken_replace(src, dst):
+                if Path(dst) == dest:
+                    raise OSError('cannot write destination')
+                return real_replace(src, dst)
+
+            with mock.patch.object(inst.os, 'replace', side_effect=broken_replace):
+                with self.assertRaises(OSError):
+                    inst.install_to(dest, force=True)
+            backups = list(Path(tmp).glob('.ddapp-install-*/previous/marker.txt'))
+            self.assertEqual([b.read_text(encoding='utf-8') for b in backups], ['previous'])
+
+    def test_failed_swap_restores_previous_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp).resolve() / 'ddapp'
+            inst.install_to(dest, force=True)
+            (dest / 'marker.txt').write_text('previous', encoding='utf-8')
+            real_replace = os.replace
+
+            def flaky_replace(src, dst):
+                if Path(dst) == dest and Path(src).name == 'new':
+                    raise OSError('swap failed')
+                return real_replace(src, dst)
+
+            with mock.patch.object(inst.os, 'replace', side_effect=flaky_replace):
+                with self.assertRaises(OSError):
+                    inst.install_to(dest, force=True)
+            self.assertEqual((dest / 'marker.txt').read_text(encoding='utf-8'), 'previous')
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ['ddapp'])
 
 
 class TestUpdateMechanism(unittest.TestCase):

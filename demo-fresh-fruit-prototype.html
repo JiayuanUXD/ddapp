@@ -741,6 +741,24 @@
       height: max(100%, var(--size-touch-min));
       transform: translateY(-50%);
     }
+    .hit-area-min-e::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: max(100%, var(--size-touch-min));
+      height: max(100%, var(--size-touch-min));
+      transform: translateY(-50%);
+    }
+    .hit-area-min-s::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: max(100%, var(--size-touch-min));
+      height: max(100%, var(--size-touch-min));
+      transform: translateY(-50%);
+    }
 
     /* ==========================================================================
      * 5. 查看器顶部工具栏 + iPhone 16 Pro 手机外壳 + 页面容器
@@ -1001,14 +1019,39 @@
     .ddmc-btn:active { opacity: var(--opacity-pressed); }
     .ddmc-btn[disabled] { pointer-events: none; opacity: var(--opacity-disabled); }
     .ddmc-btn--primary { background-image: var(--gradient-brand); color: var(--color-text-inverse); }
+    .ddmc-btn--solid { background-color: var(--color-bg-brand); color: var(--color-text-inverse); }
     .ddmc-btn--secondary { background: transparent; color: var(--color-brand-default); box-shadow: inset 0 0 0 0.5px var(--color-brand-default); }
     .ddmc-btn--neutral { background: transparent; color: var(--color-text-primary); box-shadow: inset 0 0 0 0.5px var(--button-neutral-border); }
     .ddmc-btn--danger { background-image: var(--button-danger-gradient-bg); color: var(--color-text-inverse); }
+    .ddmc-btn--xxlarge { height: var(--size-44); padding: 0 var(--space-16); gap: var(--space-4); font: var(--text-header-16); }
     .ddmc-btn--xlarge { height: var(--size-42); padding: var(--space-12) var(--space-24); gap: var(--space-6); font: var(--text-header-16); }
     .ddmc-btn--large { height: var(--size-30); padding: var(--space-6) var(--space-12); gap: var(--space-3); font: var(--text-header-14); }
     .ddmc-btn--medium { height: var(--size-24); padding: var(--space-5) var(--space-9); gap: var(--space-3); font: var(--button-label-md); }
     .ddmc-btn--small { height: var(--size-20); padding: var(--space-4) var(--space-9); font: var(--text-standard-10); }
+    .ddmc-btn--coupon { height: 26px; padding: var(--space-6) var(--space-9); gap: var(--space-3); font: var(--button-label-md); }
+    .ddmc-btn--coupon-large { height: 28px; padding: var(--space-6) var(--space-9); gap: var(--space-3); font: var(--text-header-14); }
+    .ddmc-btn--inline-small { height: var(--size-24); padding: var(--space-5) var(--space-6); gap: var(--space-3); font: var(--text-standard-11); }
     .ddmc-btn--full { width: 100%; }
+
+    /* 嵌套浅色主题（对齐 ddmc-ds 20cd4e69：优惠券本体在暗黑模式下固定浅色，由整屏 NightDim 统一柔和压暗） */
+    [data-theme="dark"] [data-theme="light"] {
+      --color-bg-page: #F5F5F5;
+      --color-bg-card: #FFFFFF;
+      --color-bg-brand-subtle: #F2FBF5;
+      --color-member-subtle: #EFF7F2;
+      --color-member-text: #006600;
+      --color-status-error-subtle: #FFF5F5;
+      --color-text-primary: #1A1A1A;
+      --color-text-secondary: #4D4D4D;
+      --color-text-tertiary: #808080;
+      --color-text-disabled: #B3B3B3;
+      --color-border-default: #E6E6E6;
+      --color-border-divider: #E6E6E6;
+      --color-border-button: #CCCCCC;
+      --coupon-card-regular-bg: #FFF9F9;
+      --coupon-card-regular-border: rgba(255, 49, 51, 0.25);
+      --coupon-card-divider: rgba(255, 49, 51, 0.2);
+    }
 
     /* 角标 Badge */
     .ddmc-badge {
@@ -1062,6 +1105,10 @@
     }
     .ddmc-sheet-panel[data-height='max85'] {
       height: 85%;
+    }
+    .ddmc-sheet-panel[data-height='max70'] {
+      height: 70%;
+      max-height: 70%;
     }
     .ddmc-sheet-header {
       position: relative;
@@ -1350,7 +1397,7 @@
         const leftIcon = leftAction === 'close' ? 'Close' : 'Left 2';
         const leftTag = onBackAttr ? 'button type="button"' : 'span';
         const leftHtml = leftAction !== 'none'
-          ? '<' + leftTag + ' ' + onBackAttr + ' class="relative flex hit-area-min" aria-label="' + (leftAction === 'close' ? '关闭' : '返回') + '">' + icon(leftIcon, 24, iconCls) + '</' + leftTag.split(' ')[0] + '>'
+          ? '<' + leftTag + ' ' + onBackAttr + ' class="relative flex p-4 hit-area-min-e" aria-label="' + (leftAction === 'close' ? '关闭' : '返回') + '">' + icon(leftIcon, 24, iconCls) + '</' + leftTag.split(' ')[0] + '>'
           : '';
 
         let rightHtml = '';
@@ -1360,26 +1407,26 @@
         } else {
           if (showShare) {
             const sTag = onShareAttr ? 'button type="button"' : 'span';
-            rightHtml += '<' + sTag + ' ' + onShareAttr + ' class="relative flex hit-area-min-y" aria-label="分享">' + icon('Share', 24, iconCls) + '</' + sTag.split(' ')[0] + '>';
+            rightHtml += '<' + sTag + ' ' + onShareAttr + ' class="relative flex p-4 hit-area-min-y" aria-label="分享">' + icon('Share', 24, iconCls) + '</' + sTag.split(' ')[0] + '>';
           }
           if (showCart) {
             const cTag = onCartAttr ? 'button type="button"' : 'span';
-            const badgeHtml = cartCount > 0 ? '<span class="ddmc-badge absolute" style="top:-4px;right:-6px;">' + (cartCount > 99 ? '99+' : cartCount) + '</span>' : '';
-            rightHtml += '<' + cTag + ' ' + onCartAttr + ' class="relative flex hit-area-min-y" aria-label="购物车">' + icon('Cart', 24, iconCls) + badgeHtml + '</' + cTag.split(' ')[0] + '>';
+            const badgeHtml = cartCount > 0 ? '<span class="ddmc-badge absolute" style="top:0;right:0;">' + (cartCount > 99 ? '99+' : cartCount) + '</span>' : '';
+            rightHtml += '<' + cTag + ' ' + onCartAttr + ' class="relative flex p-4 hit-area-min-y" aria-label="购物车">' + icon('Cart', 24, iconCls) + badgeHtml + '</' + cTag.split(' ')[0] + '>';
           }
           if (showService) {
             const svTag = onServiceAttr ? 'button type="button"' : 'span';
-            rightHtml += '<' + svTag + ' ' + onServiceAttr + ' class="relative flex hit-area-min-y" aria-label="客服">' + icon('Headphones', 24, iconCls) + '</' + svTag.split(' ')[0] + '>';
+            rightHtml += '<' + svTag + ' ' + onServiceAttr + ' class="relative flex p-4 hit-area-min-y" aria-label="客服">' + icon('Headphones', 24, iconCls) + '</' + svTag.split(' ')[0] + '>';
           }
         }
 
         return (
           '<div class="flex w-full items-center justify-between shrink-0 ' + bgCls + '" style="min-height:var(--nav-bar-height);">' +
-            '<div class="flex shrink-0 items-center px-9 py-9" style="min-width:var(--nav-bar-side-width);">' + leftHtml + '</div>' +
+            '<div class="flex shrink-0 items-center px-9 py-6" style="min-width:var(--nav-bar-side-width);">' + leftHtml + '</div>' +
             '<div class="flex flex-1 items-center justify-center overflow-hidden">' +
               (title ? '<span class="type-header-16 truncate ' + textCls + '">' + title + '</span>' : '') +
             '</div>' +
-            '<div class="flex shrink-0 items-center justify-end gap-18 px-9 py-9" style="min-width:var(--nav-bar-side-width);">' + rightHtml + '</div>' +
+            '<div class="flex shrink-0 items-center justify-end gap-12 px-9 py-6" style="min-width:var(--nav-bar-side-width);">' + rightHtml + '</div>' +
           '</div>'
         );
       }
@@ -1483,6 +1530,86 @@
         });
       }
 
+      /**
+       * 8b. 重绘时保住用户正在使用的界面状态
+       * 业务代码用 innerHTML 整页重绘，旧节点会连同滚动位置、已打开的弹层、输入焦点一起消失。
+       * 这里接管 #app-root / #app-sheets 的 innerHTML 写入：先记录，写入后还原；切换「状态 Tab」时不还原。
+       * 换成另一份列表、需要回到顶部时，给滚动容器加上随内容变化的 data-scroll-key。
+       */
+      let keepUiState = true;
+
+      function _scrollId(el) {
+        if (el.dataset.scrollKey) return 'key:' + el.dataset.scrollKey;
+        const host = el.closest('[data-ddmc-block], .ddmc-sheet-backdrop');
+        const firstBlock = el.querySelector('[data-ddmc-block]');
+        return [host, firstBlock].map(n => (n ? n.dataset.ddmcBlock || n.id : '')).concat(el.className).join('|');
+      }
+
+      function _captureUiState(container) {
+        const sameScrollers = (tag, id) => [...container.querySelectorAll(tag)].filter(el => _scrollId(el) === id);
+        const scrolls = [...container.querySelectorAll('*')]
+          .filter(el => el.scrollTop || el.scrollLeft)
+          .map(el => {
+            const id = _scrollId(el);
+            return { tag: el.tagName, id, index: sameScrollers(el.tagName, id).indexOf(el), top: el.scrollTop, left: el.scrollLeft };
+          });
+        const openSheetIds = [...container.querySelectorAll('.ddmc-sheet-backdrop[data-open="true"]')].map(el => el.id);
+        const fields = () => [...container.querySelectorAll('input, textarea')];
+        const active = document.activeElement;
+        const fieldIndex = fields().indexOf(active);
+
+        return function restore() {
+          // 先还原弹层再读写布局，新节点首次渲染即为打开态，不会重播入场动画
+          container.querySelectorAll('.ddmc-sheet-backdrop').forEach(el => {
+            if (openSheetIds.includes(el.id)) el.dataset.open = 'true';
+          });
+          scrolls.forEach(({ tag, id, index, top, left }) => {
+            const el = sameScrollers(tag, id)[index];
+            if (!el) return;
+            el.scrollTop = top;
+            el.scrollLeft = left;
+          });
+          const field = fieldIndex >= 0 ? fields()[fieldIndex] : null;
+          if (field && field.getAttribute('oninput') === active.getAttribute('oninput')) {
+            field.focus({ preventScroll: true });
+            if (active.selectionStart !== null) field.setSelectionRange(active.selectionStart, active.selectionEnd);
+          }
+        };
+      }
+
+      function _installUiStateKeeper() {
+        const nativeInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+        ['app-root', 'app-sheets'].forEach(id => {
+          Object.defineProperty(document.getElementById(id), 'innerHTML', {
+            configurable: true,
+            get() { return nativeInnerHTML.get.call(this); },
+            set(markup) {
+              const restore = keepUiState ? _captureUiState(this) : null;
+              nativeInnerHTML.set.call(this, markup);
+              if (restore) restore();
+            }
+          });
+        });
+
+        // 中文输入法组词期间不触发 oninput 重绘，否则输入框被替换、拼音直接上屏；组词结束后补发一次
+        const appViewport = document.getElementById('app-viewport');
+        appViewport.addEventListener('input', e => { if (e.isComposing) e.stopPropagation(); }, true);
+        appViewport.addEventListener('compositionend', e => {
+          e.target.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      }
+
+      /** 按当前状态 Tab 从头渲染：滚动回到顶部、弹层关闭 */
+      function _renderCurrentState() {
+        if (!renderCallback) return;
+        keepUiState = false;
+        try {
+          renderCallback(currentState, stateDefinitions[currentState]);
+        } finally {
+          keepUiState = true;
+        }
+      }
+
       function _syncStateTabs(activeKey) {
         const tabs = document.getElementById('viewer-state-tabs');
         if (!tabs) return;
@@ -1495,6 +1622,7 @@
 
       /** 9. 注册多状态快照并与顶部状态 Tab 联动 */
       function setupPrototype({ states = { default: { label: '默认' } }, onRender }) {
+        if (!renderCallback) _installUiStateKeeper();
         stateDefinitions = states;
         renderCallback = onRender;
         const keys = Object.keys(states);
@@ -1523,7 +1651,7 @@
             btn.onclick = () => setState(btn.dataset.stateKey);
           });
         }
-        if (renderCallback) renderCallback(currentState, stateDefinitions[currentState]);
+        _renderCurrentState();
       }
 
       function setState(nextState) {
@@ -1532,7 +1660,7 @@
         _syncStateTabs(nextState);
         const firstKey = Object.keys(stateDefinitions)[0] || 'default';
         window.location.hash = nextState === firstKey ? '' : 'state=' + encodeURIComponent(nextState);
-        if (renderCallback) renderCallback(currentState, stateDefinitions[currentState]);
+        _renderCurrentState();
       }
 
       /** 9b. 离线高分截图（仅截取 390×844 页面本体为 2x PNG 并写入剪贴板，不含真机外框；不支持剪贴板时自动下载） */
@@ -1789,10 +1917,73 @@
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
 
-      /** 10b. 读取按需注入的真实生鲜商品图（未命中时优雅回退到 productImage SVG） */
+      const categoryArt = {
+        'cat-veg': `<path fill="#2BA961" d="M20 36C9 36 7 27 8 20c8 0 14 4 16 10C21 20 27 10 40 9c1 14-4 23-14 26l-1 6h-4z"/>
+          <path d="M24 34 34 17M23 34l-9-8" fill="none" stroke="#C7F2B5" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-meat': `<path fill="#D65A58" d="M10 30c0-7 6-10 11-14 5-4 7-7 12-7 6 0 9 5 9 11 0 10-8 18-18 19-8 1-14-3-14-9Z"/>
+          <path d="M16 30c0-5 5-7 9-10 3-2 5-6 8-6 4 0 5 4 5 7 0 7-7 13-14 13-4 0-7-1-8-4Z" fill="none" stroke="#FFC2A7" stroke-width="2"/>
+          <path d="M25 27l7-5" stroke="#FFC2A7" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-seafood': `<path fill="#599DB5" d="M33 20l9-6v20l-9-6C26 40 12 36 6 24c6-12 20-16 27-4Z"/>
+          <path d="M24 18c3 4 3 8 0 12" fill="none" stroke="#C8F1F5" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="23" r="2" fill="#204F69"/>`,
+        'cat-fruit': `<circle cx="24" cy="27" r="13" fill="#F69C3C"/>
+          <path fill="#369661" d="M24 15c0-6 5-9 12-8-1 6-5 9-12 8Z"/>
+          <path d="M16 25c1-4 3-6 7-7" fill="none" stroke="#FFD595" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-dairy': `<path fill="#70A9CF" d="M12 19l6-10h14l5 10v20H12z"/>
+          <path fill="#C6E8F5" d="M18 9h14l-5 10H12zM27 19l5-10 5 10v20H27z"/>
+          <path fill="#F6FCFD" d="M12 22h15v9H12z"/>`,
+        'cat-deli': `<path d="M30 21l8-8c-2-3 2-6 4-2 3 1 2 6-2 5l-8 8Z" fill="#F6D59C"/>
+          <path d="M34 23c0 6-6 15-13 17-6 2-12-2-13-8-1-7 6-15 14-16 5-1 12 2 12 7Z" fill="#BF7643"/>
+          <path d="M13 31c0-4 4-8 8-9" fill="none" stroke="#EBAA6F" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-quick': `<rect x="8" y="14" width="32" height="24" rx="5" fill="#DD8A48"/>
+          <rect x="11" y="17" width="26" height="16" rx="3" fill="#FFE7BB"/>
+          <path d="M21 17v16" stroke="#DD8A48" stroke-width="2"/><circle cx="16" cy="24" r="3" fill="#70A958"/>
+          <path d="M26 22h7m-7 5h7" stroke="#DB7753" stroke-width="2" stroke-linecap="round"/>`,
+        'cat-grain': `<path d="M16 39 33 10" stroke="#8C663A" stroke-width="2" stroke-linecap="round"/>
+          <path fill="#D7A451" d="M30 15c-5 0-7-4-4-9 5 2 6 5 4 9ZM28 21c0-5 5-8 10-6-1 6-5 8-10 6ZM24 27c-5 0-8-5-5-10 5 2 7 6 5 10ZM21 31c1-5 6-7 11-5-2 5-6 7-11 5ZM18 35c-5 0-8-4-6-9 6 1 8 4 6 9Z"/>`,
+        'cat-drink': `<rect x="19" y="8" width="10" height="5" rx="2" fill="#408E64"/>
+          <path d="M20 12h8v5c0 2 6 3 6 8v11a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V25c0-5 6-6 6-8Z" fill="#75BE89"/>
+          <path fill="#E6F6C6" d="M14 25h20v8H14z"/>`,
+        'cat-hotpot': `<path d="M18 9c-7 5 5 7-2 12M28 9c-7 5 5 7-2 12" fill="none" stroke="#E7A47D" stroke-width="2" stroke-linecap="round"/>
+          <path d="M8 26h32l-4 9a5 5 0 0 1-5 4H17a5 5 0 0 1-5-4Z" fill="#D65A4C"/>
+          <path d="M6 26h36" stroke="#AD4134" stroke-width="3" stroke-linecap="round"/>`,
+        'cat-frozen': `<path d="M24 9v30M11 16l26 16m0-16L11 32M20 11l4 4 4-4m-8 26 4-4 4 4M10 21l6-2-1-6m18 22-1-6 6-2m0-6-6-2 1-6M15 35l1-6-6-2" fill="none" stroke="#619BCC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        'cat-clean': `<path fill="#6CB4A9" d="M21 13h7v8l7 8v9a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3v-9l8-8Z"/>
+          <path fill="none" stroke="#397F76" stroke-width="3" stroke-linecap="round" d="M25 14V9h9M13 15h-4M13 10l-3-2"/>
+          <path fill="#CAF0E4" d="M13 30h22v6H13z"/>`,
+        generic: `<path d="m17 23 7-12 7 12" fill="none" stroke="#3C9B67" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M9 22h30l-4 14a3 3 0 0 1-3 2H16a3 3 0 0 1-3-2Z" fill="#81CBA1"/>
+          <path d="M20 27v6m8-6v6" stroke="#E4F8EE" stroke-width="2" stroke-linecap="round"/>`
+      };
+
+      // 与 media-catalog.json 的分类别名对应，供离线原型使用。
+      const categoryAliases = {
+        '蔬菜豆制品图标': 'cat-veg',
+        '肉禽蛋图标': 'cat-meat',
+        '水产海鲜图标': 'cat-seafood',
+        '水果鲜花图标': 'cat-fruit',
+        '乳品烘焙图标': 'cat-dairy',
+        '熟食卤味图标': 'cat-deli',
+        '快手菜图标': 'cat-quick',
+        '粮油调味图标': 'cat-grain',
+        '酒水饮料图标': 'cat-drink',
+        '火锅到家图标': 'cat-hotpot',
+        '速食冻品图标': 'cat-frozen',
+        '个护清洁图标': 'cat-clean'
+      };
+
+      /** 10b. 优先使用注入的图片，分类缺图时使用内联矢量图。 */
       function media(key, fallbackOpts = {}) {
         if (window.DDMC_MEDIA && window.DDMC_MEDIA[key]) {
           return window.DDMC_MEDIA[key];
+        }
+        const categoryKey = typeof key === 'string' && Object.hasOwn(categoryAliases, key)
+          ? categoryAliases[key]
+          : key;
+        if (typeof categoryKey === 'string' && categoryKey.startsWith('cat-')) {
+          if (window.DDMC_MEDIA?.[categoryKey]) return window.DDMC_MEDIA[categoryKey];
+          const art = categoryArt[categoryKey] || categoryArt.generic;
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${art}</svg>`;
+          return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         }
         return productImage(fallbackOpts);
       }
@@ -1846,19 +2037,23 @@
         );
       }
 
-      /** 13. 渲染一级页底部 5 格导航栏（含叮咚标志性紫蓝 AI 球 + 实心选中图标 + HomeIndicator） */
+      /** 13. 渲染一级页底部 5 格导航栏（支持 middleTab: 'ai'(默认) | 'store'(叮咚超市) + HomeIndicator） */
       function tabBar(opts = {}) {
-        const { activeKey = 'home', cartCount = 0, onSelectFn = '' } = opts;
+        const { activeKey = 'home', cartCount = 0, onSelectFn = '', middleTab = 'ai' } = opts;
         const filledIcons = {
           home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11.35 3.24a1 1 0 0 1 1.3 0l8 6.86a1 1 0 0 1 .35.76V19a2 2 0 0 1-2 2h-4.5v-5.5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1V21H5a2 2 0 0 1-2-2v-8.14a1 1 0 0 1 .35-.76l8-6.86Z"/></svg>',
           category: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2.2"/></svg>',
+          store: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 4.5h15a1 1 0 0 1 .94.66l1.3 3.6A2.6 2.6 0 0 1 19.3 12.2a2.5 2.5 0 0 1-2.1-1.14 2.5 2.5 0 0 1-4.2 0 2.5 2.5 0 0 1-4.2 0A2.5 2.5 0 0 1 6.7 12.2a2.6 2.6 0 0 1-2.44-3.44l1.3-3.6a1 1 0 0 1 .94-.66ZM5.5 13.5h13V19a1.8 1.8 0 0 1-1.8 1.8H7.3A1.8 1.8 0 0 1 5.5 19v-5.5Z"/></svg>',
           cart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.2 4a1 1 0 0 1 1-.8h1.35a2 2 0 0 1 1.96 1.62l.24 1.18h11.6a1.8 1.8 0 0 1 1.74 2.26l-1.45 5.6A2.6 2.6 0 0 1 17.12 15.8H9.26a2.6 2.6 0 0 1-2.55-2.1L5.1 5.2H4.2a1 1 0 0 1-1-1.2ZM9.2 19.8a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Zm8 0a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z"/></svg>',
           profile: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4.5 19.6C5.4 16 8.3 14 12 14s6.6 2 7.5 5.6a1.1 1.1 0 0 1-1.06 1.4H5.56a1.1 1.1 0 0 1-1.06-1.4Z"/></svg>'
         };
+        const middleItem = middleTab === 'store'
+          ? { key: 'store', label: '超市', icon: 'Home' }
+          : { key: 'recipe', label: 'AI', isAi: true };
         const tabs = [
           { key: 'home', label: '首页', icon: 'Home' },
           { key: 'category', label: '分类', icon: 'Category' },
-          { key: 'recipe', label: 'AI', isAi: true },
+          middleItem,
           { key: 'cart', label: '购物车', icon: 'Cart' },
           { key: 'profile', label: '我的', icon: 'User' }
         ];

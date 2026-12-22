@@ -363,7 +363,7 @@
       document.getElementById('app-root').innerHTML =
         renderBlockSearchResultHeader(summary) +
         renderBlockFilterSort() +
-        '<div class="ddmc-page-scroll bg-page">' +
+        '<div data-scroll-key="' + [state.layout, state.sortBy, state.activeTag, state.promoOnly, state.emptyMode].join('-') + '" class="ddmc-page-scroll bg-page">' +
           renderBlockProductResults(items) +
         '</div>' +
         '<div data-ddmc-block="FloatingCartBar" class="shrink-0 bg-card border-t px-12 py-6 flex items-center justify-between">' +

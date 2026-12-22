@@ -206,7 +206,7 @@
       const summary = getSummary();
       document.getElementById('app-root').innerHTML =
         renderBlockPromoGatherHeader(summary) +
-        '<div class="ddmc-page-scroll bg-page">' +
+        '<div data-scroll-key="' + state.mode + '-' + state.sortBy + '" class="ddmc-page-scroll bg-page">' +
           renderBlockProductWaterfall() +
         '</div>' +
         renderBlockPromoGatherFooter(summary) +

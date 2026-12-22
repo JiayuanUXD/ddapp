@@ -26,7 +26,8 @@
 | `DDMC.vipBannerCard(opts)` | 渲染个人中心深绿渐变绿卡会员大卡（内嵌开卡礼 / ¥15 限时福利 / ¥0 免费领菜 3 张白底权益小卡）。`opts`: `{ isVip, subText, ctaText, onCtaAttr, freeVegImage }`。 |
 | `DDMC.couponBelt(opts)` | 渲染个人中心/会场粉红渐变神券横条（3 张面额券 + 最高省¥66 红色 CTA）。`opts`: `{ tickets, highlightTitle, ctaText, subText, onActionAttr }`。 |
 | `DDMC.toast(text, duration)` | 在手机屏幕中央弹出毛玻璃轻提示（默认 1800ms 自动消失）。 |
-| `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。 |
+| `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。重绘后弹层保持打开，需要收起时显式调用 `closeSheet()`。 |
+| `data-scroll-key="<条件>"` | 写在滚动容器上的属性。底座在重绘 `#app-root` / `#app-sheets`（`innerHTML` 赋值）时自动还原滚动位置和输入焦点；key 变了就回到顶部。例：`'<div data-scroll-key="' + state.activeTab + '" class="ddmc-page-scroll bg-page">'`。切换顶部状态 Tab 时一律从头渲染。 |
 | `DDMC.setupPrototype({ states, onRender })` | 注册页面状态列表（与顶部工具条「状态 Tab」自动同步），并在状态切换或数据变更时触发重绘。 |
 
 ---

@@ -1530,6 +1530,86 @@
         });
       }
 
+      /**
+       * 8b. 重绘时保住用户正在使用的界面状态
+       * 业务代码用 innerHTML 整页重绘，旧节点会连同滚动位置、已打开的弹层、输入焦点一起消失。
+       * 这里接管 #app-root / #app-sheets 的 innerHTML 写入：先记录，写入后还原；切换「状态 Tab」时不还原。
+       * 换成另一份列表、需要回到顶部时，给滚动容器加上随内容变化的 data-scroll-key。
+       */
+      let keepUiState = true;
+
+      function _scrollId(el) {
+        if (el.dataset.scrollKey) return 'key:' + el.dataset.scrollKey;
+        const host = el.closest('[data-ddmc-block], .ddmc-sheet-backdrop');
+        const firstBlock = el.querySelector('[data-ddmc-block]');
+        return [host, firstBlock].map(n => (n ? n.dataset.ddmcBlock || n.id : '')).concat(el.className).join('|');
+      }
+
+      function _captureUiState(container) {
+        const sameScrollers = (tag, id) => [...container.querySelectorAll(tag)].filter(el => _scrollId(el) === id);
+        const scrolls = [...container.querySelectorAll('*')]
+          .filter(el => el.scrollTop || el.scrollLeft)
+          .map(el => {
+            const id = _scrollId(el);
+            return { tag: el.tagName, id, index: sameScrollers(el.tagName, id).indexOf(el), top: el.scrollTop, left: el.scrollLeft };
+          });
+        const openSheetIds = [...container.querySelectorAll('.ddmc-sheet-backdrop[data-open="true"]')].map(el => el.id);
+        const fields = () => [...container.querySelectorAll('input, textarea')];
+        const active = document.activeElement;
+        const fieldIndex = fields().indexOf(active);
+
+        return function restore() {
+          // 先还原弹层再读写布局，新节点首次渲染即为打开态，不会重播入场动画
+          container.querySelectorAll('.ddmc-sheet-backdrop').forEach(el => {
+            if (openSheetIds.includes(el.id)) el.dataset.open = 'true';
+          });
+          scrolls.forEach(({ tag, id, index, top, left }) => {
+            const el = sameScrollers(tag, id)[index];
+            if (!el) return;
+            el.scrollTop = top;
+            el.scrollLeft = left;
+          });
+          const field = fieldIndex >= 0 ? fields()[fieldIndex] : null;
+          if (field && field.getAttribute('oninput') === active.getAttribute('oninput')) {
+            field.focus({ preventScroll: true });
+            if (active.selectionStart !== null) field.setSelectionRange(active.selectionStart, active.selectionEnd);
+          }
+        };
+      }
+
+      function _installUiStateKeeper() {
+        const nativeInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+        ['app-root', 'app-sheets'].forEach(id => {
+          Object.defineProperty(document.getElementById(id), 'innerHTML', {
+            configurable: true,
+            get() { return nativeInnerHTML.get.call(this); },
+            set(markup) {
+              const restore = keepUiState ? _captureUiState(this) : null;
+              nativeInnerHTML.set.call(this, markup);
+              if (restore) restore();
+            }
+          });
+        });
+
+        // 中文输入法组词期间不触发 oninput 重绘，否则输入框被替换、拼音直接上屏；组词结束后补发一次
+        const appViewport = document.getElementById('app-viewport');
+        appViewport.addEventListener('input', e => { if (e.isComposing) e.stopPropagation(); }, true);
+        appViewport.addEventListener('compositionend', e => {
+          e.target.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      }
+
+      /** 按当前状态 Tab 从头渲染：滚动回到顶部、弹层关闭 */
+      function _renderCurrentState() {
+        if (!renderCallback) return;
+        keepUiState = false;
+        try {
+          renderCallback(currentState, stateDefinitions[currentState]);
+        } finally {
+          keepUiState = true;
+        }
+      }
+
       function _syncStateTabs(activeKey) {
         const tabs = document.getElementById('viewer-state-tabs');
         if (!tabs) return;
@@ -1542,6 +1622,7 @@
 
       /** 9. 注册多状态快照并与顶部状态 Tab 联动 */
       function setupPrototype({ states = { default: { label: '默认' } }, onRender }) {
+        if (!renderCallback) _installUiStateKeeper();
         stateDefinitions = states;
         renderCallback = onRender;
         const keys = Object.keys(states);
@@ -1570,7 +1651,7 @@
             btn.onclick = () => setState(btn.dataset.stateKey);
           });
         }
-        if (renderCallback) renderCallback(currentState, stateDefinitions[currentState]);
+        _renderCurrentState();
       }
 
       function setState(nextState) {
@@ -1579,7 +1660,7 @@
         _syncStateTabs(nextState);
         const firstKey = Object.keys(stateDefinitions)[0] || 'default';
         window.location.hash = nextState === firstKey ? '' : 'state=' + encodeURIComponent(nextState);
-        if (renderCallback) renderCallback(currentState, stateDefinitions[currentState]);
+        _renderCurrentState();
       }
 
       /** 9b. 离线高分截图（仅截取 390×844 页面本体为 2x PNG 并写入剪贴板，不含真机外框；不支持剪贴板时自动下载） */

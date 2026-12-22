@@ -159,7 +159,7 @@
     function renderView(openSheetId) {
       document.getElementById('app-root').innerHTML =
         renderBlockMessageCenterHeader() +
-        '<div class="ddmc-page-scroll bg-page">' +
+        '<div data-scroll-key="' + state.activeCategory + '" class="ddmc-page-scroll bg-page">' +
           renderBlockMessageList() +
         '</div>' +
         DDMC.homeIndicator('bg-page');

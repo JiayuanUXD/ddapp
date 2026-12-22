@@ -20,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -57,6 +58,39 @@ COPY_FILES = ['SKILL.md', 'skill.json', 'demo-fresh-fruit-prototype.html']
 COPY_DIRS = ['references', 'scripts']
 ASSET_ITEMS = ['prototype-shell.html', 'tokens-extra.json', 'scenes']
 GALLERY_ASSET_ITEMS = ['media-catalog.json', 'media-fallback.json']
+
+
+class UnsafeDestinationError(RuntimeError):
+    """目标目录不是 ddapp 自己的安装目录，覆盖会删掉别的内容。"""
+
+
+def _is_ddapp_install(path: Path) -> bool:
+    try:
+        if json.loads((path / META_FILENAME).read_text(encoding='utf-8')).get('name') == SKILL_NAME:
+            return True
+    except (OSError, ValueError, AttributeError):
+        pass
+    # 早期版本或手工复制的目录没有元数据，改看 SKILL.md 的 frontmatter
+    try:
+        lines = (path / 'SKILL.md').read_text(encoding='utf-8').splitlines()[:10]
+    except (OSError, ValueError):
+        return False
+    return f'name: {SKILL_NAME}' in lines
+
+
+def _ensure_replaceable(dest: Path, source_root: Path) -> None:
+    """覆盖安装会整体替换目标目录，因此只放行空目录和 ddapp 自己的安装目录。"""
+    source_root = Path(source_root).resolve()
+    if dest == source_root or dest in source_root.parents:
+        raise UnsafeDestinationError(f'目标包含正在使用的 ddapp 源码，拒绝覆盖：{dest}')
+    if (dest / '.git').exists():
+        raise UnsafeDestinationError(f'目标是 Git 仓库，拒绝覆盖：{dest}')
+    if not dest.is_dir():
+        raise UnsafeDestinationError(f'目标不是目录，拒绝覆盖：{dest}')
+    if any(dest.iterdir()) and not _is_ddapp_install(dest):
+        raise UnsafeDestinationError(
+            f'目标不是 ddapp 安装目录，拒绝覆盖：{dest}（如需装到该目录下，请改用 --dest "{dest / SKILL_NAME}"）'
+        )
 
 
 def _ignore_junk(_dir, names):
@@ -130,23 +164,60 @@ def install_to(
             prev_meta = {}
 
     if dest_skill_dir.exists():
+        _ensure_replaceable(dest_skill_dir, source_root)
         if not force:
             raise FileExistsError(f'目标已存在：{dest_skill_dir}（如需覆盖请加 --force）')
-        shutil.rmtree(dest_skill_dir)
 
-    dest_skill_dir.mkdir(parents=True, exist_ok=True)
+    # 先在同级临时目录装好新版本，再把旧版本挪作备份、换入新版本；任何一步失败都还原旧版本
+    dest_skill_dir.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix='.ddapp-install-', dir=dest_skill_dir.parent))
+    staged, backup = staging / 'new', staging / 'previous'
+    try:
+        staged.mkdir()
+        _write_bundle(
+            staged,
+            dest_skill_dir,
+            source_root=source_root,
+            prev_meta=prev_meta,
+            target=target,
+            is_global=is_global,
+            repo_url=repo_url,
+            branch=branch,
+        )
+        if dest_skill_dir.exists():
+            os.replace(dest_skill_dir, backup)
+        os.replace(staged, dest_skill_dir)
+    finally:
+        if backup.exists() and not dest_skill_dir.exists():
+            os.replace(backup, dest_skill_dir)  # 若还原也失败会在此抛出，备份仍留在 staging 里
+        shutil.rmtree(staging)
 
+    return dest_skill_dir
+
+
+def _write_bundle(
+    out_dir: Path,
+    dest_skill_dir: Path,
+    *,
+    source_root: Path,
+    prev_meta: dict,
+    target: str,
+    is_global: bool,
+    repo_url: str,
+    branch: str,
+) -> None:
+    """把运行必需文件写入 out_dir；SKILL.md 里的路径按最终安装位置 dest_skill_dir 固化。"""
     for fname in COPY_FILES:
         src = source_root / fname
         if src.exists():
-            shutil.copy2(src, dest_skill_dir / fname)
+            shutil.copy2(src, out_dir / fname)
 
     for dname in COPY_DIRS:
         src = source_root / dname
         if src.exists():
-            shutil.copytree(src, dest_skill_dir / dname, ignore=_ignore_junk)
+            shutil.copytree(src, out_dir / dname, ignore=_ignore_junk)
 
-    dest_assets = dest_skill_dir / 'assets'
+    dest_assets = out_dir / 'assets'
     dest_assets.mkdir(parents=True, exist_ok=True)
     source_assets = source_root / 'assets'
     media_items = GALLERY_ASSET_ITEMS if all((source_assets / item).is_file() for item in GALLERY_ASSET_ITEMS) else [
@@ -161,7 +232,7 @@ def install_to(
         else:
             shutil.copy2(src, dest_assets / item)
 
-    skill_md = dest_skill_dir / 'SKILL.md'
+    skill_md = out_dir / 'SKILL.md'
     if skill_md.exists():
         text = skill_md.read_text(encoding='utf-8')
         skill_md.write_text(text.replace('<本技能目录>', str(dest_skill_dir)), encoding='utf-8')
@@ -181,12 +252,10 @@ def install_to(
         'isGlobal': is_global if is_global is not None else prev_meta.get('isGlobal', False),
         'installedAt': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
     }
-    (dest_skill_dir / META_FILENAME).write_text(
+    (out_dir / META_FILENAME).write_text(
         json.dumps(meta, ensure_ascii=False, indent=2) + '\n',
         encoding='utf-8',
     )
-
-    return dest_skill_dir
 
 
 def resolve_target_dir(target: str, is_global: bool, project_dir: Path) -> Path:
@@ -242,7 +311,7 @@ def main():
                 branch=args.branch,
             )
             print(f'  ✓ [custom     ] 已安装到 {dest}')
-        except FileExistsError as exc:
+        except (FileExistsError, UnsafeDestinationError) as exc:
             print(f'  ✗ {exc}', file=sys.stderr)
             sys.exit(1)
         return
@@ -272,7 +341,7 @@ def main():
             )
             installed.append((t, dest))
             print(f'  ✓ [{t:11s}] 已安装到 {dest}')
-        except FileExistsError as exc:
+        except (FileExistsError, UnsafeDestinationError) as exc:
             print(f'  ✗ [{t:11s}] {exc}', file=sys.stderr)
             sys.exit(1)
 

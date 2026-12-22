@@ -276,7 +276,7 @@
     function renderView(openSheetId) {
       document.getElementById('app-root').innerHTML =
         renderBlockReviewFilterHeader() +
-        '<div class="ddmc-page-scroll bg-page">' +
+        '<div data-scroll-key="' + state.activeFilter + '" class="ddmc-page-scroll bg-page">' +
           renderBlockReviewFeedList() +
         '</div>' +
         renderBlockBottomActionBar() +

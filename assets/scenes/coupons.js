@@ -294,7 +294,7 @@
     function renderView(openSheetId) {
       document.getElementById('app-root').innerHTML =
         renderBlockCouponCenterHeader() +
-        '<div class="ddmc-page-scroll bg-page">' +
+        '<div data-scroll-key="' + state.activeTab + '-' + state.historySubTab + '" class="ddmc-page-scroll bg-page">' +
           renderBlockCouponCenterList() +
         '</div>' +
         renderBlockCouponCenterFooter() +

@@ -10,12 +10,16 @@
       freeShippingThreshold: 49,
       promoThreshold: 39,
       promoDiscount: 8,
+      giftThreshold: 29,
+      fullGiftThreshold: 40,
+      bundleCount: 3,      // 满折：group 为 discount 的商品满 3 件
+      bundleRate: 0.8,     // 满折：享 8 折
       vipExtraSave: '10.26',
       swapItems: [
-        { id: 'sw1', badge: '7折', title: '海鲜卤汁(升级版) 500ml', price: 19.9, originalPrice: '26.8', image: DDMC.media('cart-swap-1') },
-        { id: 'sw2', badge: '7折', title: '原酿特级生抽酱油 500ml', price: 14.9, originalPrice: '20.8', image: DDMC.media('cart-swap-2') },
-        { id: 'sw3', badge: '8折', title: '鲜榨低温复合果汁 300ml', price: 9.9, originalPrice: '13.9', image: DDMC.media('cart-swap-3') },
-        { id: 'sw4', badge: '7折', title: '黑松露风味拌饭酱 220g', price: 16.9, originalPrice: '23.8', image: DDMC.media('cart-swap-4') }
+        { id: 'sw1', badge: '7折', title: '去皮白萝卜段 约400g', price: 4.9, originalPrice: '6.9', image: DDMC.media('cart-swap-1') },
+        { id: 'sw2', badge: '7折', title: '麻婆风味牛油锅底', price: 14.9, originalPrice: '20.8', image: DDMC.media('cart-swap-2') },
+        { id: 'sw3', badge: '7折', title: '老北京石磨二八酱', price: 9.9, originalPrice: '13.9', image: DDMC.media('cart-swap-3') },
+        { id: 'sw4', badge: '7折', title: '鲜切牛肉片 200g', price: 16.9, originalPrice: '23.8', image: DDMC.media('cart-swap-4') }
       ],
       giftItem: {
         title: '【指定风味】艾草精美小锤1个',
@@ -24,10 +28,10 @@
         image: DDMC.media('cart-gift')
       },
       items: [
-        { id: 'k1', group: 'swap', badge: '换购', title: '元气森林气泡水乳酸菌味 480ml', spec: '仅今日可配送', estPrice: '', price: 8.9, originalPrice: '12.8', image: DDMC.media('cart-soda') },
-        { id: 'k2', group: 'discount', badge: '', title: '丹东红颜奶油草莓 约300g/盒', spec: '约300g/盒 · 满3件8折', estPrice: '16.7', price: 20.9, originalPrice: '26.8', image: DDMC.media('strawberry') },
-        { id: 'k3', group: 'discount', badge: '', title: '鲜活青壳基围虾 约250g/份', spec: '充氧鲜活配送', estPrice: '15.9', price: 19.9, originalPrice: '24.9', image: DDMC.media('shrimp') },
-        { id: 'k4', group: 'discount', badge: '', title: '简爱0%蔗糖高蛋白酸奶 400g', spec: '400g/杯 · 冷链直达', estPrice: '12.7', price: 15.9, originalPrice: '19.9', image: DDMC.media('yogurt') }
+        { id: 'k1', group: 'swap', badge: '换购', title: '元气森林气泡水乳酸菌味 480ml', spec: '仅今日可配送', price: 8.9, originalPrice: '12.8', image: DDMC.media('cart-soda') },
+        { id: 'k2', group: 'discount', badge: '', title: '丹东红颜奶油草莓 约300g/盒', spec: '约300g/盒 · 满3件8折', price: 20.9, originalPrice: '26.8', image: DDMC.media('strawberry') },
+        { id: 'k3', group: 'discount', badge: '', title: '鲜活青壳基围虾 约250g/份', spec: '充氧鲜活配送', price: 19.9, originalPrice: '24.9', image: DDMC.media('shrimp') },
+        { id: 'k4', group: 'discount', badge: '', title: '简爱0%蔗糖高蛋白酸奶 400g', spec: '400g/杯 · 冷链直达', price: 15.9, originalPrice: '19.9', image: DDMC.media('yogurt') }
       ],
       addonItems: [
         { id: 'a1', title: '崇明有机鸡毛菜 300g', price: 4.9, image: DDMC.media('greens') },
@@ -66,6 +70,8 @@
       let totalCount = 0;
       let checkedCount = 0;
       let rawTotal = 0;
+      let bundleQty = 0;
+      let bundleTotal = 0;
       for (const p of all) {
         const q = state.qty[p.id] || 0;
         if (q <= 0) continue;
@@ -73,10 +79,17 @@
         if (state.checked[p.id]) {
           checkedCount += q;
           rawTotal += p.price * q;
+          if (p.group === 'discount') {
+            bundleQty += q;
+            bundleTotal += p.price * q;
+          }
         }
       }
-      const discount = rawTotal >= SCENE_CONFIG.promoThreshold ? SCENE_CONFIG.promoDiscount : 0;
-      const finalTotal = Math.max(0, rawTotal - discount);
+      const bundleMet = bundleQty >= SCENE_CONFIG.bundleCount;
+      // 先取到角再相减，保证明细各行加起来等于合计
+      const bundleDiscount = bundleMet ? Math.round(bundleTotal * (1 - SCENE_CONFIG.bundleRate) * 10) / 10 : 0;
+      const promoDiscount = rawTotal >= SCENE_CONFIG.promoThreshold ? SCENE_CONFIG.promoDiscount : 0;
+      const finalTotal = Math.max(0, rawTotal - bundleDiscount - promoDiscount);
       const diffPromo = Math.max(0, SCENE_CONFIG.promoThreshold - rawTotal);
       const diffShip = Math.max(0, SCENE_CONFIG.freeShippingThreshold - finalTotal);
       const activeIds = all.filter(p => (state.qty[p.id] || 0) > 0).map(p => p.id);
@@ -85,7 +98,13 @@
         totalCount,
         checkedCount,
         rawTotal: rawTotal.toFixed(1),
-        discount: discount.toFixed(1),
+        bundleMet,
+        bundleGap: Math.max(0, SCENE_CONFIG.bundleCount - bundleQty),
+        bundleDiscount: bundleDiscount.toFixed(1),
+        promoDiscount: promoDiscount.toFixed(1),
+        discount: (bundleDiscount + promoDiscount).toFixed(1),
+        diffGift: Math.max(0, SCENE_CONFIG.giftThreshold - rawTotal).toFixed(1),
+        diffFullGift: Math.max(0, SCENE_CONFIG.fullGiftThreshold - rawTotal).toFixed(1),
         finalTotal: finalTotal.toFixed(1),
         diffPromo: diffPromo.toFixed(1),
         diffShip: diffShip.toFixed(1),
@@ -130,6 +149,24 @@
       DDMC.openSheet('estimate-sheet');
     };
 
+    window.handleSubmitCartOrder = function () {
+      const summary = calcCartSummary();
+      if (summary.checkedCount === 0) return;
+      state.paidOrder = { no: 'DD' + Date.now().toString().slice(-10), amount: summary.finalTotal, count: summary.checkedCount };
+      for (const id of Object.keys(state.checked)) {
+        if (!state.checked[id]) continue;
+        delete state.qty[id];
+        delete state.checked[id];
+      }
+      DDMC.closeSheet();
+      renderView();
+    };
+
+    window.handleFinishCartOrder = function () {
+      state.paidOrder = null;
+      renderView();
+    };
+
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
     function renderBlockCartHeader(summary) {
       return (
@@ -161,8 +198,23 @@
       );
     }
 
-    function renderCartRow(item) {
+    function renderBlockCartOrderSuccess() {
+      return (
+        '<div data-ddmc-block="CartOrderSuccess" class="px-9 pt-9">' +
+          '<div class="bg-card rounded-card p-16 flex flex-col items-center gap-9 text-center">' +
+            DDMC.icon('circle-Check', 32, 'icon-brand') +
+            '<span class="type-header-16 text-primary">下单成功，预计 29 分钟送达</span>' +
+            '<div class="flex items-baseline gap-4"><span class="type-standard-12 text-secondary">共 ' + state.paidOrder.count + ' 件，实付</span>' + DDMC.price(state.paidOrder.amount, { size: 'card' }) + '</div>' +
+            '<span class="type-standard-11 text-tertiary">订单号 ' + state.paidOrder.no + '</span>' +
+            '<button type="button" onclick="handleFinishCartOrder()" class="ddmc-btn ddmc-btn--secondary ddmc-btn--large">返回购物车</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderCartRow(item, summary) {
       const checked = !!state.checked[item.id];
+      const showEstimate = checked && summary.bundleMet && item.group === 'discount';
       const q = state.qty[item.id] || 0;
       return (
         '<div class="flex items-center gap-8 py-6 border-b">' +
@@ -177,7 +229,7 @@
             '<div class="flex items-center justify-between gap-4">' +
               '<div class="flex flex-col">' +
                 DDMC.price(item.price, { size: 'compact', originalPrice: item.originalPrice }) +
-                (item.estPrice ? '<span class="type-standard-10 text-price">¥' + item.estPrice + ' 预估到手价</span>' : '') +
+                (showEstimate ? '<span class="type-standard-10 text-price">¥' + (item.price * SCENE_CONFIG.bundleRate).toFixed(1) + ' 预估到手价</span>' : '') +
               '</div>' +
               DDMC.stepper({ count: q, onMinusAttr: 'onclick="handleCartStep(\'' + item.id + '\',-1)"', onPlusAttr: 'onclick="handleCartStep(\'' + item.id + '\',1)"' }) +
             '</div>' +
@@ -189,6 +241,7 @@
     function renderBlockCartItems(summary) {
       const activeItems = getAllProducts().filter(p => (state.qty[p.id] || 0) > 0);
       if (activeItems.length === 0) {
+        if (state.paidOrder) return '';
         return (
           '<div data-ddmc-block="CartEmptyState" class="p-16 flex flex-col gap-12">' +
             '<div class="bg-card rounded-card p-24 flex flex-col items-center gap-9 text-center">' +
@@ -200,13 +253,15 @@
         );
       }
 
-      const firstGroup = activeItems.slice(0, 1);
-      const secondGroup = activeItems.slice(1);
+      const bundleGroup = activeItems.filter(p => p.group === 'discount');
+      const otherGroup = activeItems.filter(p => p.group !== 'discount');
 
       return (
         '<div data-ddmc-block="CartItemGroup" class="p-9 flex flex-col gap-8">' +
           '<div class="bg-card rounded-card p-9 flex flex-col gap-6">' +
-            DDMC.promoStrip({ tag: '满赠活动', text: '已满29元，可获得免费赠品', actionText: '选择赠品 >', onActionAttr: 'onclick="DDMC.toast(\'已自动加入满赠好礼\')"' }) +
+            (parseFloat(summary.diffGift) > 0
+              ? DDMC.promoStrip({ tag: '满赠活动', text: '满29元可得免费赠品，还差¥' + summary.diffGift, actionText: '去凑单 >', onActionAttr: 'onclick="DDMC.openSheet(\'addon-sheet\')"' })
+              : DDMC.promoStrip({ tag: '满赠活动', text: '已满29元，可获得免费赠品', actionText: '选择赠品 >', onActionAttr: 'onclick="DDMC.toast(\'已自动加入满赠好礼\')"' })) +
             DDMC.promoStrip({
               tag: '全场换购',
               text: parseFloat(summary.diffPromo) > 0 ? '满39元享超值换购，还差¥' + summary.diffPromo : '已满39元，以下好物享7折起换购',
@@ -228,8 +283,8 @@
                 '</div>'
               )).join('') +
             '</div>' +
-            firstGroup.map(renderCartRow).join('') +
-            DDMC.promoStrip({ tag: '全场满赠', text: '满40元，赠以下商品（赠完即止）', actionText: '查看活动 >', onActionAttr: 'onclick="DDMC.toast(\'满40元自动随单赠送\')"', tone: 'pink' }) +
+            otherGroup.map(item => renderCartRow(item, summary)).join('') +
+            DDMC.promoStrip({ tag: '全场满赠', text: parseFloat(summary.diffFullGift) > 0 ? '满40元赠以下商品，还差¥' + summary.diffFullGift : '已满40元，赠以下商品（赠完即止）', actionText: '查看活动 >', onActionAttr: 'onclick="DDMC.toast(\'满40元自动随单赠送\')"', tone: 'pink' }) +
             '<div class="flex items-center gap-8 py-4 border-b">' +
               '<span class="shrink-0" style="width:20px;"></span>' +
               '<img src="' + SCENE_CONFIG.giftItem.image + '" alt="" class="rounded-6 shrink-0" style="width:52px;height:52px;object-fit:cover;" />' +
@@ -241,8 +296,10 @@
                 '</div>' +
               '</div>' +
             '</div>' +
-            DDMC.promoStrip({ tag: '满折', text: '满3件立享8折，已享8折优惠', actionText: '查看活动 >', onActionAttr: 'onclick="DDMC.openSheet(\'estimate-sheet\')"' }) +
-            secondGroup.map(renderCartRow).join('') +
+            (bundleGroup.length > 0
+              ? DDMC.promoStrip({ tag: '满折', text: summary.bundleMet ? '满3件立享8折，已享8折优惠' : '满3件立享8折，还差' + summary.bundleGap + '件', actionText: '查看明细 >', onActionAttr: 'onclick="DDMC.openSheet(\'estimate-sheet\')"' })
+              : '') +
+            bundleGroup.map(item => renderCartRow(item, summary)).join('') +
           '</div>' +
         '</div>'
       );
@@ -277,11 +334,12 @@
             '<div class="ddmc-sheet-header border-b"><span class="type-header-16 text-primary">优惠金额明细</span><button type="button" class="ddmc-sheet-close" onclick="DDMC.closeSheet()" aria-label="关闭">' + DDMC.icon('Sheet Close', 24) + '</button></div>' +
             '<div class="ddmc-sheet-body p-12 flex flex-col gap-9">' +
               '<div class="bg-card rounded-card p-12 flex flex-col gap-6">' +
-                '<div class="flex items-center justify-between type-standard-12 text-secondary"><span>商品原价（' + summary.checkedCount + '件）</span><span>¥' + summary.rawTotal + '</span></div>' +
-                '<div class="flex items-center justify-between type-standard-12 text-price"><span>满减优惠抵扣</span><span>-¥' + summary.discount + '</span></div>' +
-                '<div class="flex items-center justify-between border-t pt-6"><span class="type-header-14 text-primary">预估到手价</span>' + DDMC.price(summary.finalTotal, { size: 'detail' }) + '</div>' +
+                '<div data-row="raw" class="flex items-center justify-between type-standard-12 text-secondary"><span>商品原价（' + summary.checkedCount + '件）</span><span>¥' + summary.rawTotal + '</span></div>' +
+                '<div data-row="bundle" class="flex items-center justify-between type-standard-12 text-price"><span>满3件享8折' + (summary.bundleMet ? '' : '（还差' + summary.bundleGap + '件）') + '</span><span>-¥' + summary.bundleDiscount + '</span></div>' +
+                '<div data-row="promo" class="flex items-center justify-between type-standard-12 text-price"><span>满39元减8元' + (parseFloat(summary.diffPromo) > 0 ? '（还差¥' + summary.diffPromo + '）' : '') + '</span><span>-¥' + summary.promoDiscount + '</span></div>' +
+                '<div data-row="final" class="flex items-center justify-between border-t pt-6"><span class="type-header-14 text-primary">预估到手价</span>' + DDMC.price(summary.finalTotal, { size: 'detail' }) + '</div>' +
               '</div>' +
-              '<button type="button" onclick="DDMC.closeSheet();DDMC.toast(\'正在进入提单确认页\')" class="ddmc-btn ddmc-btn--danger ddmc-btn--xlarge ddmc-btn--full">确认去结算 · ¥' + summary.finalTotal + '</button>' +
+              '<button type="button" onclick="handleSubmitCartOrder()" ' + (summary.checkedCount === 0 ? 'disabled' : '') + ' class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge ddmc-btn--full">提交订单 · ¥' + summary.finalTotal + '</button>' +
             '</div>' +
             DDMC.homeIndicator('bg-card') +
           '</div>' +
@@ -311,7 +369,7 @@
       document.getElementById('app-root').innerHTML =
         renderBlockCartHeader(summary) +
         '<div class="ddmc-page-scroll bg-page">' +
-          (state.activeTab === 'frequent' ? renderBlockFrequentBuy() : renderBlockCartItems(summary)) +
+          (state.activeTab === 'frequent' ? renderBlockFrequentBuy() : (state.paidOrder ? renderBlockCartOrderSuccess() : '') + renderBlockCartItems(summary)) +
         '</div>' +
         (state.activeTab === 'cart' && summary.totalCount > 0
           ? '<div data-ddmc-block="CartSettleBar" class="shrink-0 bg-card border-t px-12 py-6 flex items-center justify-between">' +
