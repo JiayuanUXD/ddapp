@@ -61,6 +61,9 @@ python3 scripts/new_prototype.py grocery-home --scene home
 # 修改页面里的 DDMC.media 素材键后，补齐新引用
 python3 scripts/new_prototype.py --refresh-media grocery-home-prototype.html
 
+# 页面里新引用了底座没有的长尾 CSS 变量时，补注入
+python3 scripts/new_prototype.py --refresh-tokens grocery-home-prototype.html
+
 # 只用本地素材和缓存生成
 python3 scripts/new_prototype.py offline-home --scene home --offline-media --no-update-check
 ```
@@ -97,8 +100,8 @@ python3 <已安装技能目录>/scripts/update_skill.py
 |---|---|
 | `SKILL.md` | `ddapp` 主手册：触发场景、5 步流程、自查清单、常见失误 |
 | `skill.json` | 技能包元信息（版本、关键词、支持的 19 个 AI 平台清单） |
-| `assets/prototype-shell.html` | **轻量公共底座**（约 106 KB）。含 317 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
-| `assets/tokens-extra.json` | **长尾 CSS 变量按需补注库**（660 个浅色 / 110 个暗黑细分组件变量，与 `ddmc-ds` 同步）。业务代码引用时由 `new_prototype.py` 自动按需注入，保持底座轻量 |
+| `assets/prototype-shell.html` | **轻量公共底座**（约 130 KB）。含 318 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
+| `assets/tokens-extra.json` | **长尾 CSS 变量按需补注库**（660 个浅色 / 110 个暗黑细分组件变量，与 `ddmc-ds` 同步）。生成时由 `new_prototype.py` 按引用注入，之后新增的引用用 `--refresh-tokens` 补上，保持底座轻量 |
 | `assets/scenes/` | **1:1 黄金场景设计稿库**。与 `ddmc-ds` 26 页全链路对齐沉淀的 22 大高保真场景脚本（新增 `supermarket` / `payment-result` / `coupon-gather`） |
 | `assets/media-catalog.json` / `assets/media-fallback.json` | 图库素材键、版本路径、校验值与 6 张随包兜底图 |
 | `assets/fresh-media-pack.json` | 源码仓库中的全量素材备份，可导出图库文件或用于本地生成 |
@@ -109,16 +112,18 @@ python3 <已安装技能目录>/scripts/update_skill.py
 | `scripts/install_skill.py` | 跨平台一键安装器：支持 19 个 AI 工具、逗号多选与版本元数据写入 |
 | `scripts/update_skill.py` | 版本检查与一键升级器：24h 节流静默检查 + 一键原地升级 |
 | `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes` 与 `--scene <id>`，一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
-| `scripts/validate_prototype.py` | 交付校验器：机器裁决零硬编码样式/字号、CSS 变量与图标真伪、零外链、状态数等硬规矩 |
+| `scripts/validate_prototype.py` | 交付校验器：先查代码（零硬编码样式、变量/图标/类名/接口真伪、零外链、状态数），本机有 Chrome / Edge 时再打开页面查脚本报错、390px 溢出、主流程和点了没反应的控件，可输出深浅色截图 |
+| `scripts/browser_check.py` / `scripts/browser_probe.js` | 校验器打开浏览器时用的部分 |
+| `scripts/sync_docs.py` | 维护用：把版本号、场景清单、状态表、图标数和示例页底座从唯一来源同步到各处 |
 | `scripts/build_media_pack.py` | 从原图构建素材包，或将已有素材包导出为独立图片和图库索引 |
 | `scripts/inline_images.py` | 本地图片离线内联器：将原型中引用的本地图片一键压缩转为 WebP Base64 |
-| `scripts/tests/` | 脚手架、校验器、安装/升级器与全部黄金场景母版的回归测试 |
+| `scripts/tests/` | 脚手架、校验器、浏览器行为、安装/升级器与全部黄金场景母版的回归测试 |
 
 ## 直接看示例
 
 双击 `demo-fresh-fruit-prototype.html`，在浏览器里打开。顶部的工具栏可以切：
 
-- **状态 Tab**：默认 / 已领券 / 已满免运费 / 优惠明细展开 / 爆款售罄（点击切换，也可以按左右方向键逐个看）
+- **状态 Tab**：默认态 / 已领双券抵扣态 / 已满49免运费态 / 优惠明细半屏展开态 / 爆款售罄态（点击切换，也可以按左右方向键逐个看）
 - **深浅色**：默认跟随系统，点一下切到另一种，再点一下恢复跟随
 - **真机框 / 楼层轮廓 / 一键截图**：默认 390px 视口，支持显隐 iPhone 真机外框、高亮楼层边界，以及点击「截图」仅截取 390×844 页面本体（不含真机外框、2× 高清）复制到剪贴板（不支持剪贴板时自动下载 PNG）
 
@@ -132,7 +137,9 @@ python3 <已安装技能目录>/scripts/update_skill.py
 python3 scripts/new_prototype.py --list-scenes                                                  # 查看全部黄金场景母版
 python3 scripts/new_prototype.py watermelon-fest --scene promo-venue --title "夏季西瓜节会场"    # 克隆会场场景母版
 python3 scripts/validate_prototype.py demo-fresh-fruit-prototype.html                           # 校验原型（demo 应通过）
+python3 scripts/validate_prototype.py demo-fresh-fruit-prototype.html --shots /tmp/shots        # 同时为每个状态存一张深浅色截图
 python3 scripts/install_skill.py --list-targets                                                 # 查看全部 19 个可安装平台
+python3 scripts/sync_docs.py --check                                                            # 检查版本号、场景数、状态表是否一致
 python3 -m unittest discover -s scripts/tests -v                                                # 回归测试（含全部场景与升级链路）
 ```
 
@@ -145,7 +152,9 @@ python3 -m unittest discover -s scripts/tests -v                                
 - **文案和计算一致**。说「已抵扣」就得真算了门槛；不够就说「还差多少」。
 - **交付文件可离线**。图库只在生成阶段取图，使用的图片随 HTML 一起交付。
 
-其中零硬编码样式、不依赖网络、多状态由 `scripts/validate_prototype.py` 机器裁决；真交互与文案计算仍需人工判断。
+其中零硬编码样式、不依赖网络、多状态由 `scripts/validate_prototype.py` 查代码裁决；本机有 Chrome / Edge 时，它还会点一遍主流程，走到最后只弹提示就算不通过。文案计算仍需人工判断。
+
+改版本号只改 `skill.json`，改状态只改场景脚本，然后运行 `python3 scripts/sync_docs.py`，其余文件由它更新。
 
 ## 和设计系统仓库的关系
 

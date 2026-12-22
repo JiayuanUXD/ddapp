@@ -150,6 +150,24 @@ def _build_extra_tokens_css(script_body):
     return '\n'.join(blocks)
 
 
+def assemble(title, script_body, media_bundle):
+    """底座 + 标题 + 业务脚本 + 素材，拼成完整页面。"""
+    shell = SHELL_PATH.read_text(encoding='utf-8')
+    content = re.sub(r'<title>.*?</title>', lambda _: f'<title>{escape(title)}</title>', shell, count=1, flags=re.S)
+    extra_css = _build_extra_tokens_css(script_body)
+    if extra_css:
+        content = content.replace(TOKENS_START, _tokens_block(extra_css), 1)
+    if media_bundle:
+        content = content.replace('window.DDMC_MEDIA = {};', f'window.DDMC_MEDIA = {_media_json(media_bundle)};', 1)
+    return re.sub(
+        r'(<script id="prototype-app-script">).*?(</script>)',
+        lambda m: m.group(1) + '\n' + script_body + m.group(2),
+        content,
+        count=1,
+        flags=re.S,
+    )
+
+
 def scaffold(name, title=None, out_dir='.', scene='blank', *, offline=False):
     if not NAME_RE.fullmatch(name or ''):
         raise ValueError(f'页面英文名不合法：{name!r}（要求小写字母开头，仅含小写字母/数字/连字符）')
@@ -172,21 +190,7 @@ def scaffold(name, title=None, out_dir='.', scene='blank', *, offline=False):
         script_body = STARTER
         resolved_title = title or name
 
-    shell = SHELL_PATH.read_text(encoding='utf-8')
-    content = re.sub(r'<title>.*?</title>', lambda _: f'<title>{escape(resolved_title)}</title>', shell, count=1, flags=re.S)
-    extra_css = _build_extra_tokens_css(script_body)
-    if extra_css:
-        content = content.replace(TOKENS_START, _tokens_block(extra_css), 1)
-    media_bundle = _build_media_bundle(script_body, offline=offline)
-    if media_bundle:
-        content = content.replace('window.DDMC_MEDIA = {};', f'window.DDMC_MEDIA = {_media_json(media_bundle)};', 1)
-    content = re.sub(
-        r'(<script id="prototype-app-script">).*?(</script>)',
-        lambda m: m.group(1) + '\n' + script_body + m.group(2),
-        content,
-        count=1,
-        flags=re.S,
-    )
+    content = assemble(resolved_title, script_body, _build_media_bundle(script_body, offline=offline))
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open('x', encoding='utf-8') as target:
         target.write(content)
