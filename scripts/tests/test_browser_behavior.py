@@ -229,6 +229,16 @@ class TestSceneInteractions(unittest.TestCase):
         """)
         self.assertEqual(result, {'checked': [True]})
 
+    def test_text_left_buttons_are_left_aligned(self):
+        """button 默认居中，标了 text-left 的整行按钮（地址、客服问题等）必须真的左对齐。"""
+        body = """
+          const els = $$('#app-viewport .text-left');
+          return { found: els.length > 0, wrong: els.filter(el => getComputedStyle(el).textAlign !== 'left').length };
+        """
+        for scene in ('address-select', 'customer-service', 'checkout'):
+            with self.subTest(scene=scene):
+                self.assertEqual(probe(scene, body), {'found': True, 'wrong': 0})
+
     def test_no_scene_overflows_the_390_viewport(self):
         body = """
           const bad = [];
