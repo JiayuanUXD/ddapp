@@ -23,7 +23,8 @@
 
     // 【第 2 段：状态机与交互事件区】
     let state = {
-      activeTab: 'unused', // 'unused' | 'history'
+      activeTab: 'unused',     // 'unused' | 'history'
+      historySubTab: 'used',   // 'used' | 'expired'（对齐 ddmc-ds coupons-history）
       coupons: INITIAL_COUPONS.map(c => ({ ...c })),
       expandedRuleId: '',
       activeExpandId: 'cp-1',
@@ -35,6 +36,7 @@
       DDMC.closeSheet();
       state = {
         activeTab: stateName === 'history' ? 'history' : 'unused',
+        historySubTab: 'used',
         coupons: INITIAL_COUPONS.map(c => ({ ...c })),
         expandedRuleId: stateName === 'unused' ? 'cp-1' : '',
         activeExpandId: 'cp-1',
@@ -42,6 +44,11 @@
         redeemApplied: false
       };
     }
+
+    window.handleHistorySubTab = function (sub) {
+      state.historySubTab = sub;
+      renderView();
+    };
 
     function getUnusedCount() {
       return state.coupons.filter(c => c.status === 'unused').length;
@@ -164,13 +171,13 @@
       if (isHistory) {
         actionHtml = '<span class="px-8 py-3 rounded-full bg-page type-standard-11 text-disabled shrink-0">' + (c.actionMode === 'used' ? '已使用' : '已过期') + '</span>';
       } else if (c.actionMode === 'expand') {
-        actionHtml = '<button type="button" onclick="handleOpenExpand(\'' + c.id + '\')" class="ddmc-btn ddmc-btn--danger ddmc-btn--medium shrink-0">去膨胀</button>';
+        actionHtml = '<button type="button" onclick="handleOpenExpand(\'' + c.id + '\')" class="ddmc-btn ddmc-btn--danger ddmc-btn--coupon shrink-0">去膨胀</button>';
       } else {
-        actionHtml = '<button type="button" onclick="handleUseCoupon(\'' + c.id + '\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--medium shrink-0">去使用</button>';
+        actionHtml = '<button type="button" onclick="handleUseCoupon(\'' + c.id + '\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--coupon shrink-0">去使用</button>';
       }
 
       return (
-        '<div class="rounded-card overflow-hidden flex flex-col" style="background:' + cardBg + ';border:0.5px solid ' + borderCol + ';">' +
+        '<div data-theme="light" class="rounded-card overflow-hidden flex flex-col" style="background:' + cardBg + ';border:0.5px solid ' + borderCol + ';">' +
           '<div class="flex items-stretch">' +
             '<div class="flex flex-col items-center justify-center px-9 py-12 shrink-0" style="width:var(--coupon-card-amount-width);">' +
               faceHtml +
@@ -200,12 +207,23 @@
     }
 
     function renderBlockCouponCenterList() {
-      const items = state.coupons.filter(c => c.status === state.activeTab);
+      const items = state.coupons.filter(c => {
+        if (c.status !== state.activeTab) return false;
+        if (state.activeTab === 'history') return c.actionMode === state.historySubTab;
+        return true;
+      });
+      const historyBar = state.activeTab === 'history'
+        ? '<div class="flex items-center gap-8 pb-4">' +
+            '<button type="button" onclick="handleHistorySubTab(\'used\')" class="rounded-full px-12 py-4 ' + (state.historySubTab === 'used' ? 'bg-brand text-inverse type-header-12' : 'bg-card text-secondary type-standard-12') + '">已使用</button>' +
+            '<button type="button" onclick="handleHistorySubTab(\'expired\')" class="rounded-full px-12 py-4 ' + (state.historySubTab === 'expired' ? 'bg-brand text-inverse type-header-12' : 'bg-card text-secondary type-standard-12') + '">已失效</button>' +
+          '</div>'
+        : '';
       if (items.length === 0) {
         return (
           '<div data-ddmc-block="CouponCenterList" class="p-16">' +
+            historyBar +
             '<div class="bg-card rounded-card p-24 flex flex-col items-center gap-8 text-center">' +
-              '<span class="type-header-16 text-primary">暂无可用优惠券</span>' +
+              '<span class="type-header-16 text-primary">暂无对应优惠券</span>' +
               '<span class="type-standard-12 text-tertiary">点击右上角「兑换」或前往福利中心领取</span>' +
               '<button type="button" onclick="DDMC.openSheet(\'redeem-sheet\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--large">输入兑换码领券</button>' +
             '</div>' +
@@ -214,6 +232,7 @@
       }
       return (
         '<div data-ddmc-block="CouponCenterList" class="p-9 flex flex-col gap-9">' +
+          historyBar +
           items.map(renderCouponCard).join('') +
         '</div>'
       );

@@ -1,15 +1,15 @@
 {
-  "version": "1.5.0",
-  "source": "Figma AJikPirZmrpaP59L6Gqhnn · App全链路页面 (25699:12512) & ddmc-ds 21页对齐",
+  "version": "1.6.0",
+  "source": "Figma AJikPirZmrpaP59L6Gqhnn · App全链路页面 (25699:12512) & ddmc-ds 26页对齐",
   "scenes": [
     {
       "id": "home",
       "title": "首页主频道",
       "file": "home.js",
       "figmaNodes": ["25699:12981", "25699:12513", "25699:15296", "25699:19402", "25699:55933"],
-      "triggers": ["首页", "生鲜首页", "频道页", "金刚位", "金刚区", "今日疯抢", "首页弹窗", "选地址", "前置仓定位"],
-      "states": ["default", "scrolled", "iconSwiped", "promoDialog", "addressSheet"],
-      "summary": "定位搜索顶栏 + 5列双页金刚位 + 今日疯抢 + 猜你喜欢双列流 + 首页营销弹窗/切地址半屏 + 5格TabBar"
+      "triggers": ["首页", "生鲜首页", "频道页", "金刚位", "金刚区", "今日疯抢", "首页弹窗", "首页券弹窗", "选地址", "前置仓定位"],
+      "states": ["default", "scrolled", "iconSwiped", "promoDialog", "couponModal", "addressSheet"],
+      "summary": "定位搜索顶栏 + 5列双页金刚位 + 今日疯抢 + 猜你喜欢双列流 + 首页营销/专属红包券弹窗/切地址半屏 + 5格TabBar"
     },
     {
       "id": "promo-venue",
@@ -43,9 +43,9 @@
       "title": "搜索结果页",
       "file": "search-result.js",
       "figmaNodes": ["25708:91092", "25708:91178"],
-      "triggers": ["搜索结果", "筛选列表", "排序筛选", "双列搜索", "单列搜索", "混排搜索", "搜索榜单卡", "找商品", "无结果空态"],
-      "states": ["waterfall", "mixedGrid", "list", "filterSheet", "empty"],
-      "summary": "搜索词胶囊顶栏 + 综合/销量/价格排序 + 快筛词胶囊 + 双列/混排榜单促销卡/单列切换 + 筛选半屏面板 + 无结果兜底推荐"
+      "triggers": ["搜索结果", "筛选列表", "排序筛选", "双列搜索", "单列搜索", "混排搜索", "搜索榜单卡", "穹顶氛围页", "找商品", "无结果空态"],
+      "states": ["waterfall", "mixedGrid", "domeHero", "list", "filterSheet", "empty"],
+      "summary": "搜索词胶囊顶栏 + 穹顶活动氛围头图 + 综合/销量/价格排序 + 快筛词胶囊 + 双列/混排榜单促销卡/单列切换 + 筛选半屏 + 空态推荐"
     },
     {
       "id": "product-detail",
@@ -172,6 +172,33 @@
       "triggers": ["品质之爱", "有机汇", "配料干净", "寻味中国", "低卡减脂", "品质频道", "品控溯源"],
       "states": ["organic", "seafood", "clean", "traceSheet"],
       "summary": "氛围绿渐变品质头图 + 5大品质专题横滑 + 品类筛选胶囊 + 严选横排商卡流 + 7+1品控溯源半屏面板"
+    },
+    {
+      "id": "supermarket",
+      "title": "叮咚超市一级频道页",
+      "file": "supermarket.js",
+      "figmaNodes": ["27004:54862", "27004:54446"],
+      "triggers": ["叮咚超市", "超市首页", "超市频道", "生活好物", "日用百货", "饮品零食", "洗护纸品", "分类吸顶"],
+      "states": ["default", "stickyTabs", "drinks", "bagSheet"],
+      "summary": "叮咚超市顶栏与分类吸顶 + 精选商品轮播头图 + 5类快捷宫格 + 满减双列流 + 超市购物袋max70半屏 + 超市版5格TabBar"
+    },
+    {
+      "id": "payment-result",
+      "title": "支付结果页（翻牌领券版）",
+      "file": "payment-result.js",
+      "figmaNodes": ["4404:61216"],
+      "triggers": ["支付结果", "支付成功", "下单成功", "翻牌领券", "免运费追加", "本单已省", "支付后推荐"],
+      "states": ["guest", "member", "flipped", "appendSheet"],
+      "summary": "普通/绿卡双皮肤支付成功头 + 本单已省积分福利条 + 交互式下单翻牌抽神券 + 免运费追加商品max70半屏 + 猜你喜欢"
+    },
+    {
+      "id": "coupon-gather",
+      "title": "优惠券与购物车促销凑单页",
+      "file": "coupon-gather.js",
+      "figmaNodes": ["5663:63057", "5544:95993"],
+      "triggers": ["优惠券凑单", "促销凑单", "购物车凑单", "去凑单", "满减凑单", "用券凑单", "凑满减"],
+      "states": ["couponGather", "cartGather", "thresholdMet", "detailSheet"],
+      "summary": "固定浅色优惠券卡/促销凑单进度条 + 综合销量价格排序 + 双列凑单流实时重算差额 + 优惠券使用详情max70半屏 + 吸底预估到手栏"
     }
   ]
 }

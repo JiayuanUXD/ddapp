@@ -199,7 +199,7 @@ class TestScaffoldAndScenes(unittest.TestCase):
 
     def test_all_registered_scenes_scaffold_and_pass_validation(self):
         scenes = np.load_scenes()
-        self.assertEqual(len(scenes), 19)
+        self.assertEqual(len(scenes), 22)
         with tempfile.TemporaryDirectory() as tmp:
             for sid, meta in scenes.items():
                 path = np.scaffold(f'test-{sid}', None, tmp, scene=sid, offline=True)
@@ -210,9 +210,12 @@ class TestScaffoldAndScenes(unittest.TestCase):
                 self.assertIn(f'<title>{meta["title"]}</title>', content)
 
     def test_extra_tokens_injected_on_demand(self):
-        css = np._build_extra_tokens_css('const s = "height:var(--ad-slot-height);background:var(--search-content-ranking-background)";')
+        css = np._build_extra_tokens_css(
+            'const s = "height:var(--ad-slot-height);background:var(--search-content-ranking-background);color:var(--supermarket-header-chip-active-bg)";'
+        )
         self.assertIn('--ad-slot-height:', css)
         self.assertIn('--search-content-ranking-background:', css)
+        self.assertIn('--supermarket-header-chip-active-bg:', css)
         self.assertEqual(np._build_extra_tokens_css('const s = "color:var(--color-brand-default)";'), '')
 
     def test_scene_injects_only_referenced_webp_media(self):

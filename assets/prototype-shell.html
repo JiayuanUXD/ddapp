@@ -1028,7 +1028,30 @@
     .ddmc-btn--large { height: var(--size-30); padding: var(--space-6) var(--space-12); gap: var(--space-3); font: var(--text-header-14); }
     .ddmc-btn--medium { height: var(--size-24); padding: var(--space-5) var(--space-9); gap: var(--space-3); font: var(--button-label-md); }
     .ddmc-btn--small { height: var(--size-20); padding: var(--space-4) var(--space-9); font: var(--text-standard-10); }
+    .ddmc-btn--coupon { height: 26px; padding: var(--space-6) var(--space-9); gap: var(--space-3); font: var(--button-label-md); }
+    .ddmc-btn--coupon-large { height: 28px; padding: var(--space-6) var(--space-9); gap: var(--space-3); font: var(--text-header-14); }
+    .ddmc-btn--inline-small { height: var(--size-24); padding: var(--space-5) var(--space-6); gap: var(--space-3); font: var(--text-standard-11); }
     .ddmc-btn--full { width: 100%; }
+
+    /* 嵌套浅色主题（对齐 ddmc-ds 20cd4e69：优惠券本体在暗黑模式下固定浅色，由整屏 NightDim 统一柔和压暗） */
+    [data-theme="dark"] [data-theme="light"] {
+      --color-bg-page: #F5F5F5;
+      --color-bg-card: #FFFFFF;
+      --color-bg-brand-subtle: #F2FBF5;
+      --color-member-subtle: #EFF7F2;
+      --color-member-text: #006600;
+      --color-status-error-subtle: #FFF5F5;
+      --color-text-primary: #1A1A1A;
+      --color-text-secondary: #4D4D4D;
+      --color-text-tertiary: #808080;
+      --color-text-disabled: #B3B3B3;
+      --color-border-default: #E6E6E6;
+      --color-border-divider: #E6E6E6;
+      --color-border-button: #CCCCCC;
+      --coupon-card-regular-bg: #FFF9F9;
+      --coupon-card-regular-border: rgba(255, 49, 51, 0.25);
+      --coupon-card-divider: rgba(255, 49, 51, 0.2);
+    }
 
     /* 角标 Badge */
     .ddmc-badge {
@@ -1082,6 +1105,10 @@
     }
     .ddmc-sheet-panel[data-height='max85'] {
       height: 85%;
+    }
+    .ddmc-sheet-panel[data-height='max70'] {
+      height: 70%;
+      max-height: 70%;
     }
     .ddmc-sheet-header {
       position: relative;
@@ -1929,19 +1956,23 @@
         );
       }
 
-      /** 13. 渲染一级页底部 5 格导航栏（含叮咚标志性紫蓝 AI 球 + 实心选中图标 + HomeIndicator） */
+      /** 13. 渲染一级页底部 5 格导航栏（支持 middleTab: 'ai'(默认) | 'store'(叮咚超市) + HomeIndicator） */
       function tabBar(opts = {}) {
-        const { activeKey = 'home', cartCount = 0, onSelectFn = '' } = opts;
+        const { activeKey = 'home', cartCount = 0, onSelectFn = '', middleTab = 'ai' } = opts;
         const filledIcons = {
           home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11.35 3.24a1 1 0 0 1 1.3 0l8 6.86a1 1 0 0 1 .35.76V19a2 2 0 0 1-2 2h-4.5v-5.5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1V21H5a2 2 0 0 1-2-2v-8.14a1 1 0 0 1 .35-.76l8-6.86Z"/></svg>',
           category: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2.2"/></svg>',
+          store: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 4.5h15a1 1 0 0 1 .94.66l1.3 3.6A2.6 2.6 0 0 1 19.3 12.2a2.5 2.5 0 0 1-2.1-1.14 2.5 2.5 0 0 1-4.2 0 2.5 2.5 0 0 1-4.2 0A2.5 2.5 0 0 1 6.7 12.2a2.6 2.6 0 0 1-2.44-3.44l1.3-3.6a1 1 0 0 1 .94-.66ZM5.5 13.5h13V19a1.8 1.8 0 0 1-1.8 1.8H7.3A1.8 1.8 0 0 1 5.5 19v-5.5Z"/></svg>',
           cart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.2 4a1 1 0 0 1 1-.8h1.35a2 2 0 0 1 1.96 1.62l.24 1.18h11.6a1.8 1.8 0 0 1 1.74 2.26l-1.45 5.6A2.6 2.6 0 0 1 17.12 15.8H9.26a2.6 2.6 0 0 1-2.55-2.1L5.1 5.2H4.2a1 1 0 0 1-1-1.2ZM9.2 19.8a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Zm8 0a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z"/></svg>',
           profile: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4.5 19.6C5.4 16 8.3 14 12 14s6.6 2 7.5 5.6a1.1 1.1 0 0 1-1.06 1.4H5.56a1.1 1.1 0 0 1-1.06-1.4Z"/></svg>'
         };
+        const middleItem = middleTab === 'store'
+          ? { key: 'store', label: '超市', icon: 'Home' }
+          : { key: 'recipe', label: 'AI', isAi: true };
         const tabs = [
           { key: 'home', label: '首页', icon: 'Home' },
           { key: 'category', label: '分类', icon: 'Category' },
-          { key: 'recipe', label: 'AI', isAi: true },
+          middleItem,
           { key: 'cart', label: '购物车', icon: 'Cart' },
           { key: 'profile', label: '我的', icon: 'User' }
         ];

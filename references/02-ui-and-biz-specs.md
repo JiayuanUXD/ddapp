@@ -20,7 +20,7 @@
 | `DDMC.productImage(opts)` | 兜底生成高质感柔光商品图离线 SVG Data URI。`opts`: `{ glyph: '🍒', tone: 'red' \| 'green' \| 'amber' \| 'purple' \| 'blue' \| 'rose' \| 'warm', badge: '智利空运' }`。 |
 | `DDMC.sceneBanner(opts)` | 生成多层渐变场景横幅 / 菜谱封面离线 SVG Data URI。`opts`: `{ glyphs: ['🥩','🥦','🍄'], tone: 'green' \| 'warm' \| 'red' \| 'gold' \| 'dark', width: 360, height: 220 }`。 |
 | `DDMC.stepper(opts)` | 渲染紧凑数量步进器（`- 1 +`，`22×22px` 轻底圆角按钮）。`opts`: `{ count: 1, onMinusAttr: 'onclick="..."', onPlusAttr: 'onclick="..."' }`。 |
-| `DDMC.tabBar(opts)` | 渲染一级页底部 5 格导航栏（含叮咚标志性紫蓝渐变「AI」圆形按钮 + 选中态实心品牌绿图标 + `HomeIndicator`）。`opts`: `{ activeKey: 'home' \| 'category' \| 'recipe' \| 'cart' \| 'profile', cartCount: 0, onSelectFn: 'handleTab' }`。 |
+| `DDMC.tabBar(opts)` | 渲染一级页底部 5 格导航栏（默认紫蓝渐变「AI」球，传入 `middleTab: 'store'` 可切换为「叮咚超市」中间页签 + `HomeIndicator`）。`opts`: `{ activeKey: 'home' \| 'category' \| 'recipe' \| 'store' \| 'cart' \| 'profile', middleTab: 'ai' \| 'store', cartCount: 0, onSelectFn: 'handleTab' }`。 |
 | `DDMC.richProductCard(item, opts)` | **首选电商富商卡**：`opts`: `{ layout: 'list' \| 'grid', cartCount, onAddAttr, actionHtml }`。`item` 支持 `cornerBadge`、`titleTag`、`title`、`benefit`、`tags: [{ label, tone: 'green' \| 'pink' }]`、`salesText`、`rankText`（自动渲染 TOP 榜单胶囊）、`price`、`originalPrice`、`unit`、`image`。 |
 | `DDMC.promoStrip(opts)` | 渲染标准满赠/全场换购/满折活动条。`opts`: `{ tag: '满赠活动', text, actionText: '去凑单 >', onActionAttr, tone: 'red' \| 'pink' \| 'green' }`。 |
 | `DDMC.vipBannerCard(opts)` | 渲染个人中心深绿渐变绿卡会员大卡（内嵌开卡礼 / ¥15 限时福利 / ¥0 免费领菜 3 张白底权益小卡）。`opts`: `{ isVip, subText, ctaText, onCtaAttr, freeVegImage }`。 |
@@ -42,7 +42,8 @@
 ## 二、 核心业务组件标准 HTML 写法
 
 ### 1. 通用按钮（Button）
-- **5 种尺寸**：`ddmc-btn--xxlarge`（44px 高，**半屏面板/弹层底部确认按钮专用**，通常配 `solid`）、`ddmc-btn--xlarge`（42px 高，页面底部固定操作栏专用，配 `primary` 或 `danger`）、`ddmc-btn--large`（30px 高）、`ddmc-btn--medium`（24px 高）、`ddmc-btn--small`（20px 高）。
+- **核心 5 档尺寸**：`ddmc-btn--xxlarge`（44px 高，**半屏面板/弹层底部确认按钮专用**，通常配 `solid`）、`ddmc-btn--xlarge`（42px 高，页面底部固定操作栏专用，配 `primary` 或 `danger`）、`ddmc-btn--large`（30px 高）、`ddmc-btn--medium`（24px 高）、`ddmc-btn--small`（20px 高）。
+- **场景专用尺寸**：`ddmc-btn--coupon`（26px 高，券卡内行动按钮）、`ddmc-btn--coupon-large`（28px 高，大字券行动按钮）、`ddmc-btn--inline-small`（24px 高，说明行内紧凑操作如「使用最大优惠」「详情」）。
 - **5 种变体**：`ddmc-btn--primary`（品牌绿渐变主操作）、`ddmc-btn--solid`（品牌纯色无渐变，用于半屏/弹层底部确认）、`ddmc-btn--secondary`（绿框白底）、`ddmc-btn--neutral`（灰框白底）、`ddmc-btn--danger`（红渐变抢购/支付按钮）。
 ```html
 <!-- 页面底部固定操作栏主按钮 -->
@@ -141,10 +142,10 @@
 </div>
 ```
 
-### 5. 优惠券卡片（CouponCard —— 普通红券 & 绿卡金券）
+### 5. 优惠券卡片（CouponCard —— 本体固定浅色 `data-theme="light"`）
 ```html
-<!-- 普通优惠券 -->
-<div class="flex items-center rounded-8 overflow-hidden" style="min-height:var(--coupon-card-content-min-height);background:var(--coupon-card-regular-bg);border:0.5px solid var(--coupon-card-regular-border);">
+<!-- 普通优惠券（外层加 data-theme="light"，暗黑模式下保留浅色券面并由整屏 NightDim 柔和压暗） -->
+<div data-theme="light" class="flex items-center rounded-8 overflow-hidden" style="min-height:var(--coupon-card-content-min-height);background:var(--coupon-card-regular-bg);border:0.5px solid var(--coupon-card-regular-border);">
   <div class="flex flex-col items-center justify-center shrink-0" style="width:var(--coupon-card-amount-width);">
     ${DDMC.price('8', { size: 'detail', tone: 'default' })}
     <span class="type-standard-11 text-price">满39元可用</span>
@@ -154,7 +155,7 @@
       <span class="type-header-14 text-primary truncate">生鲜水果专享券</span>
       <span class="type-standard-11 text-tertiary">今日 23:59 到期 · 限指定商品</span>
     </div>
-    <button type="button" onclick="..." class="rounded-full px-12 py-3 type-header-12 text-inverse shrink-0" style="background:var(--coupon-card-cta-bg);">
+    <button type="button" onclick="..." class="ddmc-btn ddmc-btn--danger ddmc-btn--coupon shrink-0">
       立即领取
     </button>
   </div>
@@ -205,7 +206,7 @@
 </div>
 ```
 
-### 7. 半屏浮层面板（`Sheet` —— 挂载到 `#app-sheets`）
+### 7. 半屏浮层面板（`Sheet` —— 挂载到 `#app-sheets`，支持 `auto` / `max70` / `max85`）
 ```html
 <div id="coupon-sheet" class="ddmc-sheet-backdrop" data-open="false" onclick="if(event.target===this)DDMC.closeSheet()">
   <div class="ddmc-sheet-panel" data-height="max85">

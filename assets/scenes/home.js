@@ -96,6 +96,7 @@
       iconPage: 0,
       activeFeedTab: 'all',
       showPromoDialog: false,
+      showCouponModal: false,
       frenzyCouponClaimed: false,
       cart: { hf1: 1 }
     };
@@ -103,17 +104,26 @@
     function resetByStateName(stateName) {
       DDMC.closeSheet();
       if (stateName === 'default') {
-        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
+        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, showCouponModal: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
       } else if (stateName === 'scrolled') {
-        state = { addressId: 'a1', scrolled: true, iconPage: 0, activeFeedTab: 'fresh', showPromoDialog: false, frenzyCouponClaimed: false, cart: { hf1: 1, hp1: 1 } };
+        state = { addressId: 'a1', scrolled: true, iconPage: 0, activeFeedTab: 'fresh', showPromoDialog: false, showCouponModal: false, frenzyCouponClaimed: false, cart: { hf1: 1, hp1: 1 } };
       } else if (stateName === 'iconSwiped') {
-        state = { addressId: 'a1', scrolled: false, iconPage: 1, activeFeedTab: 'all', showPromoDialog: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
+        state = { addressId: 'a1', scrolled: false, iconPage: 1, activeFeedTab: 'all', showPromoDialog: false, showCouponModal: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
       } else if (stateName === 'promoDialog') {
-        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: true, frenzyCouponClaimed: false, cart: { hf1: 1 } };
+        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: true, showCouponModal: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
+      } else if (stateName === 'couponModal') {
+        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, showCouponModal: true, frenzyCouponClaimed: false, cart: { hf1: 1 } };
       } else if (stateName === 'addressSheet') {
-        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
+        state = { addressId: 'a1', scrolled: false, iconPage: 0, activeFeedTab: 'all', showPromoDialog: false, showCouponModal: false, frenzyCouponClaimed: false, cart: { hf1: 1 } };
       }
     }
+
+    window.handleCloseCouponModal = function (goGather) {
+      state.showCouponModal = false;
+      if (goGather) state.frenzyCouponClaimed = true;
+      renderView();
+      if (goGather) DDMC.toast('已领取专属红包并前往凑单会场');
+    };
 
     function getTotalCartCount() {
       return Object.values(state.cart).reduce((s, q) => s + q, 0);
@@ -336,8 +346,43 @@
           '</div>'
         : '';
 
+      const couponModalHtml = state.showCouponModal
+        ? '<div class="absolute inset-0 z-dialog flex items-center justify-center p-16" style="background:var(--color-overlay-mask);">' +
+            '<div class="bg-card rounded-18 p-16 w-full flex flex-col gap-9">' +
+              '<div class="flex flex-col items-center gap-3 text-center">' +
+                '<span class="type-header-10 px-8 py-2 rounded-full ddmc-promo-pill-red">专属红包已到账</span>' +
+                '<span class="type-header-18 text-primary">用券买菜更划算</span>' +
+              '</div>' +
+              '<div data-theme="light" class="flex flex-col gap-6">' +
+                [
+                  { amount: '12', threshold: '满109可用', title: '家常食材专享券', hint: '剩3天' },
+                  { amount: '8', threshold: '满59可用', title: '8元绿卡专项券', hint: '会员专享' },
+                  { amount: '3', threshold: '满29可用', title: '3元社群专享券', hint: '限品类' }
+                ].map(cp => (
+                  '<div class="rounded-8 p-9 flex items-center justify-between gap-8" style="background:var(--coupon-card-regular-bg);border:0.5px solid var(--coupon-card-regular-border);">' +
+                    '<div class="flex items-center gap-8 min-w-0">' +
+                      '<div class="flex flex-col items-center shrink-0" style="width:56px;">' +
+                        '<span class="type-price-20 text-price">¥' + cp.amount + '</span>' +
+                        '<span class="type-standard-9 text-price">' + cp.threshold + '</span>' +
+                      '</div>' +
+                      '<div class="flex flex-col gap-2 min-w-0">' +
+                        '<span class="type-header-12 text-primary truncate">' + cp.title + '</span>' +
+                        '<span class="type-standard-10 text-tertiary">' + cp.hint + '</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<button type="button" onclick="handleCloseCouponModal(true)" class="ddmc-btn ddmc-btn--danger ddmc-btn--coupon shrink-0">去使用</button>' +
+                  '</div>'
+                )).join('') +
+              '</div>' +
+              '<button type="button" onclick="handleCloseCouponModal(true)" class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge ddmc-btn--full">一键去凑单用券</button>' +
+              '<button type="button" onclick="handleCloseCouponModal(false)" class="type-standard-12 text-tertiary text-center">稍后再看</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       document.getElementById('app-sheets').innerHTML =
         dialogHtml +
+        couponModalHtml +
         '<div id="address-sheet" class="ddmc-sheet-backdrop" data-open="false" onclick="if(event.target===this)DDMC.closeSheet()">' +
           '<div class="ddmc-sheet-panel" data-height="auto">' +
             '<div class="ddmc-sheet-header border-b"><span class="type-header-16 text-primary">选择收货地址</span><button type="button" class="ddmc-sheet-close" onclick="DDMC.closeSheet()" aria-label="关闭">' + DDMC.icon('Sheet Close', 24) + '</button></div>' +
@@ -379,6 +424,7 @@
         scrolled:     { label: '上滑吸顶商品流态' },
         iconSwiped:   { label: '金刚位左滑第二页态' },
         promoDialog:  { label: '首页营销弹窗态' },
+        couponModal:  { label: '首页专属券弹窗态' },
         addressSheet: { label: '切换收货地址弹层态' }
       },
       onRender(stateName) {

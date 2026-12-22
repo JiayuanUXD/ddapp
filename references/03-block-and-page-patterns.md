@@ -19,13 +19,13 @@
 
 ### 3. 半屏面板浮层骨架（`SheetTemplate`）
 适用于：**优惠明细、领券面板、规格选择、配送时段选择、收货地址选择、规则说明**。
-- 挂载在 `#app-sheets` 中，高 `max85`（85% 屏幕高）或 `auto`（25%~85% 自适应），顶部 54px 标题栏 + 右上角关闭按钮。
+- 挂载在 `#app-sheets` 中，高 `max85`（85% 屏高）、`max70`（70% 屏高，适合券详情/追加商品/购物袋）或 `auto`（25%~85% 自适应），顶部 54px 标题栏 + 右上角关闭按钮。
 
 ---
 
-## 二、 19 大高频页面场景楼层配方与专属红线
+## 二、 22 大高频页面场景楼层配方与专属红线
 
-> 以下 19 大场景已与 `ddmc-ds` 全链路 21 页对齐，沉淀为 `assets/scenes/<scene>.js` 1:1 黄金设计稿母版（其中今日疯抢/满减凑单/新品时令三类营销页沿用 `promo-venue` 变体），执行 `python3 scripts/new_prototype.py <页面名> --scene <scene>` 即可克隆并在其上做差量修改。
+> 以下 22 大场景已与 `ddmc-ds` 全链路 26 页对齐，沉淀为 `assets/scenes/<scene>.js` 1:1 黄金设计稿母版（其中今日疯抢/满减凑单/新品时令沿用 `promo-venue` 变体，历史优惠券与购物车凑单分别合入 `coupons` 与 `coupon-gather`），执行 `python3 scripts/new_prototype.py <页面名> --scene <scene>` 即可克隆并在其上做差量修改。
 
 | 场景类型（`--scene`） | 推荐骨架 | 从上到下标准楼层序列（`data-ddmc-block`） | 必备多状态（`states`）与真交互 | 场景专属红线（Anti-Patterns） |
 |---|---|---|---|---|
@@ -48,6 +48,9 @@
 | **17. 选择收货地址页**<br>`--scene address-select` | 二级页（`standard` + 城市搜索栏） | `AddressHeader`（城市+地址搜索+新增入口）→ `AddressSectionList`（当前定位+我的地址+附近推荐） | `default` / `homeSelected` / `searching` / `addSheet`；选地址改勾选、新增地址写入列表 | 禁止「暂未开通」地址可被选中；搜索框输入须实时过滤列表 |
 | **18. 联系客服中心页**<br>`--scene customer-service` | 二级页（氛围渐变/绿卡金双皮肤） | `ServiceCenterHeader`（问候+8格服务工具）→ `ServiceCenterBody`（进行中工单+4类FAQ手风琴）+ `ServiceCenterFooter` | `regular` / `member` / `faqOrder` / `chatSheet`；点工具/客服开会话半屏、FAQ手风琴展开 | 禁止氛围头图缺少 `ddmc-image-dim`；普通态与绿卡会员态服务时间勿混用 |
 | **19. 品质之爱频道页**<br>`--scene quality-love` | 二级页（氛围绿渐变沉浸页头） | `QualityChannelHeader`（品控溯源入口+5大专题横滑）→ `QualityChannelFeed`（品类胶囊+严选商卡流） | `organic` / `seafood` / `clean` / `traceSheet`；切专题/品类真实筛选、溯源认证半屏 | 禁止遗漏 `ddmc-image-dim`；泳道横排小商卡宽度对齐 112px 规范 |
+| **20. 叮咚超市频道页**<br>`--scene supermarket` | 一级页（`TabBar` 切 `middleTab:'store'`） | `SupermarketHeader`（标题+分类吸顶+二级胶囊）→ `SupermarketHero`（轮播精选头图）→ `SupermarketCategories` → `SupermarketFeed` | `default` / `stickyTabs` / `drinks` / `bagSheet`；切类目与二级胶囊、轮播切换、购物袋 `max70` 半屏 | 禁止遗漏 `middleTab:'store'`；吸顶态隐藏头图与宫格以留足商品流空间 |
+| **21. 支付结果页（翻牌版）**<br>`--scene payment-result` | 二级页（氛围绿/绿卡金双皮肤） | `PaymentResultHeader`（下单成功+追加入口）→ `PaymentBenefitBar`（本单已省/积分）→ `PaymentFlipReward`（翻牌领神券）→ `ProductWaterfall` | `guest` / `member` / `flipped` / `appendSheet`；真实点击翻牌开奖、免运费追加商品半屏 | 禁止翻牌点击只弹 Toast 不展示中奖券面；翻出券卡须固定浅色 `data-theme="light"` |
+| **22. 优惠券/购物车凑单页**<br>`--scene coupon-gather` | 二级页（`standard` + 吸底预估到手栏） | `PromoGatherHeader`（固定浅色券卡或促销进度条+排序）→ `ProductWaterfall` + `PromoGatherFooter` | `couponGather` / `cartGather` / `thresholdMet` / `detailSheet`；加购实时重算「还差/已减」金额、券详情 `max70` 半屏 | 禁止未达门槛谎称已抵扣；券卡容器须带 `data-theme="light"` |
 
 ---
 

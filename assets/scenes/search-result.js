@@ -50,6 +50,7 @@
     let state = {
       layout: 'waterfall', // 'waterfall' | 'list'
       mixedCards: false,   // 混排榜单卡 + 促销卡（对齐 ddmc-ds mixed-grid）
+      domeHero: false,     // 穹顶氛围活动头部（对齐 ddmc-ds 7b7c7ed1）
       sortBy: 'default',   // 'default' | 'sales' | 'priceAsc' | 'priceDesc'
       activeTag: 'all',
       promoOnly: false,
@@ -60,15 +61,17 @@
     function resetByStateName(stateName) {
       DDMC.closeSheet();
       if (stateName === 'waterfall') {
-        state = { layout: 'waterfall', mixedCards: false, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1 } };
+        state = { layout: 'waterfall', mixedCards: false, domeHero: false, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1 } };
       } else if (stateName === 'mixedGrid') {
-        state = { layout: 'waterfall', mixedCards: true, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1 } };
+        state = { layout: 'waterfall', mixedCards: true, domeHero: false, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1 } };
+      } else if (stateName === 'domeHero') {
+        state = { layout: 'waterfall', mixedCards: true, domeHero: true, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1 } };
       } else if (stateName === 'list') {
-        state = { layout: 'list', mixedCards: false, sortBy: 'sales', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1, s4: 1 } };
+        state = { layout: 'list', mixedCards: false, domeHero: false, sortBy: 'sales', activeTag: 'all', promoOnly: false, emptyMode: false, cart: { s1: 1, s4: 1 } };
       } else if (stateName === 'filterSheet') {
-        state = { layout: 'waterfall', mixedCards: false, sortBy: 'priceAsc', activeTag: 'zeroSugar', promoOnly: true, emptyMode: false, cart: { s1: 1 } };
+        state = { layout: 'waterfall', mixedCards: false, domeHero: false, sortBy: 'priceAsc', activeTag: 'zeroSugar', promoOnly: true, emptyMode: false, cart: { s1: 1 } };
       } else if (stateName === 'empty') {
-        state = { layout: 'waterfall', mixedCards: false, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: true, cart: {} };
+        state = { layout: 'waterfall', mixedCards: false, domeHero: false, sortBy: 'default', activeTag: 'all', promoOnly: false, emptyMode: true, cart: {} };
       }
     }
 
@@ -136,6 +139,36 @@
 
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
     function renderBlockSearchResultHeader(summary) {
+      if (state.domeHero) {
+        return (
+          '<div data-ddmc-block="SearchResultHeader" class="relative shrink-0 overflow-hidden flex flex-col">' +
+            '<div class="absolute inset-0" style="background:var(--secondary-template-header-backdrop);">' +
+              '<div class="ddmc-image-dim"></div>' +
+            '</div>' +
+            '<div class="relative flex flex-col">' +
+              DDMC.statusBar('light') +
+              '<div class="flex items-center gap-8 px-9 py-6">' +
+                '<button type="button" onclick="DDMC.toast(\'返回搜索浮层\')" class="flex hit-area-min" aria-label="返回">' + DDMC.icon('Left 2', 24, 'icon-inverse') + '</button>' +
+                '<div class="flex flex-1 items-center gap-6 rounded-full bg-card px-9" style="height:var(--search-bar-input-height);">' +
+                  DDMC.icon('Search', 16, 'icon-tertiary') +
+                  '<span class="inline-flex items-center gap-4 rounded-full bg-page px-8 py-2 type-header-12 text-primary">' +
+                    SCENE_CONFIG.keyword +
+                    DDMC.icon('Close', 12, 'icon-tertiary') +
+                  '</span>' +
+                '</div>' +
+                '<button type="button" onclick="handleToggleLayout()" class="px-6 py-4 rounded-6 bg-card type-standard-11 text-primary shrink-0">' + (state.layout === 'waterfall' ? '单列' : '双列') + '</button>' +
+              '</div>' +
+              '<div class="px-12 pb-9 pt-4 flex items-center justify-between gap-8">' +
+                '<div class="flex flex-col gap-2">' +
+                  '<span class="type-header-16 text-inverse">乳品鲜奶囤货专场 · 满39减8</span>' +
+                  '<span class="type-standard-11 text-inverse">搜索词触发品牌穹顶氛围页，上滑可平滑收起</span>' +
+                '</div>' +
+                '<button type="button" onclick="handleTogglePromo()" class="ddmc-btn ddmc-btn--solid ddmc-btn--small shrink-0">只看活动</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
       return (
         '<div data-ddmc-block="SearchResultHeader" class="shrink-0 bg-card flex flex-col">' +
           DDMC.statusBar('dark') +
@@ -350,6 +383,7 @@
       states: {
         waterfall:   { label: '双列瀑布流商卡态' },
         mixedGrid:   { label: '混排榜单促销态' },
+        domeHero:    { label: '穹顶氛围活动页态' },
         list:        { label: '单列商卡销量排序态' },
         filterSheet: { label: '筛选半屏面板展开态' },
         empty:       { label: '无结果兜底推荐态' }
