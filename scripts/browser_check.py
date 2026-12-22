@@ -52,7 +52,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>*,*::before,*::after{trans
 const theme = new URLSearchParams(location.search).get('ddapp-shot');
 if (theme) {
 document.head.insertAdjacentHTML('beforeend', '<style>.ddmc-viewer-toolbar{display:none!important}.ddmc-viewer-root{gap:0!important;padding:0!important}</style>');
-window.addEventListener('load', () => { document.documentElement.dataset.theme = theme; });
+window.addEventListener('load', () => { document.documentElement.dataset.theme = theme; document.documentElement.removeAttribute('data-phone'); });
 }
 })()</script>""".replace('\n', ' ')
 

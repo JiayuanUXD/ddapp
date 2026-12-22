@@ -178,8 +178,8 @@
       const isMember = state.theme === 'member';
       return (
         '<div data-ddmc-block="ServiceCenterFooter" class="shrink-0 bg-card border-t px-12 py-8 flex items-center gap-9">' +
-          '<button type="button" onclick="DDMC.toast(\'正在拨打叮咚官方客服热线 400-888-8888\')" class="ddmc-btn ddmc-btn--neutral ddmc-btn--xlarge shrink-0">客服热线</button>' +
-          '<button type="button" onclick="DDMC.openSheet(\'chat-sheet\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge flex-1">' +
+          '<button type="button" onclick="DDMC.toast(\'正在拨打叮咚官方客服热线 400-888-8888\')" class="ddmc-btn ddmc-btn--neutral ddmc-btn--xlarge shrink-0" style="padding-inline:12px;">客服热线</button>' +
+          '<button type="button" onclick="DDMC.openSheet(\'chat-sheet\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge flex-1" style="padding-inline:12px;">' +
             (isMember ? '专属在线客服 7:00-23:00' : '在线客服' + (state.unreadCount > 0 ? '（' + state.unreadCount + '条未读）' : '')) +
           '</button>' +
         '</div>'

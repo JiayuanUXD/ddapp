@@ -13,7 +13,7 @@
 | `DDMC.icon(name, size, className)` | 渲染内置矢量图标。常用 `name`：`'Left 2'`, `'Right 2'`, `'Down 2'`, `'Up 2'`, `'Close'`, `'Sheet Close'`, `'Cart'`, `'Share'`, `'Star'`, `'Scanner'`, `'Search'`, `'Location'`, `'locate'`, `'Headphones'`, `'Check 1'`, `'Check 2'`, `'circle-Check'`, `'circle-Close'`, `'Bell'`, `'Settings'`, `'Filter'`, `'Refresh'`, `'Plus'`, `'Minus'`, `'More'`, `'Trash'`, `'Play'`, `'Clock'`, `'Fire'`, `'Home'`, `'Category'`, `'Recipe'`, `'User'`；`size` 支持 `12 / 16 / 24 / 32`。 |
 | `DDMC.statusBar(theme, time)` | 渲染 59px 高 iOS 状态栏。`theme`: `'dark'`（浅色白底页头用深色字，夜间自动变白字）或 `'light'`（彩色/深色头图上固定白字）。 |
 | `DDMC.navBar(opts)` | 渲染 44px 高二级页导航栏（已对齐 `ddmc-ds` 设计稿：32×32 点击帧、图标距屏幕边 13px、右侧图标间距 20px、左侧 `hit-area-min-e` / 右侧 `hit-area-min-y`）。`opts`: `{ appearance: 'standard' \| 'immersive', title, leftAction: 'back' \| 'close' \| 'none', onBackAttr, showCart, cartCount, onCartAttr, showShare, onShareAttr, showService, rightText, onRightTextAttr }`。 |
-| `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。 |
+| `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。手机上打开时，它和 `statusBar` 会自动缩成真机的安全区高度；页面高度别写死 844px，用 `h-full` 和 `flex-1` 撑开。 |
 | `DDMC.price(value, opts)` | 渲染叮咚专属拆分价格（`DdmcSans` 字体）。`opts`: `{ size: 'detail' \| 'card' \| 'compact' \| 'cart', tone: 'default' \| 'member', unit: '/份', originalPrice: '29.9', prefix: '预估到手', memberPrice: '16.8' }`。 |
 | `DDMC.cartButton(opts)` | 渲染商品卡右下角超椭圆绿底加购按钮。`opts`: `{ size: 'large'(26) \| 'medium'(22) \| 'small'(18), count: 0, outOfStock: false, disabled: false, onClickAttr: 'onclick="..."' }`。 |
 | `DDMC.media(key, fallbackOpts)` | 读取已内联的素材，键见 `assets/media-catalog.json`。类目图缺失时按类目回退为 SVG，商品图缺失时使用 `DDMC.productImage(fallbackOpts)`。 |

@@ -1,6 +1,6 @@
 ---
 name: ddapp
-description: Use when the user wants a standalone single-file HTML high-fidelity mobile app prototype, interactive demo, or UI mockup for instant fresh grocery / O2O retail (叮咚买菜、生鲜电商、即时零售、前置仓到家、买菜 App) or general mobile commerce flows—with no repo checkout needed. Trigger on mobile App design & prototyping requests (高保真原型、交互原型、App 页面、移动端 UI、单文件 HTML、可交互 demo、评审稿、mockup、深色/暗黑模式、半屏弹窗/Bottom Sheet、吸底栏、双列瀑布流、金刚区、SKU 规格弹窗、多状态切换) and instant fresh e-commerce scenarios (生鲜首页、时令/大促会场、秒杀、分类导购、搜索浮层与结果页、商详页、购物车/加购/凑单、我常买/复购、结算提单/配送时段预约、订单履约与骑手轨迹、绿卡会员/省钱月卡、个人中心/领券/优惠券、菜谱/一键买齐食材/AI 饮食管家，以及果蔬、肉禽蛋、水产海鲜、乳品烘焙、快手菜等品类活动). Example prompts: "帮我搭个…原型，能发给同事看", "画一个生鲜秒杀会场/商详/凑单购物车/提单页高保真 demo", "根据这段 PRD 出移动端交互原型，双击就能打开". 产出物是零依赖自包含 .html 文件；若需修改特定业务仓库内的页面配置（如 page.json）或走项目工程构建流程，不要用本技能。
+description: Use when the user wants a standalone single-file HTML prototype, clickable demo or mockup of a 叮咚买菜（Dingdong / ddmc）App page or flow, or of a fresh-grocery instant-delivery App that has no visual style of its own yet（生鲜即时零售、买菜 App、前置仓到家）. Typical requests：高保真原型、交互原型、评审稿、可点击 demo，页面如生鲜首页、时令会场、秒杀、分类、搜索、商详、购物车与凑单、提单与配送时段、支付结果、订单履约与骑手轨迹、绿卡会员、领券、菜谱一键买齐、AI 饮食管家，或把这些页面串成完整流程. Example prompts："帮我搭个叮咚中秋会场原型，能发给同事看"、"画一个生鲜 App 从加购到支付的可点击流程". NOT for 其他品牌或其他行业的 App（服饰、美妆、数码、外卖餐饮、咖啡、记账、社区等，即使也要高保真原型、瀑布流、规格弹窗、领券）、PC 网页与后台系统，也不用于修改业务仓库里的页面配置（如 page.json）或走项目构建流程。
 metadata:
   version: "1.6.0"
 ---
@@ -9,8 +9,12 @@ metadata:
 
 ## 什么时候用、什么时候不用
 
-- **用**：用户只给了一段文字需求（功能描述、活动、用户流程），要一个能直接双击打开、或发给别人看的**单文件 HTML 原型**。不需要任何仓库、构建工具或网络，复制这一个文件就能在任意浏览器里跑。
-- **不用**：需求已经绑定了某个仓库里的页面配置、组件库或构建流程（比如要求改 `page.json`、走校验脚本、接进文档站）。那种情况按那个项目自己的规范做，本技能只负责独立 HTML。
+- **用**：给叮咚买菜，或还没有自己视觉规范的生鲜即时零售 App（买菜、前置仓到家）做页面，用户只给了一段文字需求，要一个能直接双击打开、或发给别人看的**单文件 HTML 原型**。
+- **不用，换别的办法做**：
+  - 其他品牌或其他行业的 App。本技能的颜色、字体、图标、组件和文案全是叮咚的，套上去会让对方的产品看起来像叮咚；即使页面类型相同（首页、商详、购物车、领券），也按对方自己的品牌从头设计。
+  - PC 网页、后台系统。
+  - 已经绑定了某个仓库的页面配置、组件库或构建流程（比如要求改 `page.json`、接进文档站），按那个项目自己的规范做。
+- **拿不准是不是叮咚**：需求只说“生鲜 App”“买菜 App”就用，并在交付说明里写一句“视觉用的是叮咚的规范”；需求里出现了别的品牌名，先问一句要用谁的视觉。
 
 ## Overview
 
@@ -27,7 +31,7 @@ metadata:
 - `references/01-design-tokens.md`：语义颜色、字号排版类、间距白名单（`0/1/2/3/4/6/8/9/12/16/18/24/32px`）、圆角阶梯（`3/6/8/12/18/full`）与暗黑模式 5 条铁律。
 - `references/02-ui-and-biz-specs.md`：`window.DDMC` 内置 API 速查（含 `productImage` / `sceneBanner` / `stepper` / `tabBar`）、多页串联（`definePage` / `go` / `back` / 共用购物车），以及按钮、搜索栏、价格、加购车按钮、商品卡、优惠券、吸底栏、半屏浮层的标准 HTML 代码片段。
 - `references/03-block-and-page-patterns.md`：三大页面骨架（一级页 / 二级页 / 半屏浮层）与高频业务场景的楼层搭配蓝图、新楼层创作规范。
-- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2530 行之后的业务脚本段**（切勿从第 1 行读取前 2529 行重复底座）。
+- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2601 行之后的业务脚本段**（切勿从第 1 行读取前 2600 行重复底座）。
 - `scripts/new_prototype.py`：**脚手架**。支持 `--list-scenes` 查看全部黄金场景，一条命令从底座 + 场景设计稿拼装新原型，`--pages` 可把多个场景串成一个（第 3 步用），并会静默检查 `ddapp` 是否有新版本。
 - `scripts/validate_prototype.py`：**交付校验器**（第 4 步用）。先查代码：零硬编码颜色/间距/圆角/字号，CSS 变量、图标、类名、`DDMC` 接口、素材键、事件函数都真实存在，零远程资源，状态数 ≥ 3，楼层标记，母版完整性。本机有 Chrome / Edge 时再打开页面查：脚本报错、390px 横向溢出、主流程能否走到结果、点了没反应的控件，并可输出深浅色截图。
 - `scripts/browser_check.py`、`scripts/browser_probe.js`：校验器打开浏览器时用的部分，不需要单独运行。
@@ -97,7 +101,7 @@ metadata:
 1. 生成的单文件 HTML 路径（提示双击即可在浏览器打开）；
 2. 页面从上到下包含了哪些模块；
 3. 多页原型说明包含哪几页、从哪一页开始、主流程怎么走，左上角可以直接切换页面；
-4. 顶部工具栏预置了哪几个「状态 Tab」可以一键切换、页面内支持哪些点击交互，以及可用左右方向键逐个切换状态，右上角四个图标依次是深浅色、真机框、楼层轮廓、截图（默认跟随系统主题，悬停显示名称）。
+4. 顶部工具栏预置了哪几个「状态 Tab」可以一键切换、页面内支持哪些点击交互，以及可用左右方向键逐个切换状态，右上角四个图标依次是深浅色、真机框、楼层轮廓、截图（默认跟随系统主题，悬停显示名称）；发到手机上打开会自动铺满屏幕，点右侧边缘的小把手可以切换页面和状态。
 5. 若第 3 步运行 `new_prototype.py` 时输出了 `⚡ 发现 ddapp 新版本` 提示，在交付说明末尾顺带告知用户可运行 `python3 <本技能目录>/scripts/update_skill.py` 一键升级（不打断本次交付）。
 
 ---

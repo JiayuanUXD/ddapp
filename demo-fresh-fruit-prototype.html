@@ -2,7 +2,21 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>
+    // 在手机上打开：页面铺满屏幕，不显示外壳和工具栏（样式见 [data-phone]）
+    (() => {
+      const phone = window.matchMedia('(max-width: 480px)');
+      const viewport = document.querySelector('meta[name="viewport"]');
+      const base = viewport.content;
+      const apply = () => {
+        document.documentElement.toggleAttribute('data-phone', phone.matches);
+        viewport.content = base + (phone.matches ? ', maximum-scale=1' : ''); // iPhone 点小字号输入框时会自动放大页面
+      };
+      apply();
+      phone.addEventListener('change', apply);
+    })();
+  </script>
   <title>时令鲜果尝鲜专场 · 叮咚高保真原型</title>
   <style>
     /* ==========================================================================
@@ -992,14 +1006,56 @@
     .ddmc-device-shell[data-device-frame='off'] .ddmc-device-shell-button {
       display: none;
     }
-    @media (max-width: 455px) {
-      .ddmc-device-shell { padding-inline: 0; }
-      .ddmc-device-shell-body { padding: 0; border: none; border-radius: 0; background: transparent; }
-      .ddmc-device-shell-screen { border-radius: 0; box-shadow: var(--shadow-level-2); }
-      .ddmc-device-shell-button { display: none; }
-      .ddmc-viewer-stage { padding: 0; }
-      #btn-frame-toggle { display: none; }
+    /* 手机预览：真手机自带状态栏和横条，假的收起；评审工具藏在右侧把手里，不占页面空间 */
+    .ddmc-viewer-handle,
+    .ddmc-viewer-scrim { display: none; }
+    [data-phone] {
+      --layout-screen-width: 100%;
+      --layout-screen-height: 100dvh;
+      --status-bar-height: max(8px, env(safe-area-inset-top));
+      --layout-safe-area-bottom: max(8px, env(safe-area-inset-bottom));
+      overscroll-behavior: none;
     }
+    [data-phone] .ddmc-viewer-root { min-height: 0; }
+    [data-phone] .ddmc-viewer-stage { display: block; padding: 0; }
+    [data-phone] :is(.ddmc-device-shell, .ddmc-device-shell-body) { display: block; width: 100%; padding: 0; border: none; border-radius: 0; background: transparent; }
+    [data-phone] .ddmc-device-shell .ddmc-device-shell-screen { border-radius: 0; box-shadow: none; }
+    [data-phone] :is(.ddmc-device-shell-button, #btn-frame-toggle, .ddmc-status-bar > *, .ddmc-home-indicator > *) { display: none; }
+    [data-phone] .ddmc-viewer-handle {
+      position: fixed;
+      top: 42%;
+      right: 0;
+      z-index: 502;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 48px;
+      border-radius: var(--radius-8) 0 0 var(--radius-8);
+      background-color: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
+      color: var(--color-bg-page);
+    }
+    .ddmc-viewer-handle svg { width: 12px; height: 12px; }
+    .ddmc-viewer-handle[aria-expanded='true'] svg { transform: rotate(180deg); }
+    [data-phone] .ddmc-viewer-toolbar { display: none; }
+    [data-phone] [data-tools='open'] .ddmc-viewer-scrim { position: fixed; inset: 0; z-index: 499; display: block; }
+    [data-phone] [data-tools='open'] .ddmc-viewer-toolbar {
+      position: fixed;
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      height: auto;
+      padding: var(--space-6) var(--space-12) max(var(--space-6), env(safe-area-inset-bottom));
+      border-radius: var(--radius-card) var(--radius-card) 0 0;
+      box-shadow: var(--shadow-level-3);
+    }
+    [data-phone] .ddmc-viewer-tabs { grid-column: 1 / -1; grid-row: 2; height: 44px; }
+    [data-phone] .ddmc-viewer-pages { height: 44px; font: var(--text-header-14); }
+    [data-phone] .ddmc-viewer-controls { grid-column: 2; }
+    [data-phone] .ddmc-viewer-icon-btn { width: 44px; height: 44px; }
+    [data-phone] .ddmc-viewer-icon-btn::after { display: none; }
 
     /* 楼层轮廓（默认 390px 视口） */
     [data-ddmc-outline] [data-ddmc-block] {
@@ -1305,6 +1361,11 @@
 </head>
 <body>
   <div class="ddmc-viewer-root" id="viewer-root">
+    <!-- 仅手机预览时出现：点把手打开工具条，点其他地方收起 -->
+    <button type="button" id="btn-viewer-tools" class="ddmc-viewer-handle" aria-label="评审工具" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <div id="viewer-tools-scrim" class="ddmc-viewer-scrim"></div>
     <!-- 顶部查看器工具条：页面切换（仅多页原型）、状态页签（可用左右方向键切换）、深浅色、真机外框、楼层轮廓、截图 -->
     <div class="ddmc-viewer-toolbar">
       <select id="viewer-page-select" class="ddmc-viewer-pages" aria-label="切换页面" hidden></select>
@@ -1392,7 +1453,7 @@
       function statusBar(theme = 'dark', time = '9:41') {
         const color = theme === 'dark' ? 'var(--color-text-primary)' : 'var(--color-text-inverse)';
         return (
-          '<div class="flex items-stretch shrink-0 w-full select-none" style="height:var(--status-bar-height);color:' + color + ';">' +
+          '<div class="ddmc-status-bar flex items-stretch shrink-0 w-full select-none" style="height:var(--status-bar-height);color:' + color + ';">' +
             '<div class="flex flex-1 items-center justify-center">' +
               '<span style="font:var(--status-bar-time-text);letter-spacing:var(--status-bar-time-text-letter-spacing);">' + time + '</span>' +
             '</div>' +
@@ -1467,7 +1528,7 @@
       /** 4. 渲染底部 HomeIndicator（高 34px，内含 134×5px 横条） */
       function homeIndicator(bgClass = '') {
         return (
-          '<div class="flex w-full shrink-0 items-end justify-center pb-8 ' + bgClass + '" style="height:var(--layout-safe-area-bottom);">' +
+          '<div class="ddmc-home-indicator flex w-full shrink-0 items-end justify-center pb-8 ' + bgClass + '" style="height:var(--layout-safe-area-bottom);">' +
             '<div class="rounded-full" style="width:var(--home-indicator-bar-width);height:var(--size-5);background:var(--home-indicator-bar-color);"></div>' +
           '</div>'
         );
@@ -2083,6 +2144,16 @@
               applyTheme(following ? systemTheme() : document.documentElement.dataset.theme);
             });
           }
+        }
+        const btnTools = document.getElementById('btn-viewer-tools');
+        if (btnTools) {
+          const showTools = open => {
+            document.getElementById('viewer-root').dataset.tools = open ? 'open' : 'closed';
+            btnTools.setAttribute('aria-expanded', String(open));
+            _syncTabsFade();
+          };
+          btnTools.onclick = () => showTools(btnTools.getAttribute('aria-expanded') !== 'true');
+          document.getElementById('viewer-tools-scrim').onclick = () => showTools(false);
         }
         if (btnFrame && deviceShell) {
           btnFrame.onclick = () => {
