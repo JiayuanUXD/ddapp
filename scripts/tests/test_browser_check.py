@@ -158,6 +158,12 @@ class TestBrowserCheck(unittest.TestCase):
                                   '<button type="button" class="ghost" onclick="handleAdd()">收藏</button>')
         self.assert_error(report, '[遮挡]', '「收藏」', '「加一件」')
 
+    def test_stolen_taps_are_found_on_views_only_reachable_by_clicking(self):
+        """有的画面要点过按钮才出现，状态页签里看不到。"""
+        report = self.check(GOODS="' + (state.count > 1 ? '<style>.ghost::before{content:\"\";position:absolute;inset:0}</style>"
+                                  "<button type=\"button\" class=\"ghost\" onclick=\"handleAdd()\">收藏</button>' : '') + '")
+        self.assert_error(report, '[遮挡]', '点击「加一件」', '「收藏」')
+
     def test_unopenable_image_is_reported(self):
         report = self.check(GOODS='<img alt="" src="./local.png">')
         self.assert_error(report, '[图片]', 'local.png')

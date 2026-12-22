@@ -217,6 +217,11 @@ def check(path, *, flow=None, shots_dir=None, timeout=60):
         visited, walked = (r if isinstance(r, dict) else None for r in results[:2])
         clicked = [r for r in results[2:] if isinstance(r, dict)]
 
+        # 同一个控件盖住别人只报一次，说最早出现的那个画面
+        stolen = {}
+        for item in (item for r in results if isinstance(r, dict) for item in r.get('stolen', [])):
+            stolen.setdefault(item['by'], item)
+
         if visited:
             load_errors = [e for e in _script_errors(visited) if '打开页面时' in e]
             if load_errors:
@@ -229,10 +234,6 @@ def check(path, *, flow=None, shots_dir=None, timeout=60):
                 elif page['sameAs']:
                     report.errors.append(f'[状态] 「{page["sameAs"]}」与「{page["label"]}」画面完全一样，切换没有效果')
                 report.errors += [f'[溢出] 状态「{page["label"]}」：{item}' for item in page['overflow']]
-                for item in page['stolen']:
-                    names = '、'.join(f'「{name}」' for name in item['names'][:4])
-                    report.errors.append(f'[遮挡] 状态「{page["label"]}」：手指点 {names} 等 {len(item["names"])} 个控件，实际点到的是「{item["by"]}」，'
-                                         '它有一层看不见的伪元素铺得太大，给它加 class="relative"')
             report.errors += [f'[事件] {name}() 不在全局作用域，点击会报错：改成 window.{name} = ...' for name in visited.get('handlers', [])]
             missing, _ = vp.undefined_classes(visited.get('classes', []), content)
             report.errors += [f'[类名] 页面上出现了没有定义的类 .{name}' for name in missing]
@@ -241,6 +242,10 @@ def check(path, *, flow=None, shots_dir=None, timeout=60):
             report.errors += [f'[图片] 打不开：{src}（本地图先用 inline_images.py 内联）' for src in visited.get('images', [])]
             scope = f'{len(titles)} 个页面共 ' if len(titles) > 1 else ''
             report.notes.append(f'逐个打开了 {scope}{len(visited["states"])} 个状态，检查 390px 屏宽溢出')
+        for item in stolen.values():
+            names = '、'.join(f'「{name}」' for name in item['names'][:4])
+            report.errors.append(f'[遮挡] {item["where"]}：手指点 {names} 等 {len(item["names"])} 个控件，实际点到的是「{item["by"]}」。'
+                                 '它有一层看不见的伪元素铺得太大，给它加 class="relative"')
         if walked:
             report.errors += _script_errors(walked)
         if walked and 'steps' in walked:

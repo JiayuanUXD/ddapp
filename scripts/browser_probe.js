@@ -60,6 +60,7 @@
     const scope = openSheet() || root;
     return $$(CONTROLS, scope).filter(el => visible(el) && !el.disabled && !el.classList.contains('ddmc-sheet-backdrop'));
   };
+  const stolenViews = [];
   const click = async (el, step) => {
     const before = { page: pageHtml(), sheet: sheetHtml() };
     if (byId('app-toast-text')) byId('app-toast-text').textContent = '';
@@ -67,7 +68,10 @@
     el.click();
     await wait(60);
     window.__ddappStep = '';
-    return { page: pageHtml() !== before.page, sheet: sheetHtml() !== before.sheet, toast: toastText() !== '' };
+    const result = { page: pageHtml() !== before.page, sheet: sheetHtml() !== before.sheet, toast: toastText() !== '' };
+    // 有的画面点过按钮才出现，状态页签里看不到
+    if (result.page || result.sheet) stolenTaps().forEach(item => stolenViews.push({ where: step + '之后', ...item }));
+    return result;
   };
 
   // 整个手机屏内横向超出且不能横滑的元素；只报最外层的那一个
@@ -127,8 +131,9 @@
       await wait(80);
       window.__ddappStep = '';
       const snapshot = pageHtml() + '|' + sheetHtml();
-      shown.push({ label, blank: !root.textContent.trim() && !root.querySelector('img, svg'), overflow: overflow(), stolen: stolenTaps(), sameAs: seen.get(snapshot) || '' });
+      shown.push({ label, blank: !root.textContent.trim() && !root.querySelector('img, svg'), overflow: overflow(), sameAs: seen.get(snapshot) || '' });
       if (!seen.has(snapshot)) seen.set(snapshot, label);
+      stolenTaps().forEach(item => stolenViews.push({ where: '状态「' + label + '」', ...item }));
       $$('*', viewport).forEach(el => {
         el.classList.forEach(name => classes.add(name));
         if (el.getAttribute('style')) styles.add(el.getAttribute('style'));
@@ -233,6 +238,7 @@
     errors.push({ message: '探针中断：' + (err && err.message || err), line: 0, step: window.__ddappStep });
   }
   result.states = states;
+  result.stolen = stolenViews;
   result.errors = errors;
   const pre = document.createElement('pre');
   pre.id = 'ddapp-probe';
