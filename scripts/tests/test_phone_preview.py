@@ -62,7 +62,7 @@ class TestPhonePreview(unittest.TestCase):
     def test_side_handle_opens_the_review_tools(self):
         self.assertEqual(phone("""
           const handle = $('#btn-viewer-tools'), bar = $('.ddmc-viewer-toolbar'), box = handle.getBoundingClientRect();
-          const seen = { handle: [shown(handle), box.width <= 24, handle.getAttribute('aria-expanded')] };
+          const seen = { handle: [shown(handle), box.width <= 12 && box.right === innerWidth, handle.getAttribute('aria-expanded')] };
           handle.click(); await wait(40);
           const r = bar.getBoundingClientRect();
           seen.open = [shown(bar), r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, handle.getAttribute('aria-expanded')];
@@ -74,6 +74,30 @@ class TestPhonePreview(unittest.TestCase):
           seen.closed = [shown(bar), handle.getAttribute('aria-expanded')];
           return seen;
         """), {'handle': [True, True, 'false'], 'open': [True, True, 'true'], 'frameToggle': False, 'touch': True, 'state': True, 'closed': [False, 'false']})
+
+    def test_handle_never_covers_text_or_icons(self):
+        """把手常驻在屏幕右侧，落在页边距里，任何页面、任何状态下都不压住文字、金额和图标。"""
+        scenes = list(np.load_scenes())
+        half = len(scenes) // 2
+        for group in (scenes[:half], scenes[half:]):
+            self.assertEqual(phone("""
+              const covered = [], h = $('#btn-viewer-tools').getBoundingClientRect(), range = document.createRange();
+              const inLane = el => { for (let p = el.parentElement; p && p.id !== 'app-viewport'; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && !/ddmc-page-scroll/.test(p.className) && p.scrollWidth > p.clientWidth) return true; return false; };
+              for (const option of $('#viewer-page-select').options) {
+                DDMC.go(option.value, '', { tab: true });
+                for (const tab of $$('[data-state-key]')) {
+                  tab.click(); await wait(20);
+                  for (const el of $$('#app-viewport *')) {
+                    const text = [...el.childNodes].find(n => n.nodeType === 3 && n.data.trim());
+                    if (!text && el.tagName !== 'svg') continue;
+                    if (text) range.selectNodeContents(text);
+                    const r = (text ? range : el).getBoundingClientRect();
+                    if (r.right > h.left && r.left < h.right && r.bottom > h.top && r.top < h.bottom && shown(el) && !inLane(el)) covered.push(option.value + '/' + tab.dataset.stateKey + ' ' + (text ? text.data.trim().slice(0, 12) : 'svg'));
+                  }
+                }
+              }
+              return covered;
+            """, pages=group), [])
 
     def test_page_switcher_is_reachable_and_closes_the_tools(self):
         self.assertEqual(phone("""

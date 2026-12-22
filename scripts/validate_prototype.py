@@ -3,7 +3,7 @@
 
 用法：
   python3 scripts/validate_prototype.py <原型.html> [更多原型.html ...]
-      [--shots <目录>]                      每个状态存一张截图，左浅右深
+      [--shots <目录>]                      每个状态存一张截图，左浅右深，并附一张自评表
       [--flow "去结算>提交订单"]             指定主流程依次点哪些按钮（默认自动识别）
       [--static]                            只做静态检查，不打开浏览器
 
@@ -16,7 +16,7 @@
   6. 每个页面注册状态 >= 3 个；至少 1 个 data-ddmc-block 楼层标记；标题已改、图片有 alt（仅警告）
 
 浏览器检查（本机装有 Chrome / Edge 时自动进行，见 browser_check.py）：
-  脚本报错、390px 横向溢出、主流程能否走到结果、控件点了没反应、运行时才拼出来的颜色与类名。
+  脚本报错、390px 横向溢出、主流程能否走到结果、控件点了没反应或被别的点击区盖住、运行时才拼出来的颜色与类名。
 
 退出码：0 全部通过；1 存在错误。没有浏览器时会明确写出“未做浏览器校验”，不影响退出码。
 """
@@ -124,6 +124,7 @@ class Result:
         self.errors = []
         self.warnings = []
         self.notes = []
+        self.review = None  # (自评表路径, 还没写好的项)
 
     @property
     def passed(self):
@@ -433,6 +434,32 @@ def print_result(result):
         print(f'      · {note}')
 
 
+def self_review(path, shots):
+    """在截图旁放一张自评表（题目取自 references/04），返回表的路径和还没写好的项。已有的表不覆盖。"""
+    guide = (Path(__file__).resolve().parents[1] / 'references' / '04-directions-and-review.md').read_text(encoding='utf-8')
+    questions = re.findall(r'^\| \*\*(\d+)\. (.+?)\*\*.*? \| (.+?) \| (.+?) \|$', guide, re.M)
+    sheet = Path(shots[0]).parent / f'{path.stem.removesuffix("-prototype")}-self-review.md'
+    if not sheet.exists():
+        sheet.write_text('\n'.join([
+            f'# 自评：{path.name}', '',
+            '打开下面每张截图，把【待填】换成「通过。在截图里看到了什么」。不通过的先改，再写「不通过。哪里不对 → 怎么改的」；',
+            '改不了的写「→ 没解决：原因」。没出过方向稿的，第 9 项写「不适用」。', '',
+            *(f'- {Path(shot).name}' for shot in shots), '',
+            *(f'{no}. {name}：【待填】\n   - 怎么看：{how}\n   - 不通过的样子：{bad}' for no, name, how, bad in questions), '',
+        ]), encoding='utf-8')
+    answers = dict(re.findall(r'^\d+\. (.+?)：(.*)$', sheet.read_text(encoding='utf-8'), re.M))
+
+    def written(answer):
+        if '【待填】' in answer:
+            return False
+        if answer.startswith('不适用'):
+            return True
+        evidence = re.sub(r'^(不?通过)?[。，：,.\s]*', '', answer)
+        return len(evidence) >= 6 and ('→' in answer or not answer.startswith('不通过'))
+
+    return sheet, [name for _, name, _, _ in questions if not written(answers.get(name, '【待填】').strip())]
+
+
 def add_browser_result(path, result, flow, shots_dir):
     """在浏览器里再查一遍，并入静态结果；脚本不完整时没有必要打开。"""
     import browser_check
@@ -443,6 +470,9 @@ def add_browser_result(path, result, flow, shots_dir):
     result.errors = list(dict.fromkeys(result.errors + report.errors))
     result.warnings += report.warnings
     result.notes += report.notes + [f'截图 {shot}' for shot in report.shots]
+    is_draft = 'const DIRECTIONS = {' in Path(path).read_text(encoding='utf-8')
+    if report.shots and not is_draft:
+        result.review = self_review(Path(path), report.shots)
 
 
 def main():
@@ -472,6 +502,10 @@ def main():
     passed = sum(1 for r in results if r.passed)
     errors = sum(len(r.errors) for r in results)
     print(f'汇总：{passed}/{len(results)} 通过，共 {errors} 条错误')
+    for result in results:
+        if result.review and result.review[1]:
+            sheet, items = result.review
+            print(f'还不能交付：自评 {len(items)} 项没写（{"、".join(items)}），对着截图写进 {sheet}，写完再跑一遍')
     sys.exit(0 if errors == 0 else 1)
 
 

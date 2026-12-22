@@ -89,6 +89,21 @@
       .map(el => describe(el) + ' 超出 ' + Math.round(el.getBoundingClientRect().right - limit.right) + 'px');
   };
 
+  // 手指点在控件中间，实际会点到谁。点击区允许扩到 44×44，超出还能接住点击，说明有一层看不见的伪元素盖在别人上面
+  const TOUCH_MIN = 44;
+  const stolenTaps = () => {
+    const stolen = {};
+    controls().forEach(el => {
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const top = document.elementFromPoint(x, y);
+      if (!top || !viewport.contains(top) || el.contains(top) || top.contains(el)) return;
+      const box = top.getBoundingClientRect();
+      const beyond = (at, start, size) => Math.abs(at - start - size / 2) > Math.max(size, TOUCH_MIN) / 2 + 1;
+      if (beyond(x, box.left, box.width) || beyond(y, box.top, box.height)) (stolen[labelOf(top)] = stolen[labelOf(top)] || []).push(labelOf(el));
+    });
+    return Object.entries(stolen).map(([by, names]) => ({ by, names }));
+  };
+
   // 内联事件在全局作用域执行，写在闭包里的函数点了才会报错，这里提前查
   const RESERVED = new Set(['if', 'for', 'while', 'switch', 'catch', 'return', 'function', 'typeof', 'void']);
   const missingHandlers = () => {
@@ -112,7 +127,7 @@
       await wait(80);
       window.__ddappStep = '';
       const snapshot = pageHtml() + '|' + sheetHtml();
-      shown.push({ label, blank: !root.textContent.trim() && !root.querySelector('img, svg'), overflow: overflow(), sameAs: seen.get(snapshot) || '' });
+      shown.push({ label, blank: !root.textContent.trim() && !root.querySelector('img, svg'), overflow: overflow(), stolen: stolenTaps(), sameAs: seen.get(snapshot) || '' });
       if (!seen.has(snapshot)) seen.set(snapshot, label);
       $$('*', viewport).forEach(el => {
         el.classList.forEach(name => classes.add(name));

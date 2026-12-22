@@ -152,6 +152,12 @@ class TestBrowserCheck(unittest.TestCase):
         self.assertIn('摆设', dead[0])
         self.assertNotIn('甲', dead[0])
 
+    def test_invisible_layer_that_steals_taps_is_reported(self):
+        """看不见的伪元素铺满全页时，代码触发的点击一切正常，手指点哪儿却都点到它。"""
+        report = self.check(GOODS='<style>.ghost::before{content:"";position:absolute;inset:0}</style>'
+                                  '<button type="button" class="ghost" onclick="handleAdd()">收藏</button>')
+        self.assert_error(report, '[遮挡]', '「收藏」', '「加一件」')
+
     def test_unopenable_image_is_reported(self):
         report = self.check(GOODS='<img alt="" src="./local.png">')
         self.assert_error(report, '[图片]', 'local.png')

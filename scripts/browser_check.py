@@ -6,7 +6,8 @@
   2. 溢出：每个状态在 390px 屏宽下有没有内容横向撑破
   3. 主流程：最关键的按钮能不能一路点到页面出现结果，而不是只弹提示
   4. 运行时才拼出来的颜色、类名、事件函数，以及打不开的图片、空白或重复的状态
-  5. 截图：每个状态一张，左浅右深
+  5. 遮挡：手指点在控件上，会不会被看不见的点击区截走
+  6. 截图：每个状态一张，左浅右深
 多页原型（DDMC.definePage）会逐页检查，报错和截图文件名里带页面名。
 
 原型只在临时目录的副本里打开，且禁止访问网络；原文件不会被改动。
@@ -228,6 +229,10 @@ def check(path, *, flow=None, shots_dir=None, timeout=60):
                 elif page['sameAs']:
                     report.errors.append(f'[状态] 「{page["sameAs"]}」与「{page["label"]}」画面完全一样，切换没有效果')
                 report.errors += [f'[溢出] 状态「{page["label"]}」：{item}' for item in page['overflow']]
+                for item in page['stolen']:
+                    names = '、'.join(f'「{name}」' for name in item['names'][:4])
+                    report.errors.append(f'[遮挡] 状态「{page["label"]}」：手指点 {names} 等 {len(item["names"])} 个控件，实际点到的是「{item["by"]}」，'
+                                         '它有一层看不见的伪元素铺得太大，给它加 class="relative"')
             report.errors += [f'[事件] {name}() 不在全局作用域，点击会报错：改成 window.{name} = ...' for name in visited.get('handlers', [])]
             missing, _ = vp.undefined_classes(visited.get('classes', []), content)
             report.errors += [f'[类名] 页面上出现了没有定义的类 .{name}' for name in missing]

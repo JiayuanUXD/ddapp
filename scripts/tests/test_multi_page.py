@@ -330,6 +330,14 @@ class TestSceneData(unittest.TestCase):
         for scene in ('home', 'cart', 'checkout', 'order-detail', 'address-select'):
             self.assertIn('张江创意工坊·集镇站', (np.SCENES_DIR / f'{scene}.js').read_text(encoding='utf-8'), scene)
 
+    def test_membership_fee_and_balance_agree_between_pages(self):
+        read = lambda name: (np.SCENES_DIR / f'{name}.js').read_text(encoding='utf-8')
+        fee = re.search(r'vipCardPrice: ([\d.]+)', read('checkout'))[1].removesuffix('.0')
+        self.assertIn(f"ctaText = '¥{fee}开季卡 >'", np.SHELL_PATH.read_text(encoding='utf-8'))
+        balance = re.search(r'可用 (¥[\d.]+)', read('checkout'))[1]
+        self.assertIn(f"label: '余额·充值', val: '{balance}'", read('profile'))
+        self.assertIn(re.search(r"contact: '\S+ (\S+)'", read('checkout'))[1], read('profile'))
+
     def test_checkout_sample_amount_is_computed_from_its_items(self):
         source = (np.SCENES_DIR / 'checkout.js').read_text(encoding='utf-8')
         self.assertNotRegex(source, r'goodsRawTotal: [\d.]')

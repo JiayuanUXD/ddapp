@@ -753,6 +753,8 @@
     .mt-12 { margin-top: var(--space-12); }
 
     /* 触控热区（保证 <44px 目标拥有至少 44×44 点击范围） */
+    /* 元素自己要有定位，否则热区会铺满整个页面、截走所有点击；:where 不加权重，.absolute 等照常生效 */
+    :where(.hit-area-min, .hit-area-min-y, .hit-area-min-e, .hit-area-min-s) { position: relative; }
     .hit-area-min::before {
       content: '';
       position: absolute;
@@ -1006,7 +1008,7 @@
     .ddmc-device-shell[data-device-frame='off'] .ddmc-device-shell-button {
       display: none;
     }
-    /* 手机预览：真手机自带状态栏和横条，假的收起；评审工具藏在右侧把手里，不占页面空间 */
+    /* 手机预览：真手机自带状态栏和横条，假的收起；评审工具藏在右侧边缘的细条里，不占页面空间 */
     .ddmc-viewer-handle,
     .ddmc-viewer-scrim { display: none; }
     [data-phone] {
@@ -1026,16 +1028,21 @@
       top: 42%;
       right: 0;
       z-index: 502;
-      display: grid;
-      place-items: center;
-      width: 20px;
-      height: 48px;
-      border-radius: var(--radius-8) 0 0 var(--radius-8);
-      background-color: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
-      color: var(--color-bg-page);
+      display: block;
+      width: var(--space-9); /* 等于页边距 */
+      height: 72px;
     }
-    .ddmc-viewer-handle svg { width: 12px; height: 12px; }
-    .ddmc-viewer-handle[aria-expanded='true'] svg { transform: rotate(180deg); }
+    /* 只露一条细线，整个热区都落在页边距里，不压住按钮和文字 */
+    .ddmc-viewer-handle::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      right: 2px;
+      bottom: 12px;
+      width: 4px;
+      border-radius: var(--radius-full);
+      background-color: color-mix(in srgb, var(--color-text-primary) 45%, transparent);
+    }
     [data-phone] .ddmc-viewer-toolbar { display: none; }
     [data-phone] [data-tools='open'] .ddmc-viewer-scrim { position: fixed; inset: 0; z-index: 499; display: block; }
     [data-phone] [data-tools='open'] .ddmc-viewer-toolbar {
@@ -1361,10 +1368,8 @@
 </head>
 <body>
   <div class="ddmc-viewer-root" id="viewer-root">
-    <!-- 仅手机预览时出现：点把手打开工具条，点其他地方收起 -->
-    <button type="button" id="btn-viewer-tools" class="ddmc-viewer-handle" aria-label="评审工具" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-    </button>
+    <!-- 仅手机预览时出现：点右侧细条打开工具条，点其他地方收起 -->
+    <button type="button" id="btn-viewer-tools" class="ddmc-viewer-handle" aria-label="评审工具" aria-expanded="false"></button>
     <div id="viewer-tools-scrim" class="ddmc-viewer-scrim"></div>
     <!-- 顶部查看器工具条：页面切换（仅多页原型）、状态页签（可用左右方向键切换）、深浅色、真机外框、楼层轮廓、截图 -->
     <div class="ddmc-viewer-toolbar">
@@ -2490,7 +2495,7 @@
         const {
           isVip = false,
           subText = '8大会员权益，平均省1728元/年',
-          ctaText = '¥73开卡 >',
+          ctaText = '¥12开季卡 >',
           onCtaAttr = '',
           freeVegImage = ''
         } = opts;

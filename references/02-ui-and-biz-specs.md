@@ -79,7 +79,9 @@ DDMC.definePage('group-buy', '拼团页', () => {
 - **商品图可用键**：基围虾 `shrimp`、小番茄 `cherry-tomato`、小米辣椒 `chili`、山竹 `mangosteen`、杏子 `apricot`、橙 `orange`、洋葱 `onion`、火龙果 `dragonfruit`、烘焙可颂 `bakery`、牛排 `steak`、牛肉 `beef`、白菜 `cabbage`、石斑鱼 `grouper`、胡萝卜 `carrot`、茄子 `eggplant`、茼蒿 `chrysanthemum`、草莓 `strawberry`、菠菜 `spinach`、蒜苗 `garlic-sprout`、蓝莓 `blueberry`、蚕豆 `broad-bean`、西红柿 `tomato`、车厘子 `cherry`、酸奶 `yogurt`、金针菇 `enoki`、青椒 `green-pepper`、香蕉 `banana`、鸡毛菜 `greens`、鸡蛋 `egg`、元气森林气泡水 `cart-soda`、艾草精美小锤 `cart-gift`、白萝卜段 `cart-swap-1`、牛油火锅底料 `cart-swap-2`、二八酱 `cart-swap-3`、鲜切牛肉片 `cart-swap-4`。
 - **图标可用键**：车厘子（带盘） `home-tab-1`、青椒（带盘） `home-tab-2`、瓶装果汁饮料 `home-tab-3`、绿色袋装食品 `home-tab-4`、三明治（带盘） `home-tab-5`、蔬菜豆制品 `cat-veg`、肉禽蛋 `cat-meat`、水产海鲜 `cat-seafood`、水果鲜花 `cat-fruit`、乳品烘焙 `cat-dairy`、熟食卤味 `cat-deli`、快手菜 `cat-quick`、粮油调味 `cat-grain`、酒水饮料 `cat-drink`、火锅到家 `cat-hotpot`、速食冻品 `cat-frozen`、个护清洁 `cat-clean`、用户头像 `user-avatar`、¥30 红包 `ad-invite`、优惠券 `ad-welfare`、果树 `ad-orchard`、小鱼 `ad-pond`、会员卡 `ad-vip`。
 - **横幅可用键**：黑椒牛柳芦笋 `recipe-beef`、散养鸡头图 `home-hero`、出游食材横幅（左侧绿底可写字） `home-outing-banner`。
-- 表里没有的商品用 `DDMC.productImage({ glyph, tone })` 画占位图，别拿不相干的实拍图顶替；同一页里占位图尽量放在靠后的位置。
+- 表里没有的商品用 `DDMC.productImage({ glyph, tone })` 画占位图，别拿不相干的实拍图顶替。
+- **同一个列表里只用一种图**：要么全是实拍，要么全是占位图，混在一起很显眼。只缺几张时，先把商品换成表里有的。
+- **菜品用成菜图，不用生食材冒充**。图库里的成菜只有 `recipe-beef`，其他菜用 `DDMC.sceneBanner({ glyphs, tone })` 画封面，食材实拍放到“用料”里。
 - 场景使用 `DDMC.media('shrimp')` 这样的字面量，脚手架按引用装配，素材保存在 HTML 内。增删素材键后，运行 `python3 "<本技能目录>/scripts/new_prototype.py" --refresh-media "<原型.html>"`。自带本地图可使用图片内联脚本转成 data URI。
 
 ---

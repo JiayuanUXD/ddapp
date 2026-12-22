@@ -7,12 +7,12 @@
     // 【第 1 段：场景数据与文案配置区】
     const SCENE_CONFIG = {
       userName: '豆芽儿',
-      phoneMasked: '130****8876',
+      phoneMasked: '138****8820',
       avatarImage: DDMC.media('user-avatar'),
       freeVegImage: DDMC.media('greens'),
       assets: [
         { key: 'coupons', label: '优惠券', val: '30', badge: '' },
-        { key: 'balance', label: '余额·充值', val: '¥1000.9', badge: '' },
+        { key: 'balance', label: '余额·充值', val: '¥10.0', badge: '' },
         { key: 'points', label: '福利·积分', val: '80', badge: '+15 签到领' }
       ],
       orderEntries: [
