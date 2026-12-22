@@ -68,6 +68,8 @@
       ]
     };
 
+    const CATEGORY_PRODUCTS = [...SCENE_CONFIG.products, ...SCENE_CONFIG.inlineBundles];
+
     // 【第 2 段：状态机与交互事件区】
     let state = {
       topCat: 'seafood',
@@ -279,10 +281,11 @@
     }
 
     function renderView(openSheetId) {
+      state.cart = DDMC.cart.sync(CATEGORY_PRODUCTS, state.cart);
       document.getElementById('app-root').innerHTML =
         renderBlockCategoryHeader() +
         renderBlockCategorySplitView() +
-        DDMC.tabBar({ activeKey: 'category', cartCount: getCartCount() });
+        DDMC.tabBar({ activeKey: 'category', cartCount: DDMC.cart.count(getCartCount()) });
       renderSheets();
       if (openSheetId) setTimeout(() => DDMC.openSheet(openSheetId), 30);
     }
@@ -297,5 +300,8 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'bundleSheet' ? 'bundle-sheet' : '');
+      },
+      onShow() {
+        renderView();
       }
     });

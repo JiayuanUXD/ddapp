@@ -7,12 +7,14 @@
 用法：
   python3 scripts/new_prototype.py --list-scenes
   python3 scripts/new_prototype.py <页面英文名> [--scene <场景ID>] [--title "<页面中文名>"] [--out-dir <目录>]
+  python3 scripts/new_prototype.py <流程英文名> --pages <场景ID,场景ID,自定义ID=页面中文名> [--title "<流程中文名>"]
   python3 scripts/new_prototype.py --refresh-media <原型.html> [--offline-media]
   python3 scripts/new_prototype.py --refresh-tokens <原型.html>
 
 示例：
   python3 scripts/new_prototype.py watermelon-fest --scene promo-venue --title "夏季西瓜节会场"
   python3 scripts/new_prototype.py beef-search --scene search-result --title "牛肉搜索结果"
+  python3 scripts/new_prototype.py order-flow --pages home,cart,checkout,payment-result --title "下单主链路"
 """
 
 import argparse
@@ -168,7 +170,42 @@ def assemble(title, script_body, media_bundle):
     )
 
 
-def scaffold(name, title=None, out_dir='.', scene='blank', *, offline=False):
+def _scene_script(scenes, scene):
+    if scene not in scenes:
+        raise ValueError(f'未知场景 ID：{scene!r}（可用：{", ".join(["blank"] + sorted(scenes))}）')
+    path = SCENES_DIR / scenes[scene]['file']
+    if not path.exists():
+        raise FileNotFoundError(f'场景脚本缺失：{path}')
+    return path.read_text(encoding='utf-8').rstrip()
+
+
+def _pages_script(scenes, pages):
+    """把多个页面拼成一段脚本：每页一个 DDMC.definePage，第一个是打开时看到的页面。"""
+    blocks, seen = [], set()
+    for entry in pages:
+        page_id, custom, title = entry.partition('=')
+        if page_id in seen:
+            raise ValueError(f'页面重复：{page_id}')
+        seen.add(page_id)
+        if custom:
+            if not NAME_RE.fullmatch(page_id) or not title.strip():
+                raise ValueError(f'自定义页面不合法：{entry!r}（写成 英文名=页面中文名，英文名只含小写字母、数字、连字符）')
+            if page_id in scenes:
+                raise ValueError(f'自定义页面 {page_id} 与内置场景重名，请换一个英文名')
+            body = STARTER.rstrip()
+        else:
+            body = _scene_script(scenes, page_id)
+            title = scenes[page_id].get('title') or page_id
+        blocks.append(f"    // ===== 页面：{title.strip()} =====\n"
+                      f"    DDMC.definePage({_js_string(page_id)}, {_js_string(title.strip())}, () => {{\n{body}\n    }});")
+    return '\n\n'.join(blocks) + '\n  '
+
+
+def _js_string(text):
+    return "'" + text.replace('\\', '\\\\').replace("'", "\\'").replace('<', '\\u003c') + "'"
+
+
+def scaffold(name, title=None, out_dir='.', scene='blank', *, pages=None, offline=False):
     if not NAME_RE.fullmatch(name or ''):
         raise ValueError(f'页面英文名不合法：{name!r}（要求小写字母开头，仅含小写字母/数字/连字符）')
     out = Path(out_dir) / f'{name}-prototype.html'
@@ -176,16 +213,12 @@ def scaffold(name, title=None, out_dir='.', scene='blank', *, offline=False):
         raise FileExistsError(f'已存在，拒绝覆盖：{out}')
 
     scenes = load_scenes()
-    if scene and scene != 'blank':
-        if scene not in scenes:
-            avail = ', '.join(['blank'] + sorted(scenes.keys()))
-            raise ValueError(f'未知场景 ID：{scene!r}（可用：{avail}）')
-        meta = scenes[scene]
-        scene_path = SCENES_DIR / meta['file']
-        if not scene_path.exists():
-            raise FileNotFoundError(f'场景脚本缺失：{scene_path}')
-        script_body = scene_path.read_text(encoding='utf-8').rstrip() + '\n  '
-        resolved_title = title or meta.get('title') or name
+    if pages:
+        script_body = _pages_script(scenes, pages)
+        resolved_title = title or name
+    elif scene and scene != 'blank':
+        script_body = _scene_script(scenes, scene) + '\n  '
+        resolved_title = title or scenes[scene].get('title') or name
     else:
         script_body = STARTER
         resolved_title = title or name
@@ -231,6 +264,7 @@ def main():
     parser = argparse.ArgumentParser(description='ddapp 叮咚单文件原型脚手架')
     parser.add_argument('name', nargs='?', help='页面英文名（小写字母/数字/连字符）')
     parser.add_argument('--scene', '-s', default='blank', help='黄金场景母版 ID（默认 blank；用 --list-scenes 查看全部）')
+    parser.add_argument('--pages', metavar='场景ID,场景ID,…', help='一个文件串联多个页面，第一个是首屏；自定义页面写成 英文名=页面中文名')
     parser.add_argument('--title', default=None, help='页面中文名（写入 <title>，省略时取场景默认标题）')
     parser.add_argument('--out-dir', default='.', help='输出目录，默认当前目录')
     parser.add_argument('--list-scenes', action='store_true', help='列出所有可用的黄金场景母版')
@@ -251,6 +285,9 @@ def main():
         parser.error('请提供页面英文名，或使用 --list-scenes 查看可用场景')
     if args.name and refreshing:
         parser.error('刷新已生成的原型时只需指定文件，不需要页面英文名')
+    if args.pages and args.scene != 'blank':
+        parser.error('--pages 与 --scene 只能用一个：多页时把场景 ID 都写进 --pages')
+    pages = [page.strip() for page in args.pages.split(',') if page.strip()] if args.pages else None
 
     try:
         if args.refresh_tokens:
@@ -260,7 +297,7 @@ def main():
             count = refresh_media(args.refresh_media, offline=args.offline_media)
             print(f'✓ 已刷新 {args.refresh_media}（内联 {count} 项图库素材）')
         if not refreshing:
-            out = scaffold(args.name, args.title, args.out_dir, scene=args.scene, offline=args.offline_media)
+            out = scaffold(args.name, args.title, args.out_dir, scene=args.scene, pages=pages, offline=args.offline_media)
     except (ValueError, OSError) as exc:
         print(f'错误：{exc}', file=sys.stderr)
         sys.exit(1)
@@ -268,9 +305,11 @@ def main():
     if refreshing:
         return
 
-    print(f'✓ 已生成 {out}（场景：{args.scene}）')
+    print(f'✓ 已生成 {out}（' + (f'页面：{" → ".join(pages)}' if pages else f'场景：{args.scene}') + '）')
     print('下一步：')
-    if args.scene == 'blank':
+    if pages:
+        print('  1. 每个页面在自己的 DDMC.definePage(...) 里修改；跳转用 DDMC.go("页面ID") / DDMC.back()')
+    elif args.scene == 'blank':
         print('  1. 编辑 <script id="prototype-app-script"> 中的状态机与楼层渲染（参考 references/ 与 demo）')
     else:
         print('  1. 在 <script id="prototype-app-script"> 中按用户需求做差量修改（优先改第 1 段数据区，按需增删第 3 段楼层）')

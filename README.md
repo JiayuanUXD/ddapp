@@ -50,6 +50,17 @@ python3 scripts/install_skill.py --target claude,cursor --project-dir /path/to/y
 
 需求清晰时，AI 会先给出页面楼层、状态和关键交互，再生成原型。影响主流程的信息不明确时，AI 会先确认。
 
+要演示一段完整路径时，说清楚从哪一页走到哪一页即可：
+
+> 做一个从首页加购、到购物车结算、支付、看订单的完整流程，底部导航也要能点。
+
+几个页面会放进同一个 HTML：底部导航、返回、去结算真的跳转，购物车角标、合计、收货地址和订单在每一页都一致，左上角可以直接切换页面。也可以自己生成：
+
+```bash
+python3 scripts/new_prototype.py order-flow --title "下单全链路" \
+  --pages home,category,product-detail,cart,checkout,payment-result,order-detail,profile
+```
+
 ## 素材图库与离线交付
 
 轻量安装包带 4 张核心类目图和 2 张首页横幅，其余类目有可辨认的 SVG 兜底。腾讯云 COS 图库已配置为默认来源，镜像地址可通过 `DDAPP_MEDIA_BASE_URL` 指定。生成脚本只下载当前页面引用的素材，保存在 `~/.cache/ddapp/media/` 并内联进 HTML。接收原型的人可以断网打开。 [图库索引](assets/media-catalog.json) · [COS 素材示例](https://ddapp-1253925058.cos.ap-shanghai.myqcloud.com/icon/ad-invite.3ce05909b6b7.webp)
@@ -100,7 +111,7 @@ python3 <已安装技能目录>/scripts/update_skill.py
 |---|---|
 | `SKILL.md` | `ddapp` 主手册：触发场景、5 步流程、自查清单、常见失误 |
 | `skill.json` | 技能包元信息（版本、关键词、支持的 19 个 AI 平台清单） |
-| `assets/prototype-shell.html` | **轻量公共底座**（约 130 KB）。含 318 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
+| `assets/prototype-shell.html` | **轻量公共底座**（约 140 KB）。含 318 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
 | `assets/tokens-extra.json` | **长尾 CSS 变量按需补注库**（660 个浅色 / 110 个暗黑细分组件变量，与 `ddmc-ds` 同步）。生成时由 `new_prototype.py` 按引用注入，之后新增的引用用 `--refresh-tokens` 补上，保持底座轻量 |
 | `assets/scenes/` | **1:1 黄金场景设计稿库**。与 `ddmc-ds` 26 页全链路对齐沉淀的 22 大高保真场景脚本（新增 `supermarket` / `payment-result` / `coupon-gather`） |
 | `assets/media-catalog.json` / `assets/media-fallback.json` | 图库素材键、版本路径、校验值与 6 张随包兜底图 |
@@ -111,7 +122,7 @@ python3 <已安装技能目录>/scripts/update_skill.py
 | `references/03-block-and-page-patterns.md` | 三类页面骨架 + 高频场景的楼层配方与 `--scene` 映射 |
 | `scripts/install_skill.py` | 跨平台一键安装器：支持 19 个 AI 工具、逗号多选与版本元数据写入 |
 | `scripts/update_skill.py` | 版本检查与一键升级器：24h 节流静默检查 + 一键原地升级 |
-| `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes` 与 `--scene <id>`，一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
+| `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes`、`--scene <id>` 与 `--pages <id,id,…>`，一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
 | `scripts/validate_prototype.py` | 交付校验器：先查代码（零硬编码样式、变量/图标/类名/接口真伪、零外链、状态数），本机有 Chrome / Edge 时再打开页面查脚本报错、390px 溢出、主流程和点了没反应的控件，可输出深浅色截图 |
 | `scripts/browser_check.py` / `scripts/browser_probe.js` | 校验器打开浏览器时用的部分 |
 | `scripts/sync_docs.py` | 维护用：把版本号、场景清单、状态表、图标数和示例页底座从唯一来源同步到各处 |

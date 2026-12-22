@@ -125,7 +125,7 @@
       target.actionMode = 'used';
       target.expiry = '刚刚已去结算使用';
       renderView();
-      DDMC.toast('已选中「' + target.title + '」并带入购物车结算');
+      DDMC.go('cart', '已选中「' + target.title + '」并带入购物车结算');
     };
 
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
@@ -137,7 +137,7 @@
           DDMC.navBar({
             appearance: 'standard',
             title: SCENE_CONFIG.title,
-            onBackAttr: 'onclick="DDMC.toast(\'返回个人中心\')"',
+            onBackAttr: 'onclick="DDMC.back(\'profile\', \'返回个人中心\')"',
             rightText: '兑换',
             onRightTextAttr: 'onclick="DDMC.openSheet(\'redeem-sheet\')"'
           }) +

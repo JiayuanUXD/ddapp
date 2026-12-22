@@ -13,7 +13,7 @@
   3. 间距、圆角在白名单内且只用 px；不手写 font、字号、字重、行高（统一走 .type-* 工具类）
   4. 引用的 CSS 变量、图标、类名、DDMC 接口、图库素材键都真实存在；内联事件调用的函数定义过
   5. 零远程资源；不手写价格；脚本没有语法错误（需要 node，没有时由浏览器检查兜底）
-  6. 注册状态 >= 3 个；至少 1 个 data-ddmc-block 楼层标记；标题已改、图片有 alt（仅警告）
+  6. 每个页面注册状态 >= 3 个；至少 1 个 data-ddmc-block 楼层标记；标题已改、图片有 alt（仅警告）
 
 浏览器检查（本机装有 Chrome / Edge 时自动进行，见 browser_check.py）：
   脚本报错、390px 横向溢出、主流程能否走到结果、控件点了没反应、运行时才拼出来的颜色与类名。
@@ -94,6 +94,7 @@ API_REF_RE = re.compile(r'(?<![\w$])DDMC\.([A-Za-z_$][\w$]*)(\s*=(?!=))?')
 MEDIA_REF_RE = re.compile(r"""DDMC\.media\(\s*(['"])([^'"]+)\1""")
 HANDLER_RE = re.compile(r'(?<![\w$.])on[a-z]+\s*=\s*(["\'])(.*?)\1', re.S)
 HANDLER_STRING_RE = re.compile(r"""\\?'[^']*'|`[^`]*`|&quot;.*?&quot;""")
+DEFINE_PAGE_RE = re.compile(r"""DDMC\.definePage\(\s*(['"])([^'"]+)\1\s*,\s*(['"])(.*?)\3\s*,""")
 CALL_RE = re.compile(r'(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(')
 FUNC_DEF_RE = re.compile(r'\bfunction\s*\*?\s*([\w$]+)|\b(?:const|let|var)\s+([\w$]+)|\b(?:window|globalThis)\.([\w$]+)\s*=(?!=)')
 ASSIGN_WINDOW_RE = re.compile(r'Object\.assign\(\s*(?:window|globalThis)\s*,\s*\{(.*?)\}\s*\)', re.S)
@@ -282,15 +283,28 @@ def _check_media(app, content):
             for key in dict.fromkeys(m.group(2) for m in MEDIA_REF_RE.finditer(app)) if key not in known]
 
 
+def _split_pages(app):
+    """按 DDMC.definePage 切成 [(页面名, 代码)]；没有调用时整段算一个页面，页面名为空。"""
+    marks = list(DEFINE_PAGE_RE.finditer(app))
+    ends = [m.start() for m in marks[1:]] + [len(app)]
+    return [(m.group(4), app[m.start():end]) for m, end in zip(marks, ends)] or [('', app)]
+
+
 def _check_handlers(app):
     """内联事件里调用的函数必须在业务脚本里定义过，否则点击时才报错。"""
-    defined = {name for groups in FUNC_DEF_RE.findall(app) for name in groups if name} | HANDLER_BUILTINS
+    first_page = DEFINE_PAGE_RE.search(app)
+    defined = set(HANDLER_BUILTINS)
+    for m in FUNC_DEF_RE.finditer(app):
+        # 页面代码在 definePage 的函数里执行，里面的 function / const 内联事件够不着，只有挂到 window 上的才算
+        if m.group(3) or not first_page or m.start() < first_page.start():
+            defined.add(m.group(1) or m.group(2) or m.group(3))
+    hint = '（页面里的函数要写成 window.{0} = ...）' if first_page else ''
     for m in ASSIGN_WINDOW_RE.finditer(app):
         defined |= set(re.findall(r'[\w$]+', m.group(1)))
     errors = []
     for m in HANDLER_RE.finditer(app):
         code = HANDLER_STRING_RE.sub("''", JS_GAP_RE.sub('0', m.group(2)))
-        errors += [f'[事件] 内联事件调用了未定义的函数 {name}()' for name in CALL_RE.findall(code) if name not in defined]
+        errors += [f'[事件] 内联事件调用了未定义的函数 {name}(){hint.format(name)}' for name in CALL_RE.findall(code) if name not in defined]
     return errors
 
 
@@ -360,9 +374,11 @@ def validate_content(content, label):
         if '--secondary-template-header-backdrop' in app and 'ddmc-image-dim' not in app:
             result.errors.append('[暗黑] 使用了 --secondary-template-header-backdrop 氛围渐变，但缺少 <div class="ddmc-image-dim"></div> 暗黑压暗层')
 
-        states = _count_states(app)
-        if states < 3:
-            result.errors.append(f'[状态] 工具栏仅注册 {states} 个状态，要求 >= 3 个有业务意义的状态（states 对象）')
+        for title, code in _split_pages(app):
+            states = _count_states(code)
+            if states < 3:
+                where = f'页面「{title}」' if title else '工具栏'
+                result.errors.append(f'[状态] {where}仅注册 {states} 个状态，要求 >= 3 个有业务意义的状态（states 对象）')
 
         blocks = app.count('data-ddmc-block')
         if blocks < 1:

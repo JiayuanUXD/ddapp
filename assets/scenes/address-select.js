@@ -20,7 +20,7 @@
     };
 
     const INITIAL_SAVED = [
-      { id: 'addr-1', title: '叮咚买菜总部园区', detail: 'A座1层外卖架', contact: '王先生 188****8888', tags: ['默认', '公司'], disabled: false },
+      { id: 'addr-1', title: '张江创意工坊·集镇站', detail: '浦东新区申江路5005号', contact: '王先生 188****8888', tags: ['默认', '公司'], disabled: false },
       { id: 'addr-2', title: '张江科学之门公寓', detail: '8号楼 808 室', contact: '王先生 188****8888', tags: ['家'], disabled: false },
       { id: 'addr-3', title: '上海迪士尼度假区', detail: '入口游客服务中心', contact: '王先生 188****8888', tags: ['暂未开通'], disabled: true }
     ];
@@ -56,6 +56,13 @@
       renderView();
     };
 
+    /** 多页原型：选好地址就回到来的那一页，其他页面一起换 */
+    function useAddress(target) {
+      if (!target || !DDMC.hasPage('address-select')) return;
+      DDMC.store.address = { title: target.title, detail: target.detail || target.subtitle || '' };
+      DDMC.back('home');
+    }
+
     window.handleSelectAddress = function (id) {
       const target = [...state.saved, ...SCENE_CONFIG.nearbyList].find(a => a.id === id);
       if (target && target.disabled) {
@@ -65,6 +72,7 @@
       state.selectedId = id;
       renderView();
       DDMC.toast('已切换收货地址：' + (target ? target.title : '当前定位'));
+      useAddress(target);
     };
 
     window.handleRelocate = function () {
@@ -92,6 +100,7 @@
       DDMC.closeSheet();
       renderView();
       DDMC.toast('新增地址成功并已设为当前配送地址');
+      useAddress(state.saved[0]);
     };
 
     window.handleNewAddrField = function (field, val) {
@@ -106,7 +115,7 @@
           DDMC.navBar({
             appearance: 'standard',
             title: SCENE_CONFIG.title,
-            onBackAttr: 'onclick="DDMC.toast(\'返回上一页\')"',
+            onBackAttr: 'onclick="DDMC.back(\'home\', \'返回上一页\')"',
             rightText: '新增地址',
             onRightTextAttr: 'onclick="DDMC.openSheet(\'add-address-sheet\')"'
           }) +
@@ -229,5 +238,10 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'addSheet' ? 'add-address-sheet' : '');
+      },
+      onShow() {
+        const current = DDMC.store.address && state.saved.find(a => a.title === DDMC.store.address.title);
+        if (current) state.selectedId = current.id;
+        renderView();
       }
     });

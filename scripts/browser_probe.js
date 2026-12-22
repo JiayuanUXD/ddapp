@@ -1,9 +1,10 @@
 // 浏览器校验探针：由 browser_check.py 注入到原型副本里执行，结果以 JSON 写到页面末尾读回。
-// 三种模式各在独立页面里跑，避免互相污染数据：states 逐个状态巡检；flow 走主流程；clicks 逐个点击控件。
+// 三种模式各在独立页面里跑，避免互相污染数据：states 逐个页面、逐个状态巡检；flow 走主流程；clicks 逐个点击一个页面里的控件。
 (async () => {
-  const { mode, flow } = window.__ddappProbe;
+  const { mode, flow, page: only } = window.__ddappProbe;
   const errors = window.__ddappErrors;
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // 用底座改写前的计时器：多页原型会停掉已离开页面的计时器，探针自己的等待不能跟着停
+  const wait = ms => new Promise(r => window.__ddappTimeout(r, ms));
   const $$ = (sel, scope) => [...scope.querySelectorAll(sel)];
   const byId = id => document.getElementById(id);
   if (document.readyState !== 'complete') await new Promise(r => window.addEventListener('load', r));
@@ -11,9 +12,28 @@
   const viewport = byId('app-viewport');
   const root = byId('app-root');
   const sheets = byId('app-sheets');
-  const states = $$('#viewer-state-tabs [data-state-key]', document).map(b => ({ key: b.dataset.stateKey, label: b.textContent.trim() }));
+  const picker = byId('viewer-page-select');
+  // 只有一个页面时 id、title 都为空，报错里不带页面名
+  const pages = picker && picker.options.length > 1 ? [...picker.options].map(o => ({ id: o.value, title: o.textContent.trim() })) : [{ id: '', title: '' }];
+  const currentPage = () => (pages[0].id ? picker.value : '');
+  const goPage = id => {
+    if (currentPage() === id) return;
+    picker.value = id;
+    picker.dispatchEvent(new Event('change'));
+  };
+  const tabs = () => $$('#viewer-state-tabs [data-state-key]', document);
   // 点真实页签而不是调 setState：渲染抛错时会像用户操作一样冒泡成页面报错，带行号，也不会中断巡检
-  const goState = key => $$('#viewer-state-tabs [data-state-key]', document).find(b => b.dataset.stateKey === key).click();
+  const goState = key => tabs().find(b => b.dataset.stateKey === key).click();
+  const states = [];
+  for (const { id, title } of pages) {
+    goPage(id);
+    tabs().forEach(b => states.push({ page: id, title, key: b.dataset.stateKey, label: b.textContent.trim() }));
+  }
+  goPage(pages[0].id);
+  const nameOf = ({ title, label }) => (title ? title + ' · ' : '') + label;
+  const visit = state => { goPage(state.page); goState(state.key); };
+  // 步骤描述里带上当前页面名，报错时才知道是哪一页
+  const at = step => { const page = pages.find(p => p.id && p.id === currentPage()); return (page ? '在「' + page.title + '」' : '') + step; };
   const CONTROLS = 'button, a, [onclick], [role="button"]';
 
   const visible = el => {
@@ -84,14 +104,15 @@
 
   const inspectStates = async () => {
     const classes = new Set(), styles = new Set(), images = new Set(), handlers = new Set(), seen = new Map();
-    const pages = [];
-    for (const { key, label } of states) {
+    const shown = [];
+    for (const state of states) {
+      const label = nameOf(state);
       window.__ddappStep = '切到状态「' + label + '」';
-      goState(key);
+      visit(state);
       await wait(80);
       window.__ddappStep = '';
       const snapshot = pageHtml() + '|' + sheetHtml();
-      pages.push({ label, blank: !root.textContent.trim() && !root.querySelector('img, svg'), overflow: overflow(), sameAs: seen.get(snapshot) || '' });
+      shown.push({ label, blank: !root.textContent.trim() && !root.querySelector('img, svg'), overflow: overflow(), sameAs: seen.get(snapshot) || '' });
       if (!seen.has(snapshot)) seen.set(snapshot, label);
       $$('*', viewport).forEach(el => {
         el.classList.forEach(name => classes.add(name));
@@ -100,7 +121,7 @@
       $$('img', viewport).filter(i => i.complete && !i.naturalWidth).forEach(i => images.add((i.getAttribute('src') || '空地址').slice(0, 80)));
       missingHandlers().forEach(name => handlers.add(name));
     }
-    return { pages, classes: [...classes], styles: [...styles], images: [...images], handlers: [...handlers] };
+    return { shown, classes: [...classes], styles: [...styles], images: [...images], handlers: [...handlers] };
   };
 
   // 主按钮：优先看文案，其次看是不是主样式、是不是在吸底栏里
@@ -125,59 +146,65 @@
   };
 
   const runFlow = async () => {
-    const start = pageHtml();
     const steps = [], used = new Set();
     const planned = flow && flow.length ? flow : null;
+    // 多页原型的首页往往没有主按钮，从第一个有主按钮的页面开始走
+    if (!planned) goPage((pages.find(p => { goPage(p.id); return pickMain(used, 30); }) || pages[0]).id);
+    const start = pageHtml();
+    let jumped = false;
     for (let i = 0; i < (planned ? planned.length : 6); i++) {
       const el = planned
         ? controls().filter(c => labelOf(c).includes(planned[i]) || c.textContent.includes(planned[i])).sort((a, b) => a.textContent.length - b.textContent.length)[0]
-        : pickMain(used, i ? 20 : 30);
+        : pickMain(used, i && !jumped ? 20 : 30);
       if (!el) {
         if (planned) return { steps, missing: planned[i], index: i + 1 };
         break;
       }
       const label = planned ? planned[i] : labelOf(el);
       used.add(labelOf(el));
-      const result = await click(el, '点击「' + label + '」');
+      const from = currentPage();
+      const result = await click(el, at('点击「' + label + '」'));
       steps.push({ label, ...result });
-      if (!planned && !openSheet()) break;
+      jumped = currentPage() !== from;
+      if (!planned && !openSheet() && !jumped) break;
     }
-    return { steps, changed: pageHtml() !== start, sheetOpen: !!openSheet() };
+    return { steps, changed: pageHtml() !== start, jumped, sheetOpen: !!openSheet() };
   };
 
+  const isCurrentTab = el => el.getAttribute('aria-current') === 'page';
   const signature = el => (el.getAttribute('onclick') || '') + '|' + labelOf(el);
   // 本来就选中的页签再点一次没变化是正常的：先点同组的另一项切走，再点回来，仍没变化才算没反应
   const isDead = async sign => {
     const group = sign.split('(')[0];
     const sibling = group && controls().find(c => signature(c) !== sign && signature(c).split('(')[0] === group);
     if (!sibling) return true;
-    await click(sibling, '点击「' + labelOf(sibling) + '」');
+    await click(sibling, at('点击「' + labelOf(sibling) + '」'));
     const el = controls().find(c => signature(c).split('|')[0] === sign.split('|')[0]);
     if (!el) return false;
-    const result = await click(el, '点击「' + labelOf(el) + '」');
+    const result = await click(el, at('点击「' + labelOf(el) + '」'));
     return !result.page && !result.sheet;
   };
 
   const runClicks = async () => {
     const seen = new Set(), dead = [];
     let clicked = 0, toastOnly = 0;
-    for (const { key } of states) {
-      goState(key);
+    for (const state of states.filter(s => s.page === (only || pages[0].id))) {
+      visit(state);
       await wait(30);
       for (const sign of [...new Set(controls().map(signature))]) {
         if (seen.has(sign)) continue;
         if (clicked >= 200) break;
-        goState(key);
+        visit(state);
         await wait(20);
         const el = controls().find(c => signature(c) === sign);
         if (!el) continue;
         seen.add(sign);
         clicked++;
         const label = labelOf(el);
-        const result = await click(el, '点击「' + label + '」');
+        const result = await click(el, at('点击「' + label + '」'));
         if (!result.page && !result.sheet) {
           if (result.toast) toastOnly++;
-          else if (await isDead(sign)) dead.push(label);
+          else if (!isCurrentTab(el) && await isDead(sign)) dead.push(label);
         }
       }
     }

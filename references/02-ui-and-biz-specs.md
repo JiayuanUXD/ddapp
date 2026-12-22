@@ -28,7 +28,47 @@
 | `DDMC.toast(text, duration)` | 在手机屏幕中央弹出毛玻璃轻提示（默认 1800ms 自动消失）。 |
 | `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。重绘后弹层保持打开，需要收起时显式调用 `closeSheet()`。 |
 | `data-scroll-key="<条件>"` | 写在滚动容器上的属性。底座在重绘 `#app-root` / `#app-sheets`（`innerHTML` 赋值）时自动还原滚动位置和输入焦点；key 变了就回到顶部。例：`'<div data-scroll-key="' + state.activeTab + '" class="ddmc-page-scroll bg-page">'`。切换顶部状态 Tab 时一律从头渲染。 |
-| `DDMC.setupPrototype({ states, onRender })` | 注册页面状态列表（与顶部工具条「状态 Tab」自动同步），并在状态切换或数据变更时触发重绘。 |
+| `DDMC.setupPrototype({ states, onRender, onShow })` | 注册页面状态列表（与顶部工具条「状态 Tab」自动同步），并在状态切换或数据变更时触发重绘。`onShow` 只在多页原型里用：每次从别的页面进来时执行。 |
+| `DDMC.go('cart', '兜底提示')` / `DDMC.back('home', '兜底提示')` | 去另一个页面 / 返回上一页。原型里没有那个页面时弹出兜底提示，所以同一段代码单页、多页都能用。详见下方「多页串联」。 |
+
+---
+
+## 多页串联（`--pages`）
+
+一个 HTML 里放多个页面，共用一块手机屏。用 `--pages home,cart,checkout` 生成；要加母版以外的页面，写成 `--pages home,group-buy=拼团页`。
+
+```js
+DDMC.definePage('group-buy', '拼团页', () => {
+  // 这里就是一个场景的完整三段式代码，写法和单页完全一样
+  let state = {};
+  window.handleJoin = () => { /* … */ renderView(); };
+  function renderView() { /* … */ }
+  DDMC.setupPrototype({
+    states: { default: { label: '默认态' }, joined: { label: '已参团态' }, full: { label: '满员态' } },
+    onRender(name) { state = {}; renderView(); },
+    onShow() { renderView(); }   // 从别的页面进来时，带入最新的购物车、地址
+  });
+});
+```
+
+- 内联事件只能调用 `window.handleXxx`。不同页面可以用同名函数，运行时会按当前页面切换。
+- 离开页面后，它的状态和滚动位置会保留，计时器会停掉。
+
+| 调用写法 | 作用 |
+|---|---|
+| `DDMC.go(id, 兜底提示, { tab, replace })` | 去另一个页面。`tab: true` 是一级页切换，清空返回路径；`replace: true` 表示不能再退回本页（例如支付后）。 |
+| `DDMC.back(兜底页面, 兜底提示)` | 返回来的那一页；直接打开、没有上一页时去兜底页面。 |
+| `DDMC.hasPage(id)` | 原型里有没有这个页面。用来决定跳走还是在本页打开半屏。 |
+| `DDMC.tabBar(...)` | 底部导航已接好 `home / category / recipe-ai / supermarket / cart / profile`，不用自己写跳转。 |
+| `DDMC.richProductCard(...)` | 有 `product-detail` 页时，点商品卡自动打开那件商品。自己拼的卡片在根节点加 `' + DDMC.productLink(item) + '`。 |
+| `DDMC.cart.sync(商品数组, 本页件数)` | 每次渲染前调用一次：`state.cart = DDMC.cart.sync(PRODUCTS, state.cart)`。把本页改动写进共用购物车，并取回最新件数。商品按 `title` 合并，所以同一件商品在各页要用同一个名称和价格。 |
+| `DDMC.cart.count(本页件数)` | 角标数字。单页时原样返回本页件数。 |
+| `DDMC.cart.add(商品, 件数)` / `.total()` / `.lines()` | 直接增减一件商品 / 商品合计 / 全部商品。 |
+| `DDMC.store.address` | 收货地址 `{ title, detail }`，首页、购物车、确认订单共用。 |
+| `DDMC.store.checkout` | 去确认订单前写入 `{ items: [{ title, price, image, qty }], discount, discountLabel }`，确认页按它算金额。 |
+| `DDMC.store.order` | 支付后写入 `{ no, items, amount, savings, address }`，支付结果、订单详情、订单列表读它。 |
+
+**自检**：从头走一遍主流程，角标、件数、合计、地址在每一页都要对得上。
 
 ---
 

@@ -21,10 +21,10 @@
     };
 
     const GATHER_PRODUCTS = [
-      { id: 'cg-1', sales: 4800, title: '丹东红颜奶油草莓 约300g/盒', benefit: '大棚现摘 | 凑单爆款', tags: [{ label: '可用券', tone: 'pink' }], rankText: '凑单热买第1名', price: '19.9', originalPrice: '26.8', unit: '/盒', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
+      { id: 'cg-1', sales: 4800, title: '丹东红颜奶油草莓 约300g/盒', benefit: '大棚现摘 | 凑单爆款', tags: [{ label: '可用券', tone: 'pink' }], rankText: '凑单热买第1名', price: '20.9', originalPrice: '26.8', unit: '/盒', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
       { id: 'cg-2', sales: 5200, title: '简爱0%蔗糖高蛋白酸奶 400g', benefit: '生牛乳+乳酸菌 | 0蔗糖', tags: [{ label: '可用券', tone: 'pink' }], rankText: '', price: '15.9', originalPrice: '19.9', unit: '/杯', image: DDMC.media('yogurt', { glyph: '🥛', tone: 'blue' }) },
       { id: 'cg-3', sales: 3600, title: '保萝工坊法国黄油可颂 4只装', benefit: '发酵黄油 | 早餐必备', tags: [{ label: '可用券', tone: 'pink' }], rankText: '', price: '12.9', originalPrice: '16.9', unit: '/袋', image: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }) },
-      { id: 'cg-4', sales: 2900, title: '散养无抗鲜鸡蛋 10枚', benefit: '谷物慢养 | 凑单神器', tags: [{ label: '可用券', tone: 'pink' }], rankText: '', price: '11.9', originalPrice: '15.9', unit: '/盒', image: DDMC.media('egg', { glyph: '🥚', tone: 'amber' }) },
+      { id: 'cg-4', sales: 2900, title: '散养无抗鲜鸡蛋 10枚', benefit: '谷物慢养 | 凑单神器', tags: [{ label: '可用券', tone: 'pink' }], rankText: '', price: '12.9', originalPrice: '16.8', unit: '/盒', image: DDMC.media('egg', { glyph: '🥚', tone: 'amber' }) },
       { id: 'cg-5', sales: 3100, title: '云南高山蓝莓 125g/盒', benefit: '脆甜果粉足 | 宝宝爱吃', tags: [{ label: '可用券', tone: 'pink' }], rankText: '', price: '14.8', originalPrice: '21.9', unit: '/盒', image: DDMC.media('blueberry', { glyph: '🫐', tone: 'purple' }) },
       { id: 'cg-6', sales: 4100, title: '海南树熟甜橙 1kg 家庭装', benefit: '皮薄多汁 | 维C满满', tags: [{ label: '可用券', tone: 'pink' }], rankText: '', price: '12.9', originalPrice: '17.9', unit: '/份', image: DDMC.media('orange', { glyph: '🍊', tone: 'amber' }) }
     ];
@@ -89,6 +89,11 @@
       DDMC.toast('已加入凑单购物车');
     };
 
+    window.handleOpenGatherCart = function () {
+      if (DDMC.hasPage('cart')) DDMC.go('cart');
+      else DDMC.openSheet('confirm-gather-sheet');
+    };
+
     window.handleSubmitGatherOrder = function () {
       const summary = getSummary();
       if (summary.count === 0) return;
@@ -112,10 +117,10 @@
           DDMC.navBar({
             appearance: 'standard',
             title: state.mode === 'cartPromo' ? '购物车促销凑单' : '优惠券适用商品凑单',
-            onBackAttr: 'onclick="DDMC.toast(\'返回上一页\')"',
+            onBackAttr: 'onclick="DDMC.back(\'cart\', \'返回上一页\')"',
             showCart: true,
-            cartCount: summary.count,
-            onCartAttr: 'onclick="DDMC.toast(\'查看购物车（' + summary.count + '件）\')"'
+            cartCount: DDMC.cart.count(summary.count),
+            onCartAttr: 'onclick="DDMC.go(\'cart\', \'查看购物车（' + summary.count + '件）\')"'
           }) +
           '<div class="px-9 pb-8">' +
             (state.mode === 'cartPromo'
@@ -190,7 +195,7 @@
               (summary.met ? '已满39元，优惠券已立减 ¥' + summary.discount : '再凑 ¥' + summary.gap + ' 可立减 ¥' + SCENE_CONFIG.coupon.amount) +
             '</span>' +
           '</div>' +
-          '<button type="button" onclick="DDMC.openSheet(\'confirm-gather-sheet\')" ' + (summary.count === 0 ? 'disabled' : '') + ' class="ddmc-btn ' + (summary.met ? 'ddmc-btn--primary' : 'ddmc-btn--danger') + ' ddmc-btn--xlarge">' +
+          '<button type="button" onclick="handleOpenGatherCart()" ' + (summary.count === 0 ? 'disabled' : '') + ' class="ddmc-btn ' + (summary.met ? 'ddmc-btn--primary' : 'ddmc-btn--danger') + ' ddmc-btn--xlarge">' +
             '去购物车(' + summary.count + ')' +
           '</button>' +
         '</div>'
@@ -232,6 +237,7 @@
     }
 
     function renderView(openSheetId) {
+      state.cart = DDMC.cart.sync(GATHER_PRODUCTS, state.cart);
       const summary = getSummary();
       document.getElementById('app-root').innerHTML =
         renderBlockPromoGatherHeader(summary) +
@@ -256,5 +262,8 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'detailSheet' ? 'coupon-detail-sheet' : '');
+      },
+      onShow() {
+        renderView();
       }
     });

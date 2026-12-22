@@ -6,17 +6,16 @@
 
     // 【第 1 段：场景数据与文案配置区】
     const SCENE_CONFIG = {
-      address: '上海市静安区南京西路 1266 号 2号楼 1802',
+      address: { title: '张江创意工坊·集镇站', detail: '浦东新区申江路5005号' },
       contact: '刘女士 138****8820',
-      pickupStation: '静安南京西路前置仓自提点（距您 260m）',
+      pickupStation: '张江申江路前置仓自提点（距您 260m）',
       deliverySlots: ['尽快送达（预计 29 分钟）', '今天 14:00 - 15:00', '今天 17:30 - 18:30', '今天 19:00 - 20:00'],
       remarkTags: ['放门口即可，勿敲门', '电话联系再放门口', '需要冰袋保鲜', '选甜一点的水果'],
       orderItems: [
-        { id: 'o1', title: '丹东红颜奶油草莓 300g', qty: 1, price: 20.9, image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
-        { id: 'o2', title: '鲜活青壳基围虾 250g', qty: 1, price: 19.9, image: DDMC.media('shrimp', { glyph: '🦐', tone: 'blue' }) },
+        { id: 'o1', title: '丹东红颜奶油草莓 约300g/盒', qty: 1, price: 20.9, image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
+        { id: 'o2', title: '鲜活青壳基围虾 约250g/份', qty: 1, price: 19.9, image: DDMC.media('shrimp', { glyph: '🦐', tone: 'blue' }) },
         { id: 'o3', title: '原切谷饲眼肉牛排 200g', qty: 1, price: 29.9, image: DDMC.media('steak', { glyph: '🥩', tone: 'red' }) }
       ],
-      goodsRawTotal: 53.7,
       couponDiscount: 8.0,
       deliveryFee: 0.0,
       vipCardPrice: 12.0,
@@ -48,8 +47,24 @@
       }
     }
 
+    function getAddressText() {
+      const address = DDMC.store.address || SCENE_CONFIG.address;
+      return address.title + ' ' + address.detail;
+    }
+
+    /** 待结算的清单：从购物车等页面带过来；单独打开时用示例商品 */
+    function getOrder() {
+      const order = DDMC.store.checkout || { items: SCENE_CONFIG.orderItems, discount: SCENE_CONFIG.couponDiscount, discountLabel: '优惠券' };
+      return {
+        ...order,
+        count: order.items.reduce((sum, item) => sum + item.qty, 0),
+        goodsTotal: order.items.reduce((sum, item) => sum + item.price * item.qty, 0)
+      };
+    }
+
     function calcPayable() {
-      let amount = SCENE_CONFIG.goodsRawTotal - SCENE_CONFIG.couponDiscount;
+      const order = getOrder();
+      let amount = order.goodsTotal - order.discount;
       if (state.buyVip) amount += (SCENE_CONFIG.vipCardPrice - SCENE_CONFIG.vipInstantSave);
       if (state.useBalance) amount = Math.max(0, amount - 10);
       return amount.toFixed(1);
@@ -83,9 +98,26 @@
     };
 
     window.handleConfirmPay = function () {
-      state.paidOrderNo = 'DD' + Date.now().toString().slice(-10);
+      const order = getOrder();
+      const orderNo = 'DD' + Date.now().toString().slice(-10);
+      DDMC.store.order = { no: orderNo, items: order.items, amount: calcPayable(), savings: order.discount, address: getAddressText() };
+      order.items.forEach(item => DDMC.cart.add(item, -item.qty));
+      if (DDMC.hasPage('payment-result')) {
+        DDMC.store.checkout = null;
+        DDMC.go('payment-result', '', { replace: true });
+        return;
+      }
+      state.paidOrderNo = orderNo;
       renderView();
       DDMC.toast('支付成功，前置仓已开始极速分拣');
+    };
+
+    /** 离开支付成功页：已支付的单子不能再退回去提交一次 */
+    window.handleLeavePaySuccess = function () {
+      state.paidOrderNo = '';
+      DDMC.store.checkout = null;
+      if (DDMC.hasPage('checkout')) DDMC.back('cart');
+      else renderView();
     };
 
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
@@ -99,7 +131,7 @@
             '</div>' +
             '<div class="p-12 flex flex-col gap-9">' +
               '<div class="flex flex-col gap-4">' +
-                '<span class="type-header-16 text-primary">' + (state.deliveryType === 'delivery' ? SCENE_CONFIG.address : SCENE_CONFIG.pickupStation) + '</span>' +
+                '<span class="type-header-16 text-primary">' + (state.deliveryType === 'delivery' ? getAddressText() : SCENE_CONFIG.pickupStation) + '</span>' +
                 '<span class="type-standard-12 text-secondary">' + SCENE_CONFIG.contact + '</span>' +
               '</div>' +
               '<button type="button" onclick="DDMC.openSheet(\'time-sheet\')" class="flex items-center justify-between pt-9 border-t w-full text-left">' +
@@ -117,11 +149,11 @@
         '<div data-ddmc-block="OrderItemCorridor" class="px-9">' +
           '<div class="bg-card rounded-card p-12 flex items-center justify-between gap-8">' +
             '<div class="flex items-center gap-6 overflow-x-auto">' +
-              SCENE_CONFIG.orderItems.map(item =>
+              getOrder().items.map(item =>
                 '<img src="' + item.image + '" alt="" class="rounded-8 shrink-0" style="width:56px;height:56px;object-fit:cover;" />'
               ).join('') +
             '</div>' +
-            '<span class="type-standard-12 text-secondary shrink-0">共 ' + SCENE_CONFIG.orderItems.length + ' 件</span>' +
+            '<span class="type-standard-12 text-secondary shrink-0">共 ' + getOrder().count + ' 件</span>' +
           '</div>' +
         '</div>'
       );
@@ -142,12 +174,13 @@
     }
 
     function renderBlockPriceDetail(payable) {
+      const order = getOrder();
       return (
         '<div data-ddmc-block="CheckoutPriceDetail" class="px-9 pb-16">' +
           '<div class="bg-card rounded-card p-12 flex flex-col gap-9">' +
-            '<div class="flex items-center justify-between type-standard-12 text-secondary"><span>商品金额</span><span class="text-primary">¥' + SCENE_CONFIG.goodsRawTotal.toFixed(1) + '</span></div>' +
+            '<div class="flex items-center justify-between type-standard-12 text-secondary"><span>商品金额</span><span class="text-primary">¥' + order.goodsTotal.toFixed(1) + '</span></div>' +
             '<div class="flex items-center justify-between type-standard-12 text-secondary"><span>配送费</span><span class="text-brand">已免运费</span></div>' +
-            '<div class="flex items-center justify-between type-standard-12 text-price"><span>优惠券</span><span>-¥' + SCENE_CONFIG.couponDiscount.toFixed(1) + '</span></div>' +
+            (order.discount > 0 ? '<div class="flex items-center justify-between type-standard-12 text-price"><span>' + order.discountLabel + '</span><span>-¥' + order.discount.toFixed(1) + '</span></div>' : '') +
             (state.buyVip ? '<div class="flex items-center justify-between type-standard-12 text-member-text"><span>绿卡开通（含本单立省）</span><span>+¥' + (SCENE_CONFIG.vipCardPrice - SCENE_CONFIG.vipInstantSave).toFixed(1) + '</span></div>' : '') +
             '<button type="button" onclick="handleToggleBalance()" class="flex items-center justify-between pt-8 border-t w-full text-left">' +
               '<span class="type-standard-12 text-primary">使用账户余额抵扣（可用 ¥10.0）</span>' +
@@ -170,21 +203,21 @@
             '<div class="pointer-events-none absolute inset-x-0 top-0" style="height:var(--secondary-template-header-backdrop-height);background-image:var(--secondary-template-header-backdrop);"><div class="ddmc-image-dim"></div></div>' +
             '<div class="relative flex flex-col gap-12">' +
               DDMC.statusBar('light') +
-              DDMC.navBar({ appearance: 'immersive', title: '支付成功', onBackAttr: 'onclick="state.paidOrderNo=\'\';renderView()"' }) +
+              DDMC.navBar({ appearance: 'immersive', title: '支付成功', onBackAttr: 'onclick="handleLeavePaySuccess()"' }) +
               '<div data-ddmc-block="PaySuccessHero" class="px-16 flex flex-col items-center gap-8 text-center">' +
                 DDMC.icon('circle-Check', 32, 'icon-inverse') +
                 '<span class="type-header-20 text-inverse">支付成功 · 实付 ¥' + payable + '</span>' +
                 '<span class="type-standard-12 text-inverse">订单号 ' + state.paidOrderNo + ' · 预计 29 分钟送达</span>' +
                 '<div class="flex items-center gap-12 pt-4">' +
-                  '<button type="button" onclick="state.paidOrderNo=\'\';renderView()" class="ddmc-btn ddmc-btn--neutral ddmc-btn--large bg-card">返回提单</button>' +
-                  '<button type="button" onclick="DDMC.toast(\'查看实时配送进度\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--large">查看订单</button>' +
+                  '<button type="button" onclick="handleLeavePaySuccess()" class="ddmc-btn ddmc-btn--neutral ddmc-btn--large bg-card">' + (DDMC.hasPage('checkout') ? '返回' : '返回提单') + '</button>' +
+                  '<button type="button" onclick="DDMC.go(\'order-detail\', \'查看实时配送进度\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--large">查看订单</button>' +
                 '</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
           '<div data-ddmc-block="PaySuccessReward" class="px-9">' +
             '<div class="bg-card rounded-card p-12 flex items-center justify-between">' +
-              '<div class="flex flex-col gap-4"><span class="type-header-14 text-primary">本单已返 54 积分 + 领满减红包</span><span class="type-standard-11 text-tertiary">下次买菜可直接抵扣现金</span></div>' +
+              '<div class="flex flex-col gap-4"><span class="type-header-14 text-primary">本单已返 ' + Math.round(payable) + ' 积分 + 领满减红包</span><span class="type-standard-11 text-tertiary">下次买菜可直接抵扣现金</span></div>' +
               '<button type="button" onclick="DDMC.toast(\'已领取下单返券\')" class="ddmc-btn ddmc-btn--danger ddmc-btn--medium">立即领取</button>' +
             '</div>' +
           '</div>' +
@@ -234,7 +267,7 @@
             '<div class="relative">' +
               '<div class="pointer-events-none absolute inset-x-0 top-0" style="height:var(--secondary-template-header-backdrop-height);background-image:var(--secondary-template-header-backdrop);"><div class="ddmc-image-dim"></div></div>' +
               '<div class="relative flex flex-col gap-9">' +
-                '<div>' + DDMC.statusBar('light') + DDMC.navBar({ appearance: 'immersive', title: '确认订单', onBackAttr: 'onclick="DDMC.toast(\'返回购物车\')"' }) + '</div>' +
+                '<div>' + DDMC.statusBar('light') + DDMC.navBar({ appearance: 'immersive', title: '确认订单', onBackAttr: 'onclick="DDMC.back(\'cart\', \'返回购物车\')"' }) + '</div>' +
                 renderBlockAddressDelivery() +
                 renderBlockOrderCorridor() +
                 renderBlockMemberCard() +
@@ -264,5 +297,9 @@
         resetByStateName(stateName);
         const openId = stateName === 'timeSheet' ? 'time-sheet' : stateName === 'remarkSheet' ? 'remark-sheet' : '';
         renderView(openId);
+      },
+      onShow() {
+        if (DDMC.store.checkout) state.buyVip = false; // 金额与来源页保持一致，绿卡由用户自己勾选
+        renderView();
       }
     });

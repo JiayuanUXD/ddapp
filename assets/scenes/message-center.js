@@ -81,7 +81,7 @@
           DDMC.navBar({
             appearance: 'standard',
             title: SCENE_CONFIG.title + (totalUnread > 0 ? '(' + totalUnread + ')' : ''),
-            onBackAttr: 'onclick="DDMC.toast(\'返回首页\')"',
+            onBackAttr: 'onclick="DDMC.back(\'home\', \'返回首页\')"',
             rightText: '全部已读',
             onRightTextAttr: 'onclick="handleMarkAllRead()"'
           }) +

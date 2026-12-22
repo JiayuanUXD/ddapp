@@ -158,7 +158,7 @@
       document.getElementById('app-root').innerHTML =
         '<div class="shrink-0 bg-card border-b">' +
           DDMC.statusBar('dark') +
-          DDMC.navBar({ appearance: 'standard', title: '叮咚绿卡会员中心', onBackAttr: 'onclick="DDMC.toast(\'返回我的页\')"' }) +
+          DDMC.navBar({ appearance: 'standard', title: '叮咚绿卡会员中心', onBackAttr: 'onclick="DDMC.back(\'profile\', \'返回我的页\')"' }) +
         '</div>' +
         '<div class="ddmc-page-scroll bg-page flex flex-col gap-9 pt-9">' +
           renderBlockVipHero() +

@@ -140,7 +140,17 @@
     };
 
     window.handleOpenCheckout = function () {
-      if (calcSummary().count === 0) return;
+      const summary = calcSummary();
+      if (summary.count === 0) return;
+      if (DDMC.hasPage('checkout')) {
+        DDMC.store.checkout = {
+          items: ALL_PRODUCTS.filter(p => state.cart[p.id] > 0).map(p => ({ ...p, qty: state.cart[p.id] })),
+          discount: Number(summary.couponDiscount),
+          discountLabel: summary.appliedCouponName || '优惠券'
+        };
+        DDMC.go('checkout');
+        return;
+      }
       DDMC.openSheet('checkout-sheet');
     };
 
@@ -372,7 +382,7 @@
             '<div class="ddmc-sheet-header border-b"><span class="type-header-16 text-primary">确认订单</span><button type="button" class="ddmc-sheet-close" onclick="DDMC.closeSheet()" aria-label="关闭">' + DDMC.icon('Sheet Close', 24) + '</button></div>' +
             '<div class="ddmc-sheet-body p-12 flex flex-col gap-9">' +
               '<div class="bg-card rounded-card p-12 flex flex-col gap-6">' +
-                '<div class="flex items-center justify-between type-standard-12 text-secondary"><span>配送地址</span><span class="text-primary">静安区南京西路 1266 号 · 29分钟达</span></div>' +
+                '<div class="flex items-center justify-between type-standard-12 text-secondary"><span>配送地址</span><span class="text-primary">张江创意工坊·集镇站 · 29分钟达</span></div>' +
                 '<div class="flex items-center justify-between type-standard-12 text-secondary border-t pt-6"><span>商品合计</span><span>¥' + summary.rawTotal + '</span></div>' +
                 '<div class="flex items-center justify-between type-standard-12 text-price"><span>优惠券抵扣</span><span>-¥' + summary.couponDiscount + '</span></div>' +
                 '<div class="flex items-center justify-between border-t pt-6"><span class="type-header-14 text-primary">待支付</span>' + DDMC.price(summary.finalTotal, { size: 'detail' }) + '</div>' +
@@ -388,6 +398,7 @@
     }
 
     function renderView(openSheetId) {
+      state.cart = DDMC.cart.sync(ALL_PRODUCTS, state.cart);
       const summary = calcSummary();
       const orderSuccessBanner = state.orderNo
         ? '<div data-ddmc-block="OrderSuccessBanner" class="px-9"><div class="bg-brand-subtle rounded-card p-12 flex items-center justify-between" style="border:0.5px solid var(--color-border-brand);"><div class="flex flex-col gap-2"><span class="type-header-14 text-brand">下单成功 · 正在为您极速分拣</span><span class="type-standard-11 text-secondary">订单号 ' + state.orderNo + '</span></div><button type="button" onclick="handleFinishOrder()" class="ddmc-btn ddmc-btn--secondary ddmc-btn--medium">继续逛</button></div></div>'
@@ -400,7 +411,7 @@
             '<div class="relative flex flex-col gap-9 pb-16">' +
               '<div>' +
                 DDMC.statusBar('light') +
-                DDMC.navBar({ appearance: 'immersive', title: SCENE_CONFIG.pageTitle, onBackAttr: 'onclick="DDMC.toast(\'返回首页\')"', showCart: true, cartCount: summary.count, onCartAttr: 'onclick="DDMC.openSheet(\'discount-sheet\')"', showShare: true, onShareAttr: 'onclick="DDMC.toast(\'已复制专场链接\')"' }) +
+                DDMC.navBar({ appearance: 'immersive', title: SCENE_CONFIG.pageTitle, onBackAttr: 'onclick="DDMC.back(\'home\', \'返回首页\')"', showCart: true, cartCount: DDMC.cart.count(summary.count), onCartAttr: 'onclick="DDMC.openSheet(\'discount-sheet\')"', showShare: true, onShareAttr: 'onclick="DDMC.toast(\'已复制专场链接\')"' }) +
               '</div>' +
               orderSuccessBanner +
               renderBlockHeroBanner() +
@@ -441,5 +452,8 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'discountSheet' ? 'discount-sheet' : '');
+      },
+      onShow() {
+        renderView();
       }
     });

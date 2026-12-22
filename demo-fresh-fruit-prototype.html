@@ -835,6 +835,26 @@
       border-radius: 1px;
       background-color: currentColor;
     }
+    /* 页面切换器：只有多页原型才出现，占用左侧空位 */
+    .ddmc-viewer-pages {
+      grid-column: 1;
+      justify-self: start;
+      field-sizing: content;
+      max-width: 100%;
+      height: 32px;
+      padding: 0 20px 0 4px;
+      border: none;
+      border-radius: var(--radius-8);
+      background: linear-gradient(45deg, transparent 50%, var(--viewer-muted) 50%) right 9px center / 4px 4px no-repeat,
+        linear-gradient(-45deg, transparent 50%, var(--viewer-muted) 50%) right 5px center / 4px 4px no-repeat;
+      color: var(--color-text-primary);
+      font: var(--text-header-12);
+      text-overflow: ellipsis;
+      appearance: none;
+      cursor: pointer;
+    }
+    .ddmc-viewer-pages[hidden] { display: none; }
+    .ddmc-viewer-pages option { background-color: var(--color-bg-card); }
     .ddmc-viewer-controls {
       grid-column: 3;
       justify-self: end;
@@ -860,6 +880,7 @@
     #btn-screenshot[data-done='true'] svg[data-icon='main'] { display: none; }
     [data-theme='dark'] #btn-theme-toggle svg[data-icon='alt'],
     #btn-screenshot[data-done='true'] svg[data-icon='alt'] { display: block; }
+    .ddmc-viewer-pages:focus-visible,
     .ddmc-viewer-tab:focus-visible,
     .ddmc-viewer-icon-btn:focus-visible {
       outline: 2px solid var(--color-text-primary);
@@ -1284,8 +1305,9 @@
 </head>
 <body>
   <div class="ddmc-viewer-root" id="viewer-root">
-    <!-- 顶部查看器工具条：状态页签（可用左右方向键切换）、深浅色、真机外框、楼层轮廓、截图 -->
+    <!-- 顶部查看器工具条：页面切换（仅多页原型）、状态页签（可用左右方向键切换）、深浅色、真机外框、楼层轮廓、截图 -->
     <div class="ddmc-viewer-toolbar">
+      <select id="viewer-page-select" class="ddmc-viewer-pages" aria-label="切换页面" hidden></select>
       <div id="viewer-state-tabs" class="ddmc-viewer-tabs" role="tablist" aria-label="页面状态">
         <button type="button" role="tab" class="ddmc-viewer-tab" data-state-key="default" data-active="true" aria-selected="true">默认</button>
       </div>
@@ -1353,6 +1375,8 @@
       let currentState = 'default';
       let stateDefinitions = { default: { label: '默认' } };
       let renderCallback = null;
+      // 底座自己的计时不受多页原型的计时器保护影响（见 9b）
+      const later = setTimeout;
 
       /** 1. 渲染内置 SVG 图标：DDMC.icon('Cart', 24, 'icon-primary') */
       function icon(name, size = 24, className = '') {
@@ -1522,13 +1546,14 @@
         bubble.textContent = text;
         layer.dataset.visible = 'true';
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
+        toastTimer = later(() => {
           layer.dataset.visible = 'false';
         }, duration);
       }
 
       /** 8. 打开 / 关闭半屏浮层 Sheet */
       function openSheet(sheetId) {
+        if (!document.getElementById(sheetId)) return;
         document.querySelectorAll('.ddmc-sheet-backdrop').forEach(el => {
           el.dataset.open = el.id === sheetId ? 'true' : 'false';
         });
@@ -1655,49 +1680,242 @@
         if (tabs && tabs.contains(document.activeElement)) tabs.querySelector('[data-active="true"]').focus();
       }
 
-      /** 9. 注册多状态快照并与顶部状态 Tab 联动 */
-      function setupPrototype({ states = { default: { label: '默认' } }, onRender }) {
+      /** 9. 注册多状态快照并与顶部状态 Tab 联动；多页原型里每个页面各调用一次 */
+      function setupPrototype({ states = { default: { label: '默认' } }, onRender, onShow = null }) {
+        if (mounting) {
+          Object.assign(mounting, { states, onRender, onShow });
+          return;
+        }
         if (!renderCallback) _installUiStateKeeper();
         stateDefinitions = states;
         renderCallback = onRender;
-        const keys = Object.keys(states);
-        if (!states[currentState]) {
-          currentState = keys[0] || 'default';
-        }
-        const hashMatch = /^#state=(.+)$/.exec(window.location.hash);
-        if (hashMatch && states[decodeURIComponent(hashMatch[1])]) {
-          currentState = decodeURIComponent(hashMatch[1]);
-        }
-        const tabs = document.getElementById('viewer-state-tabs');
-        if (tabs) {
-          tabs.innerHTML = Object.entries(states)
-            .map(([key, cfg]) => {
-              const active = key === currentState;
-              return (
-                '<button type="button" role="tab" class="ddmc-viewer-tab" ' +
-                  'data-state-key="' + key + '" data-active="' + (active ? 'true' : 'false') + '" ' +
-                  'aria-selected="' + (active ? 'true' : 'false') + '">' +
-                  (cfg.label || key) +
-                '</button>'
-              );
-            })
-            .join('');
-          tabs.querySelectorAll('.ddmc-viewer-tab').forEach(btn => {
-            btn.onclick = () => setState(btn.dataset.stateKey);
-          });
-          tabs.onscroll = _syncTabsFade;
-          _syncStateTabs(currentState);
-        }
+        if (!states[currentState]) currentState = Object.keys(states)[0] || 'default';
+        const linked = _hashParams().get('state');
+        if (states[linked]) currentState = linked;
+        _paintStateTabs();
         _renderCurrentState();
+      }
+
+      const _hashParams = () => new URLSearchParams(window.location.hash.slice(1));
+
+      function _writeHash() {
+        const parts = [];
+        const isFirstState = currentState === Object.keys(stateDefinitions)[0];
+        if (activePage && !(isFirstState && activePage === [...pages.values()][0])) parts.push('page=' + encodeURIComponent(activePage.id));
+        if (!isFirstState) parts.push('state=' + encodeURIComponent(currentState));
+        window.location.hash = parts.join('&');
+      }
+
+      function _paintStateTabs() {
+        const tabs = document.getElementById('viewer-state-tabs');
+        if (!tabs) return;
+        tabs.innerHTML = Object.entries(stateDefinitions)
+          .map(([key, cfg]) => '<button type="button" role="tab" class="ddmc-viewer-tab" data-state-key="' + key + '">' + (cfg.label || key) + '</button>')
+          .join('');
+        tabs.querySelectorAll('.ddmc-viewer-tab').forEach(btn => {
+          btn.onclick = () => setState(btn.dataset.stateKey);
+        });
+        tabs.onscroll = _syncTabsFade;
+        _syncStateTabs(currentState);
       }
 
       function setState(nextState) {
         if (!stateDefinitions[nextState]) return;
         currentState = nextState;
         _syncStateTabs(nextState);
-        const firstKey = Object.keys(stateDefinitions)[0] || 'default';
-        window.location.hash = nextState === firstKey ? '' : 'state=' + encodeURIComponent(nextState);
+        _writeHash();
         _renderCurrentState();
+      }
+
+      /**
+       * 9b. 多页串联：DDMC.definePage('cart', '购物车', () => { …一个场景的完整代码… })
+       * 所有页面共用同一块手机屏，每页保留自己的状态、滚动位置和 window.handleXxx。
+       * 只有一个页面的原型不调用 definePage：go / back 退回提示文案，cart 原样返回本页数据。
+       */
+      const pages = new Map();
+      const store = {};       // 跨页面数据，例如 store.address（收货地址）、store.checkout（待结算）、store.order（最近一单）
+      const cartLines = new Map();
+      const linkedProducts = [];
+      let mounting = null;    // 正在登记的页面
+      let activePage = null;
+      let entering = false;   // 正从别的页面进来：以共享数据为准
+      let trail = [];         // 返回时依次回到的页面
+
+      const hasPage = id => pages.has(id);
+
+      function _globals() {
+        return new Map(Object.entries(Object.getOwnPropertyDescriptors(window)).filter(([, d]) => d.writable).map(([key, d]) => [key, d.value]));
+      }
+
+      /** 离开页面后，它留下的倒计时、延时回调不再执行，避免画到别的页面上 */
+      function _guardPageTimers() {
+        ['setTimeout', 'setInterval'].forEach(name => {
+          const native = window[name].bind(window);
+          window[name] = (fn, ms, ...args) => {
+            const owner = activePage;
+            return typeof fn === 'function' ? native(() => { if (activePage === owner) fn(...args); }, ms) : native(fn, ms, ...args);
+          };
+        });
+      }
+
+      function definePage(id, title, mount) {
+        if (!pages.size) _guardPageTimers();
+        const page = { id, title, states: {}, state: '', onRender: null, onShow: null, seen: {}, kept: null };
+        pages.set(id, page);
+        const before = _globals();
+        mounting = page;
+        try {
+          mount();
+        } finally {
+          mounting = null;
+        }
+        // 各页可能有同名事件函数：记下本页的，进入本页时再装回 window
+        page.globals = Object.fromEntries([..._globals()].filter(([key, value]) => !Object.is(before.get(key), value)));
+      }
+
+      function _startPages() {
+        _installUiStateKeeper();
+        const picker = document.getElementById('viewer-page-select');
+        if (picker) {
+          picker.replaceChildren(...[...pages.values()].map(page => new Option(page.title, page.id)));
+          picker.hidden = pages.size < 2;
+          picker.onchange = () => go(picker.value, '', { tab: true });
+        }
+        const linked = _hashParams();
+        const page = pages.get(linked.get('page')) || [...pages.values()][0];
+        _activate(page, linked.get('state'));
+        _renderCurrentState();
+      }
+
+      function _activate(page, state) {
+        activePage = page;
+        Object.assign(window, page.globals);
+        stateDefinitions = page.states;
+        renderCallback = page.onRender;
+        currentState = page.states[state] ? state : Object.keys(page.states)[0];
+        _paintStateTabs();
+        const picker = document.getElementById('viewer-page-select');
+        if (picker) picker.value = page.id;
+      }
+
+      /** 从别的页面进入：第一次从默认状态渲染，之后恢复离开时的样子，再由 onShow 带入共享数据 */
+      function _enter(page) {
+        _activate(page, page.state);
+        _writeHash();
+        entering = true;
+        try {
+          if (page.kept) page.kept.forEach(restore => restore());
+          else _renderCurrentState();
+          page.kept = null;
+          if (page.onShow) page.onShow();
+        } finally {
+          entering = false;
+        }
+      }
+
+      function _leave(page, forget) {
+        closeSheet();
+        const hosts = ['app-root', 'app-sheets'].map(id => document.getElementById(id));
+        page.state = forget ? '' : currentState;
+        page.kept = forget ? null : hosts.map(host => {
+          const restore = _captureUiState(host);
+          const nodes = [...host.childNodes];
+          return () => {
+            host.replaceChildren(...nodes);
+            restore();
+          };
+        });
+        hosts.forEach(host => host.replaceChildren());
+      }
+
+      /** 去另一个页面；没有这个页面时弹出 fallback。tab 表示一级页切换（清空返回路径），replace 表示不能再返回本页 */
+      function go(id, fallback = '', { tab = false, replace = false } = {}) {
+        const page = pages.get(id);
+        if (!page) {
+          toast(fallback || '本原型没有这个页面');
+          return false;
+        }
+        if (page === activePage) {
+          if (page.onShow) page.onShow();
+          document.querySelectorAll('#app-root .ddmc-page-scroll').forEach(el => { el.scrollTop = 0; });
+          return true;
+        }
+        const from = activePage;
+        if (tab) trail = [];
+        else if (!replace) trail.push(from.id);
+        _leave(from, replace && !trail.includes(from.id));
+        _enter(page);
+        return true;
+      }
+
+      /** 返回上一页；没有上一页时去 fallbackPage，也没有就弹出 fallback */
+      function back(fallbackPage = '', fallback = '返回上一页') {
+        const page = pages.get(trail.pop());
+        if (page) {
+          _leave(activePage, !trail.includes(activePage.id));
+          _enter(page);
+          return true;
+        }
+        if (activePage && hasPage(fallbackPage) && activePage.id !== fallbackPage) return go(fallbackPage, '', { tab: true });
+        toast(fallback);
+        return false;
+      }
+
+      const _cartQty = product => (cartLines.get(product.title) || { qty: 0 }).qty;
+
+      function _setCartQty(product, qty) {
+        if (qty <= 0) {
+          cartLines.delete(product.title);
+          return;
+        }
+        const line = cartLines.get(product.title)
+          || { title: product.title, price: Number(product.price), originalPrice: product.originalPrice || '', image: product.image || '' };
+        cartLines.set(product.title, { ...line, qty });
+      }
+
+      /** 多页共用的购物车，按商品名合并。catalog 是商品数组（含 id、title、price、image），quantities 是本页的 { id: 件数 } */
+      const cart = {
+        lines: () => [...cartLines.values()].map(line => ({ ...line })),
+        /** 角标件数；单页原型返回本页自己的 local */
+        count: local => (pages.size ? [...cartLines.values()].reduce((sum, line) => sum + line.qty, 0) : local),
+        total: () => [...cartLines.values()].reduce((sum, line) => sum + line.price * line.qty, 0),
+        add(product, qty = 1) {
+          if (pages.size) _setCartQty(product, _cartQty(product) + qty);
+        },
+        /** 页面登记时放入默认商品 */
+        seed(catalog, quantities) {
+          if (!mounting) return;
+          mounting.seen = { ...quantities };
+          catalog.forEach(product => _setCartQty(product, quantities[product.id] || 0));
+        },
+        /** 每次渲染前调用一次：把本页改动过的件数写进共用购物车，并返回最新件数 */
+        sync(catalog, quantities) {
+          if (!pages.size) return quantities;
+          const seen = activePage.seen;
+          if (!entering) {
+            const changed = new Map();
+            catalog.forEach(product => {
+              const qty = quantities[product.id] || 0;
+              if (qty !== (seen[product.id] || 0)) changed.set(product, Math.max(qty, ...[...changed].filter(([p]) => p.title === product.title).map(([, n]) => n)));
+            });
+            changed.forEach((qty, product) => _setCartQty(product, qty));
+          }
+          activePage.seen = Object.fromEntries(catalog.map(product => [product.id, _cartQty(product)]).filter(([, qty]) => qty > 0));
+          return { ...activePage.seen };
+        }
+      };
+
+      /** 商品图、标题点进商详页：'<div ' + DDMC.productLink(item) + ' class="…">'；原型里没有商详页时返回空 */
+      function productLink(item) {
+        if (!hasPage('product-detail') || !item.title) return '';
+        let at = linkedProducts.findIndex(product => product.title === item.title);
+        if (at < 0) at = linkedProducts.push(item) - 1;
+        return 'role="link" onclick="if(!event.target.closest(\'button\'))DDMC.openProduct(' + at + ')"';
+      }
+
+      function openProduct(at) {
+        store.product = linkedProducts[at];
+        go('product-detail');
       }
 
       /** 9b. 离线高分截图（仅截取 390×844 页面本体为 2x PNG 并写入剪贴板，不含真机外框；不支持剪贴板时自动下载） */
@@ -1803,7 +2021,7 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        later(() => URL.revokeObjectURL(url), 1500);
       }
 
       async function captureScreenshot() {
@@ -1844,6 +2062,7 @@
         const screenWrap = document.getElementById('viewer-screen-wrap');
         const btnShot = document.getElementById('btn-screenshot');
 
+        if (pages.size) _startPages();
         document.addEventListener('keydown', _handleStateKeys);
         window.addEventListener('resize', () => _syncStateTabs(currentState));
 
@@ -1893,7 +2112,7 @@
             } finally {
               btnShot.disabled = false;
               clearTimeout(doneTimer);
-              doneTimer = setTimeout(() => { delete btnShot.dataset.done; }, 1800);
+              doneTimer = later(() => { delete btnShot.dataset.done; }, 1800);
             }
           };
         }
@@ -2065,18 +2284,21 @@
           profile: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4.5 19.6C5.4 16 8.3 14 12 14s6.6 2 7.5 5.6a1.1 1.1 0 0 1-1.06 1.4H5.56a1.1 1.1 0 0 1-1.06-1.4Z"/></svg>'
         };
         const middleItem = middleTab === 'store'
-          ? { key: 'store', label: '超市', icon: 'Home' }
-          : { key: 'recipe', label: 'AI', isAi: true };
+          ? { key: 'store', page: 'supermarket', label: '超市', icon: 'Home' }
+          : { key: 'recipe', page: 'recipe-ai', label: 'AI', isAi: true };
         const tabs = [
-          { key: 'home', label: '首页', icon: 'Home' },
-          { key: 'category', label: '分类', icon: 'Category' },
+          { key: 'home', page: 'home', label: '首页', icon: 'Home' },
+          { key: 'category', page: 'category', label: '分类', icon: 'Category' },
           middleItem,
-          { key: 'cart', label: '购物车', icon: 'Cart' },
-          { key: 'profile', label: '我的', icon: 'User' }
+          { key: 'cart', page: 'cart', label: '购物车', icon: 'Cart' },
+          { key: 'profile', page: 'profile', label: '我的', icon: 'User' }
         ];
         const itemsHtml = tabs.map(t => {
           const active = t.key === activeKey;
-          const clickAttr = onSelectFn ? 'onclick="' + onSelectFn + '(\'' + t.key + '\')"' : 'onclick="DDMC.toast(\'切换到' + t.label + '\')"';
+          const fallback = pages.size ? '本原型没有「' + t.label + '」页' : '切换到' + t.label;
+          const clickAttr = onSelectFn
+            ? 'onclick="' + onSelectFn + '(\'' + t.key + '\')"'
+            : 'onclick="DDMC.go(\'' + t.page + '\', \'' + fallback + '\', { tab: true })"' + (active ? ' aria-current="page"' : '');
           if (t.isAi) {
             return (
               '<button type="button" ' + clickAttr + ' class="flex-1 flex items-center justify-center" aria-label="叮咚AI">' +
@@ -2146,7 +2368,7 @@
 
         if (layout === 'grid') {
           return (
-            '<div class="bg-card rounded-card overflow-hidden flex flex-col">' +
+            '<div ' + productLink(item) + ' class="bg-card rounded-card overflow-hidden flex flex-col">' +
               '<div class="relative w-full overflow-hidden" style="aspect-ratio:1/1;background:var(--cart-item-group-image-overlay);">' +
                 '<img src="' + (item.image || '') + '" alt="" class="w-full h-full object-cover" />' +
                 cornerBadge +
@@ -2168,7 +2390,7 @@
         }
 
         return (
-          '<div class="flex gap-8 items-stretch pb-9 border-b">' +
+          '<div ' + productLink(item) + ' class="flex gap-8 items-stretch pb-9 border-b">' +
             '<div class="relative rounded-8 overflow-hidden shrink-0" style="width:94px;height:94px;background:var(--cart-item-group-image-overlay);">' +
               '<img src="' + (item.image || '') + '" alt="" class="w-full h-full object-cover" />' +
               cornerBadge +
@@ -2280,6 +2502,14 @@
         closeSheet,
         setupPrototype,
         setState,
+        definePage,
+        hasPage,
+        go,
+        back,
+        store,
+        cart,
+        productLink,
+        openProduct,
         captureScreenshot,
         productImage,
         media,

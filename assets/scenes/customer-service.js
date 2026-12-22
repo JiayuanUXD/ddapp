@@ -102,7 +102,7 @@
             DDMC.navBar({
               appearance: isMember ? 'standard' : 'immersive',
               title: isMember ? '绿卡专属客服' : '联系客服',
-              onBackAttr: 'onclick="DDMC.toast(\'返回个人中心\')"'
+              onBackAttr: 'onclick="DDMC.back(\'profile\', \'返回个人中心\')"'
             }) +
             '<div class="px-16 pb-12 pt-4 flex items-center justify-between gap-9">' +
               '<div class="flex flex-col gap-4">' +

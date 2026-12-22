@@ -103,6 +103,19 @@
       renderView();
     };
 
+    window.handleSmCheckout = function () {
+      const summary = getCartSummary();
+      if (summary.count === 0) return;
+      DDMC.closeSheet();
+      if (DDMC.hasPage('cart')) {
+        DDMC.go('cart');
+        return;
+      }
+      state.cart = {};
+      renderView();
+      DDMC.toast('已提交超市订单 ¥' + summary.total);
+    };
+
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
     function renderBlockSupermarketHeader() {
       const activeCatObj = SCENE_CONFIG.categories.find(c => c.id === state.activeCat) || SCENE_CONFIG.categories[0];
@@ -240,7 +253,7 @@
                 '<span class="type-standard-12 text-secondary">预估小计（' + (parseFloat(summary.gap) > 0 ? '还差¥' + summary.gap + '减10' : '已立减¥10') + '）</span>' +
                 DDMC.price(summary.total, { size: 'card' }) +
               '</div>' +
-              '<button type="button" onclick="DDMC.closeSheet();DDMC.toast(\'已提交超市订单 ¥' + summary.total + '\')" class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge ddmc-btn--full">去结算（¥' + summary.total + '）</button>' +
+              '<button type="button" onclick="handleSmCheckout()" class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge ddmc-btn--full">去结算（¥' + summary.total + '）</button>' +
             '</div>' +
             DDMC.homeIndicator('bg-card') +
           '</div>' +
@@ -248,6 +261,7 @@
     }
 
     function renderView(openSheetId) {
+      state.cart = DDMC.cart.sync(SUPERMARKET_PRODUCTS, state.cart);
       const summary = getCartSummary();
       document.getElementById('app-root').innerHTML =
         renderBlockSupermarketHeader() +
@@ -255,7 +269,7 @@
           (state.stickyMode ? '' : renderBlockSupermarketHero() + renderBlockSupermarketCategories()) +
           renderBlockSupermarketFeed() +
         '</div>' +
-        DDMC.tabBar({ activeKey: 'store', middleTab: 'store', cartCount: summary.count });
+        DDMC.tabBar({ activeKey: 'store', middleTab: 'store', cartCount: DDMC.cart.count(summary.count) });
 
       renderSheets();
       if (openSheetId) setTimeout(() => DDMC.openSheet(openSheetId), 30);
@@ -271,5 +285,8 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'bagSheet' ? 'sm-bag-sheet' : '');
+      },
+      onShow() {
+        renderView();
       }
     });

@@ -6,7 +6,7 @@
 
     // 【第 1 段：场景数据与文案配置区】
     const SCENE_CONFIG = {
-      addressText: '配送至：鑫智汇科技产业园2号楼8楼',
+      address: { title: '张江创意工坊·集镇站' },
       freeShippingThreshold: 49,
       promoThreshold: 39,
       promoDiscount: 8,
@@ -45,6 +45,8 @@
       checked: { k1: true, k2: true, k3: true, k4: true },
       qty: { k1: 1, k2: 1, k3: 1, k4: 1 }
     };
+    let guestItems = []; // 从其他页面加进来、本页商品数据里没有的商品
+    DDMC.cart.seed(SCENE_CONFIG.items, state.qty);
 
     function resetByStateName(stateName) {
       DDMC.closeSheet();
@@ -62,7 +64,29 @@
     }
 
     function getAllProducts() {
-      return [...SCENE_CONFIG.items, ...SCENE_CONFIG.swapItems, ...SCENE_CONFIG.addonItems];
+      return [...SCENE_CONFIG.items, ...SCENE_CONFIG.swapItems, ...SCENE_CONFIG.addonItems, ...guestItems];
+    }
+
+    /** 多页原型：与其他页面共用同一个购物车；新加进来的商品默认勾选 */
+    function syncCart() {
+      const known = getAllProducts().map(p => p.title);
+      DDMC.cart.lines().filter(line => !known.includes(line.title)).forEach(line => {
+        guestItems.push({ ...line, id: 'g' + (guestItems.length + 1) });
+      });
+      state.qty = DDMC.cart.sync(getAllProducts(), state.qty);
+      for (const id of Object.keys(state.qty)) {
+        if (state.checked[id] === undefined) state.checked[id] = true;
+      }
+    }
+
+    /** 有确认订单页时，带上勾选的商品和已算好的优惠过去 */
+    function goCheckout(summary) {
+      DDMC.store.checkout = {
+        items: getAllProducts().filter(p => state.checked[p.id] && state.qty[p.id] > 0).map(p => ({ ...p, qty: state.qty[p.id] })),
+        discount: Number(summary.discount),
+        discountLabel: '活动优惠'
+      };
+      DDMC.go('checkout');
     }
 
     function calcCartSummary() {
@@ -146,12 +170,17 @@
     window.handleCartCheckout = function () {
       const summary = calcCartSummary();
       if (summary.checkedCount === 0) return;
-      DDMC.openSheet('estimate-sheet');
+      if (DDMC.hasPage('checkout')) goCheckout(summary);
+      else DDMC.openSheet('estimate-sheet');
     };
 
     window.handleSubmitCartOrder = function () {
       const summary = calcCartSummary();
       if (summary.checkedCount === 0) return;
+      if (DDMC.hasPage('checkout')) {
+        goCheckout(summary);
+        return;
+      }
       state.paidOrder = { no: 'DD' + Date.now().toString().slice(-10), amount: summary.finalTotal, count: summary.checkedCount };
       for (const id of Object.keys(state.checked)) {
         if (!state.checked[id]) continue;
@@ -173,7 +202,7 @@
         '<div data-ddmc-block="CartHeader" class="shrink-0 bg-card flex flex-col">' +
           DDMC.statusBar('dark') +
           '<div class="px-12 pb-4 flex items-center gap-3">' +
-            '<span class="type-standard-10 text-secondary truncate">' + SCENE_CONFIG.addressText + ' &gt;</span>' +
+            '<span class="type-standard-10 text-secondary truncate">配送至：' + (DDMC.store.address || SCENE_CONFIG.address).title + ' &gt;</span>' +
           '</div>' +
           '<div class="flex items-center justify-between px-12 pb-6">' +
             '<div class="flex items-center gap-12">' +
@@ -184,12 +213,12 @@
               '</button>' +
             '</div>' +
             '<div class="flex items-center gap-9 type-standard-12 text-secondary">' +
-              '<button type="button" onclick="DDMC.toast(\'查看3张可用优惠券\')">优惠券(3)</button>' +
+              '<button type="button" onclick="DDMC.go(\'coupons\', \'查看3张可用优惠券\')">优惠券(3)</button>' +
               '<button type="button" onclick="DDMC.toast(\'进入购物车批量管理\')">管理</button>' +
             '</div>' +
           '</div>' +
           '<div class="px-9 pb-8">' +
-            '<button type="button" onclick="DDMC.toast(\'进入绿卡会员开通页\')" class="ddmc-vip-strip rounded-8 px-9 py-6 w-full flex items-center justify-between">' +
+            '<button type="button" onclick="DDMC.go(\'vip-club\', \'进入绿卡会员开通页\')" class="ddmc-vip-strip rounded-8 px-9 py-6 w-full flex items-center justify-between">' +
               '<span class="type-header-11">开通绿卡会员，本单预计多省 ' + SCENE_CONFIG.vipExtraSave + ' 元</span>' +
               '<span class="type-header-11 shrink-0">去看看 &gt;</span>' +
             '</button>' +
@@ -365,6 +394,7 @@
     }
 
     function renderView(openSheetId) {
+      syncCart();
       const summary = calcCartSummary();
       document.getElementById('app-root').innerHTML =
         renderBlockCartHeader(summary) +
@@ -404,5 +434,8 @@
         resetByStateName(stateName);
         const openId = stateName === 'estimateSheet' ? 'estimate-sheet' : stateName === 'addonSheet' ? 'addon-sheet' : '';
         renderView(openId);
+      },
+      onShow() {
+        renderView();
       }
     });

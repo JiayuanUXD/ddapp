@@ -25,7 +25,7 @@
     const INGREDIENTS = [
       { id: 'i1', role: '主料', name: '原切谷饲黑椒牛柳 200g', spec: '约1份', price: 24.9, unit: '/盒', defaultChecked: true, image: DDMC.media('beef', { glyph: '🥩', tone: 'red' }) },
       { id: 'i2', role: '主料', name: '崇明鲜嫩青椒 250g', spec: '约1份', price: 5.9, unit: '/份', defaultChecked: true, image: DDMC.media('green-pepper', { glyph: '🫑', tone: 'green' }) },
-      { id: 'i3', role: '主料', name: '鲜采脆嫩金针菇 200g', spec: '约1袋', price: 3.5, unit: '/袋', defaultChecked: true, image: DDMC.media('enoki', { glyph: '🍄', tone: 'warm' }) },
+      { id: 'i3', role: '主料', name: '鲜采脆嫩金针菇 200g/袋', spec: '约1袋', price: 3.5, unit: '/袋', defaultChecked: true, image: DDMC.media('enoki', { glyph: '🍄', tone: 'warm' }) },
       { id: 'i4', role: '辅料', name: '红皮洋葱 约400g', spec: '家中常备', price: 3.9, unit: '/份', defaultChecked: false, image: DDMC.media('onion', { glyph: '🧅', tone: 'amber' }) }
     ];
 
@@ -75,6 +75,7 @@
       const summary = calcCheckedSummary();
       if (summary.count === 0) return;
       state.boughtCount += summary.count;
+      summary.selected.forEach(item => DDMC.cart.add({ ...item, title: item.name }));
       renderView();
       DDMC.toast('已一键加购 ' + summary.count + ' 样食材，共 ¥' + summary.total);
     };
@@ -101,7 +102,7 @@
           '<div class="pointer-events-none absolute inset-0" style="background:var(--soul-recipe-cover-dim-gradient);"></div>' +
           '<div class="absolute inset-x-0 top-0 z-sticky">' +
             DDMC.statusBar('light') +
-            DDMC.navBar({ appearance: 'immersive', title: '', onBackAttr: 'onclick="DDMC.toast(\'返回吃什么频道\')"', showShare: true, onShareAttr: 'onclick="DDMC.toast(\'已分享菜谱\')"', rightText: 'AI管家', onRightTextAttr: 'onclick="handleSwitchRecipeMode(\'ai\')"' }) +
+            DDMC.navBar({ appearance: 'immersive', title: '', onBackAttr: 'onclick="DDMC.back(\'home\', \'返回吃什么频道\')"', showShare: true, onShareAttr: 'onclick="DDMC.toast(\'已分享菜谱\')"', rightText: 'AI管家', onRightTextAttr: 'onclick="handleSwitchRecipeMode(\'ai\')"' }) +
           '</div>' +
           '<div class="absolute inset-x-0 bottom-0 p-12 flex flex-col gap-6">' +
             '<div class="flex items-center justify-between">' +

@@ -7,6 +7,7 @@
   3. 主流程：最关键的按钮能不能一路点到页面出现结果，而不是只弹提示
   4. 运行时才拼出来的颜色、类名、事件函数，以及打不开的图片、空白或重复的状态
   5. 截图：每个状态一张，左浅右深
+多页原型（DDMC.definePage）会逐页检查，报错和截图文件名里带页面名。
 
 原型只在临时目录的副本里打开，且禁止访问网络；原文件不会被改动。
 """
@@ -21,6 +22,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlencode
 
 PROBE_JS = Path(__file__).resolve().with_name('browser_probe.js')
 PROBE_RE = re.compile(r'<pre id="ddapp-probe">(.*?)</pre>', re.S)
@@ -39,7 +41,7 @@ SCREEN_W, SCREEN_H, SHOT_GAP = 390, 844, 24
 
 # 写在 <head> 同一行，不改变后面代码的行号；尽早装好才能接到加载期的报错
 HEAD_SCRIPT = """<script>(() => {
-window.__ddappErrors = []; window.__ddappStep = '';
+window.__ddappErrors = []; window.__ddappStep = ''; window.__ddappTimeout = window.setTimeout.bind(window);
 const add = (message, line) => window.__ddappErrors.length < 50 && window.__ddappErrors.push({ message: String(message), line: line || 0, step: window.__ddappStep });
 window.addEventListener('error', e => e.message && add(e.message, e.lineno));
 window.addEventListener('unhandledrejection', e => add(e.reason && e.reason.message || e.reason));
@@ -117,10 +119,10 @@ def _instrument(content, probe=''):
     return before + probe + tag + after if tag else content + probe
 
 
-def _run_probe(content, folder, mode, flow, timeout):
-    setup = json.dumps({'mode': mode, 'flow': flow or []}, ensure_ascii=False).replace('<', '\\u003c')
+def _run_probe(content, folder, mode, flow, timeout, page_id=''):
+    setup = json.dumps({'mode': mode, 'flow': flow or [], 'page': page_id}, ensure_ascii=False).replace('<', '\\u003c')
     probe = f'<script>window.__ddappProbe = {setup};\n{PROBE_JS.read_text(encoding="utf-8")}</script>'
-    page = Path(folder) / f'{mode}.html'
+    page = Path(folder) / f'{mode}{page_id}.html'
     page.write_text(_instrument(content, probe), encoding='utf-8')
     stdout, _ = run_chrome(['--window-size=1200,1000', '--virtual-time-budget=60000', '--dump-dom'], page.as_uri(), timeout)
     match = PROBE_RE.search(stdout, max(stdout.rfind('<pre id="ddapp-probe">'), 0))
@@ -164,23 +166,27 @@ def _screenshots(content, folder, name, states, out_dir, timeout):
     width, height = SCREEN_W * 2 + SHOT_GAP * 3, SCREEN_H + SHOT_GAP * 3
 
     def shoot(item):
-        index, state = item
-        board = Path(folder) / f'board-{index}.html'
+        order, state = item
+        title = f'{state["title"]} · {state["label"]}' if state['page'] else state['label']
+        link = html.escape(urlencode({'page': state['page'], 'state': state['key']} if state['page'] else {'state': state['key']}))
+        board = Path(folder) / f'board-{order}.html'
         frames = ''.join(
-            f'<iframe style="left:{left}px" src="shot.html?ddapp-shot={theme}#state={html.escape(state["key"])}"></iframe>'
+            f'<iframe style="left:{left}px" src="shot.html?ddapp-shot={theme}#{link}"></iframe>'
             for theme, left in (('light', SHOT_GAP), ('dark', SCREEN_W + SHOT_GAP * 2)))
         board.write_text(
             '<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#dcdcdc;font:14px/48px sans-serif;color:#333}'
             f'p{{margin:0 {SHOT_GAP}px}}iframe{{position:absolute;top:48px;width:{SCREEN_W}px;height:{SCREEN_H}px;border:0}}</style>'
-            f'<p>{html.escape(state["label"])}</p>{frames}', encoding='utf-8')
-        target = out_dir / f'{name}-{index}-{re.sub(r"[^A-Za-z0-9_-]+", "-", state["key"])}.png'
+            f'<p>{html.escape(title)}</p>{frames}', encoding='utf-8')
+        index = 1 + sum(1 for other in states[:order] if other['page'] == state['page'])
+        parts = [name, state['page'], str(index), re.sub(r'[^A-Za-z0-9_-]+', '-', state['key'])]
+        target = out_dir / f'{"-".join(filter(None, parts))}.png'
         target.unlink(missing_ok=True)
         run_chrome([f'--window-size={width},{height}', '--force-device-scale-factor=2', '--virtual-time-budget=3000',
                     f'--screenshot={target.resolve()}'], board.as_uri(), timeout)
         return str(target) if target.exists() else None
 
     with ThreadPoolExecutor(max_workers=3) as pool:
-        return [shot for shot in pool.map(shoot, enumerate(states, 1)) if shot]
+        return [shot for shot in pool.map(shoot, enumerate(states)) if shot]
 
 
 def check(path, *, flow=None, shots_dir=None, timeout=60):
@@ -192,20 +198,23 @@ def check(path, *, flow=None, shots_dir=None, timeout=60):
     report = Report()
     modes = ('states', 'flow', 'clicks')
     with tempfile.TemporaryDirectory(prefix='ddapp-check-', ignore_cleanup_errors=True) as folder:
-        def probe(mode):
+        def probe(mode, page_id=''):
             try:
-                return _run_probe(content, folder, mode, flow, timeout)
+                return _run_probe(content, folder, mode, flow, timeout, page_id)
             except PageHung:
                 return f'[浏览器] {timeout} 秒没有结束，页面卡死，多半是死循环'
             except PageLost:
                 return '[浏览器] 检查途中页面跳走了：单文件原型不要用 location 跳转，改成页面内的状态变化'
 
         with ThreadPoolExecutor(max_workers=3) as pool:
-            results = dict(zip(modes, pool.map(probe, modes)))
+            results = list(pool.map(probe, modes))
+            # 有几个页面要等打开后才知道；第一页的点击已经在上面做了，其余页面各开一次
+            titles = {s['page']: s['title'] for s in results[0]['states']} if isinstance(results[0], dict) else {}
+            results += pool.map(lambda page_id: probe('clicks', page_id), list(titles)[1:])
 
-        failed = [r for r in results.values() if isinstance(r, str)]
-        report.errors += dict.fromkeys(failed)
-        visited, walked, clicked = (results[m] if isinstance(results[m], dict) else None for m in modes)
+        report.errors += dict.fromkeys(r for r in results if isinstance(r, str))
+        visited, walked = (r if isinstance(r, dict) else None for r in results[:2])
+        clicked = [r for r in results[2:] if isinstance(r, dict)]
 
         if visited:
             load_errors = [e for e in _script_errors(visited) if '打开页面时' in e]
@@ -213,32 +222,37 @@ def check(path, *, flow=None, shots_dir=None, timeout=60):
                 report.errors = list(dict.fromkeys(load_errors))
                 return report
             report.errors += _script_errors(visited)
-            for page in visited['pages']:
+            for page in visited.get('shown', []):
                 if page['blank']:
                     report.errors.append(f'[状态] 「{page["label"]}」渲染出来是空白')
                 elif page['sameAs']:
                     report.errors.append(f'[状态] 「{page["sameAs"]}」与「{page["label"]}」画面完全一样，切换没有效果')
                 report.errors += [f'[溢出] 状态「{page["label"]}」：{item}' for item in page['overflow']]
-            report.errors += [f'[事件] {name}() 不在全局作用域，点击会报错：改成 window.{name} = ...' for name in visited['handlers']]
-            missing, _ = vp.undefined_classes(visited['classes'], content)
+            report.errors += [f'[事件] {name}() 不在全局作用域，点击会报错：改成 window.{name} = ...' for name in visited.get('handlers', [])]
+            missing, _ = vp.undefined_classes(visited.get('classes', []), content)
             report.errors += [f'[类名] 页面上出现了没有定义的类 .{name}' for name in missing]
-            for style in visited['styles']:
+            for style in visited.get('styles', []):
                 report.errors += [e for e in vp.check_style(style) if e.startswith('[颜色]')]
-            report.errors += [f'[图片] 打不开：{src}（本地图先用 inline_images.py 内联）' for src in visited['images']]
-            report.notes.append(f'逐个打开了 {len(visited["pages"])} 个状态，检查 390px 屏宽溢出')
+            report.errors += [f'[图片] 打不开：{src}（本地图先用 inline_images.py 内联）' for src in visited.get('images', [])]
+            scope = f'{len(titles)} 个页面共 ' if len(titles) > 1 else ''
+            report.notes.append(f'逐个打开了 {scope}{len(visited["states"])} 个状态，检查 390px 屏宽溢出')
         if walked:
             report.errors += _script_errors(walked)
+        if walked and 'steps' in walked:
             errors, warnings = _check_flow(walked, bool(flow))
             report.errors += errors
             report.warnings += warnings
             if walked['steps'] and not errors and not warnings:
                 report.notes.append('主流程走通：' + ' → '.join(step['label'] for step in walked['steps']))
+        for result in clicked:
+            report.errors += _script_errors(result)
         if clicked:
-            report.errors += _script_errors(clicked)
-            report.notes.append(f'逐个点击了 {clicked["clicked"]} 个控件，其中 {clicked["toastOnly"]} 个只弹提示')
-            if clicked['dead']:
-                names = '、'.join(f'「{name}」' for name in clicked['dead'][:6])
-                report.warnings.append(f'[交互] {len(clicked["dead"])} 个控件点了没反应：{names}')
+            total, toast_only = (sum(r.get(key, 0) for r in clicked) for key in ('clicked', 'toastOnly'))
+            report.notes.append(f'逐个点击了 {total} 个控件，其中 {toast_only} 个只弹提示')
+            dead = list(dict.fromkeys(name for r in clicked for name in r.get('dead', [])))
+            if dead:
+                names = '、'.join(f'「{name}」' for name in dead[:6])
+                report.warnings.append(f'[交互] {len(dead)} 个控件点了没反应：{names}')
         report.errors = list(dict.fromkeys(report.errors))
 
         if shots_dir and visited:

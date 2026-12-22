@@ -8,7 +8,7 @@
     const SCENE_CONFIG = {
       orderNo: 'DD202611190088',
       orderTime: '2026-11-19 10:32:18',
-      address: '上海市静安区南京西路 1266 号 2号楼 1802',
+      address: '张江创意工坊·集镇站 浦东新区申江路5005号',
       rider: { name: '张师傅', rating: '4.9分', distance: '距您 420 米', eta: '预计 11:02 送达' },
       items: [
         { id: 'od1', title: '丹东红颜奶油草莓 约300g/盒', qty: 1, price: '20.9', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
@@ -44,6 +44,29 @@
       }
     }
 
+    /** 刚下的那一单由支付流程带过来；单独打开时用示例订单 */
+    function getOrder() {
+      const paid = DDMC.store.order;
+      const order = paid
+        ? { no: paid.no, time: '刚刚', address: paid.address || SCENE_CONFIG.address, items: paid.items, amount: paid.amount }
+        : { no: SCENE_CONFIG.orderNo, time: SCENE_CONFIG.orderTime, address: SCENE_CONFIG.address, items: SCENE_CONFIG.items, amount: SCENE_CONFIG.paidAmount };
+      const goodsTotal = order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+      return { ...order, count: order.items.reduce((sum, item) => sum + item.qty, 0), discount: goodsTotal - order.amount };
+    }
+
+    function getOrders() {
+      const order = DDMC.store.order ? getOrder() : null;
+      return order
+        ? [{ no: order.no, status: '待分拣', itemsCount: order.count, total: order.amount, time: order.time }, ...SCENE_CONFIG.orders]
+        : SCENE_CONFIG.orders;
+    }
+
+    /** 多页原型返回来的那一页；单独打开时返回订单列表 */
+    window.handleLeaveOrder = function () {
+      if (DDMC.hasPage('order-detail')) DDMC.back('profile');
+      else window.handleSwitchOrderView('list');
+    };
+
     window.handleToggleMap = function () {
       state.mapExpanded = !state.mapExpanded;
       renderView();
@@ -56,6 +79,10 @@
     };
 
     window.handleSwitchOrderView = function (mode) {
+      if (mode === 'list' && DDMC.hasPage('order-list')) {
+        DDMC.go('order-list');
+        return;
+      }
       state.viewMode = mode;
       renderView();
     };
@@ -115,32 +142,35 @@
     }
 
     function renderBlockOrderItems() {
+      const order = getOrder();
       return (
         '<div data-ddmc-block="OrderItemList" class="px-9">' +
           '<div class="bg-card rounded-card p-12 flex flex-col gap-9">' +
-            '<span class="type-header-14 text-primary">商品清单（共 ' + SCENE_CONFIG.items.length + ' 件）</span>' +
-            SCENE_CONFIG.items.map(item => (
+            '<span class="type-header-14 text-primary">商品清单（共 ' + order.count + ' 件）</span>' +
+            order.items.map(item => (
               '<div class="flex items-center justify-between gap-8 py-6 border-t">' +
                 '<div class="flex items-center gap-8 min-w-0 flex-1">' +
                   '<img src="' + item.image + '" alt="" class="rounded-6 shrink-0" style="width:48px;height:48px;object-fit:cover;" />' +
                   '<div class="flex flex-col gap-2 min-w-0"><span class="type-header-12 text-primary truncate">' + item.title + '</span><span class="type-standard-10 text-tertiary">× ' + item.qty + '</span></div>' +
                 '</div>' +
-                '<span class="type-standard-12 text-primary shrink-0">¥' + item.price + '</span>' +
+                '<span class="type-standard-12 text-primary shrink-0">¥' + (item.price * item.qty).toFixed(1) + '</span>' +
               '</div>'
             )).join('') +
-            '<div class="flex items-center justify-between pt-8 border-t"><span class="type-header-14 text-primary">实付金额</span>' + DDMC.price(SCENE_CONFIG.paidAmount, { size: 'card' }) + '</div>' +
+            (order.discount >= 0.1 ? '<div class="flex items-center justify-between type-standard-12 text-price"><span>优惠抵扣</span><span>-¥' + order.discount.toFixed(1) + '</span></div>' : '') +
+            '<div class="flex items-center justify-between pt-8 border-t"><span class="type-header-14 text-primary">实付金额</span>' + DDMC.price(order.amount, { size: 'card' }) + '</div>' +
           '</div>' +
         '</div>'
       );
     }
 
     function renderBlockOrderInfo() {
+      const order = getOrder();
       return (
         '<div data-ddmc-block="OrderInfoRows" class="px-9 pb-16">' +
           '<div class="bg-card rounded-card p-12 flex flex-col gap-8">' +
-            '<div class="flex items-center justify-between type-standard-12"><span class="text-tertiary">订单编号</span><span class="text-primary">' + SCENE_CONFIG.orderNo + '</span></div>' +
-            '<div class="flex items-center justify-between type-standard-12"><span class="text-tertiary">下单时间</span><span class="text-primary">' + SCENE_CONFIG.orderTime + '</span></div>' +
-            '<div class="flex items-center justify-between type-standard-12 gap-12"><span class="text-tertiary shrink-0">收货地址</span><span class="text-primary truncate">' + SCENE_CONFIG.address + '</span></div>' +
+            '<div class="flex items-center justify-between type-standard-12"><span class="text-tertiary">订单编号</span><span class="text-primary">' + order.no + '</span></div>' +
+            '<div class="flex items-center justify-between type-standard-12"><span class="text-tertiary">下单时间</span><span class="text-primary">' + order.time + '</span></div>' +
+            '<div class="flex items-center justify-between type-standard-12 gap-12"><span class="text-tertiary shrink-0">收货地址</span><span class="text-primary truncate">' + order.address + '</span></div>' +
           '</div>' +
         '</div>'
       );
@@ -148,7 +178,7 @@
 
     function renderOrderListView() {
       const tabs = [{ key: 'all', label: '全部' }, { key: 'delivering', label: '配送中' }, { key: 'done', label: '已完成' }];
-      const list = SCENE_CONFIG.orders.filter(o => state.listTab === 'all' || (state.listTab === 'delivering' ? o.status === '配送中' : o.status === '已完成'));
+      const list = getOrders().filter(o => state.listTab === 'all' || (state.listTab === 'done') === (o.status === '已完成'));
       return (
         '<div class="shrink-0 bg-card border-b">' +
           DDMC.statusBar('dark') +
@@ -160,7 +190,7 @@
         '<div data-ddmc-block="OrderListCards" class="ddmc-page-scroll bg-page p-9 flex flex-col gap-9">' +
           list.map(o => (
             '<div class="bg-card rounded-card p-12 flex flex-col gap-8">' +
-              '<div class="flex items-center justify-between"><span class="type-standard-11 text-tertiary">' + o.time + '</span><span class="type-header-12 ' + (o.status === '配送中' ? 'text-brand' : 'text-secondary') + '">' + o.status + '</span></div>' +
+              '<div class="flex items-center justify-between"><span class="type-standard-11 text-tertiary">' + o.time + '</span><span class="type-header-12 ' + (o.status !== '已完成' ? 'text-brand' : 'text-secondary') + '">' + o.status + '</span></div>' +
               '<div class="flex items-center justify-between"><span class="type-header-14 text-primary">订单 ' + o.no + '（共' + o.itemsCount + '件）</span>' + DDMC.price(o.total, { size: 'compact' }) + '</div>' +
               '<div class="flex justify-end gap-8 pt-4 border-t"><button type="button" onclick="handleSwitchOrderView(\'detail\')" class="ddmc-btn ddmc-btn--secondary ddmc-btn--medium">查看详情</button></div>' +
             '</div>'
@@ -192,7 +222,7 @@
         root.innerHTML =
           '<div class="shrink-0 bg-card border-b">' +
             DDMC.statusBar('dark') +
-            DDMC.navBar({ appearance: 'standard', title: '订单详情', onBackAttr: 'onclick="handleSwitchOrderView(\'list\')"', showService: true, onServiceAttr: 'onclick="DDMC.openSheet(\'refund-sheet\')"' }) +
+            DDMC.navBar({ appearance: 'standard', title: '订单详情', onBackAttr: 'onclick="handleLeaveOrder()"', showService: true, onServiceAttr: 'onclick="DDMC.openSheet(\'refund-sheet\')"' }) +
           '</div>' +
           '<div class="ddmc-page-scroll bg-page flex flex-col gap-9">' +
             renderBlockMapHero() +
@@ -217,6 +247,9 @@
       },
       onRender(stateName) {
         resetByStateName(stateName);
+        renderView();
+      },
+      onShow() {
         renderView();
       }
     });

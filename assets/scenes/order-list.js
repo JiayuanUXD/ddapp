@@ -23,13 +23,13 @@
         statusText: '待支付',
         statusTone: 'price',
         itemCount: 3,
-        totalPrice: '48.60',
+        totalPrice: '46.70',
         feeNote: '(含配送费 ¥0.00)',
         countdown: '06:03',
         items: [
-          { name: '丹东红颜奶油草莓', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
-          { name: '简爱0%蔗糖酸奶', image: DDMC.media('yogurt', { glyph: '🥛', tone: 'blue' }) },
-          { name: '保萝工坊黄油可颂', image: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }) }
+          { name: '丹东红颜奶油草莓 约300g/盒', price: 20.9, qty: 1, image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
+          { name: '简爱0%蔗糖高蛋白酸奶 400g', price: 15.9, qty: 1, image: DDMC.media('yogurt', { glyph: '🥛', tone: 'blue' }) },
+          { name: '保萝工坊黄油可颂 4只装', price: 9.9, qty: 1, image: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }) }
         ]
       },
       {
@@ -39,14 +39,14 @@
         statusText: '配送中 · 预计12分钟送达',
         statusTone: 'brand',
         itemCount: 4,
-        totalPrice: '72.40',
+        totalPrice: '69.70',
         feeNote: '(绿卡已省 ¥8.50)',
         countdown: '',
         items: [
-          { name: '鲜活基围虾 250g', image: DDMC.media('shrimp', { glyph: '🦐', tone: 'rose' }) },
-          { name: '澳洲谷饲牛排', image: DDMC.media('steak', { glyph: '🥩', tone: 'red' }) },
-          { name: '崇明有机菠菜', image: DDMC.media('spinach', { glyph: '🥬', tone: 'green' }) },
-          { name: '可生食鲜鸡蛋', image: DDMC.media('egg', { glyph: '🥚', tone: 'amber' }) }
+          { name: '鲜活青壳基围虾 约250g/份', price: 19.9, qty: 1, image: DDMC.media('shrimp', { glyph: '🦐', tone: 'rose' }) },
+          { name: '原切安格斯眼肉牛排 200g', price: 39.9, qty: 1, image: DDMC.media('steak', { glyph: '🥩', tone: 'red' }) },
+          { name: '嫩叶鲜采有机菠菜 300g/袋', price: 5.5, qty: 1, image: DDMC.media('spinach', { glyph: '🥬', tone: 'green' }) },
+          { name: '散养无抗鲜鸡蛋 10枚', price: 12.9, qty: 1, image: DDMC.media('egg', { glyph: '🥚', tone: 'amber' }) }
         ]
       },
       {
@@ -55,13 +55,13 @@
         time: '2026-12-07 13:50:22',
         statusText: '待分拣 · 极速备货中',
         statusTone: 'brand',
-        itemCount: 2,
-        totalPrice: '31.70',
+        itemCount: 3,
+        totalPrice: '34.50',
         feeNote: '(满39减8已抵扣)',
         countdown: '',
         items: [
-          { name: '云南高山蓝莓', image: DDMC.media('blueberry', { glyph: '🫐', tone: 'purple' }) },
-          { name: '海南树熟甜橙', image: DDMC.media('orange', { glyph: '🍊', tone: 'amber' }) }
+          { name: '云南高山蓝莓 125g(18mm+)', price: 14.8, qty: 2, image: DDMC.media('blueberry', { glyph: '🫐', tone: 'purple' }) },
+          { name: '海南树熟甜橙 约1kg/份', price: 12.9, qty: 1, image: DDMC.media('orange', { glyph: '🍊', tone: 'amber' }) }
         ]
       },
       {
@@ -71,21 +71,39 @@
         statusText: '已完成',
         statusTone: 'tertiary',
         itemCount: 3,
-        totalPrice: '56.90',
+        totalPrice: '18.30',
         feeNote: '(共3件商品)',
         countdown: '',
         items: [
-          { name: '有机千禧小番茄', image: DDMC.media('cherry-tomato', { glyph: '🍅', tone: 'red' }) },
-          { name: '有机鸡毛菜', image: DDMC.media('greens', { glyph: '🥬', tone: 'green' }) },
-          { name: '金针菇 200g', image: DDMC.media('enoki', { glyph: '🍄', tone: 'warm' }) }
+          { name: '有机千禧小番茄 500g', price: 9.9, qty: 1, image: DDMC.media('cherry-tomato', { glyph: '🍅', tone: 'red' }) },
+          { name: '崇明有机鸡毛菜 300g', price: 4.9, qty: 1, image: DDMC.media('greens', { glyph: '🥬', tone: 'green' }) },
+          { name: '鲜采脆嫩金针菇 200g/袋', price: 3.5, qty: 1, image: DDMC.media('enoki', { glyph: '🍄', tone: 'warm' }) }
         ]
       }
     ];
 
+    /** 示例订单；多页原型里把刚支付的那一单放在最前 */
+    function loadOrders() {
+      const paid = DDMC.store.order;
+      const latest = paid ? [{
+        id: paid.no,
+        tabGroup: 'pending-receive',
+        time: '刚刚',
+        statusText: '待分拣 · 极速备货中',
+        statusTone: 'brand',
+        itemCount: paid.items.reduce((sum, item) => sum + item.qty, 0),
+        totalPrice: paid.amount,
+        feeNote: paid.savings > 0 ? '(已优惠 ¥' + paid.savings.toFixed(1) + ')' : '(已免配送费)',
+        countdown: '',
+        items: paid.items.map(item => ({ name: item.title, price: item.price, qty: item.qty, image: item.image }))
+      }] : [];
+      return [...latest, ...INITIAL_ORDERS.map(o => ({ ...o }))];
+    }
+
     // 【第 2 段：状态机与交互事件区】
     let state = {
       activeTab: 'all',
-      orders: INITIAL_ORDERS.map(o => ({ ...o })),
+      orders: loadOrders(),
       cartCount: 2,
       activeOrderId: 'ord-1001',
       searchKeyword: ''
@@ -96,7 +114,7 @@
       const map = { all: 'all', pendingPay: 'pending-pay', pendingReceive: 'pending-receive', pendingReview: 'pending-review' };
       state = {
         activeTab: map[stateName] || 'all',
-        orders: INITIAL_ORDERS.map(o => ({ ...o })),
+        orders: loadOrders(),
         cartCount: 2,
         activeOrderId: 'ord-1001',
         searchKeyword: ''
@@ -156,6 +174,7 @@
       const ord = state.orders.find(o => o.id === id);
       const added = ord ? ord.itemCount : 1;
       state.cartCount += added;
+      if (ord) ord.items.forEach(item => DDMC.cart.add({ ...item, title: item.name }, item.qty));
       renderView();
       DDMC.toast('已将 ' + added + ' 件商品加入购物车');
     };
@@ -179,10 +198,10 @@
           DDMC.navBar({
             appearance: 'standard',
             title: SCENE_CONFIG.title,
-            onBackAttr: 'onclick="DDMC.toast(\'返回个人中心\')"',
+            onBackAttr: 'onclick="DDMC.back(\'profile\', \'返回个人中心\')"',
             showCart: true,
-            cartCount: state.cartCount,
-            onCartAttr: 'onclick="DDMC.toast(\'前往购物车（' + state.cartCount + '件）\')"'
+            cartCount: DDMC.cart.count(state.cartCount),
+            onCartAttr: 'onclick="DDMC.go(\'cart\', \'前往购物车（' + state.cartCount + '件）\')"'
           }) +
           '<div class="px-9 pb-8">' +
             '<div class="flex items-center gap-6 rounded-full bg-page px-12" style="height:var(--search-bar-input-height);">' +
@@ -277,7 +296,7 @@
             '<div class="ddmc-sheet-body p-16 flex flex-col gap-12 bg-card">' +
               '<div class="flex flex-col items-center gap-4 py-8">' +
                 '<span class="type-standard-12 text-tertiary">待支付金额</span>' +
-                DDMC.price(ord ? ord.totalPrice : '48.60', { size: 'detail' }) +
+                DDMC.price(ord ? ord.totalPrice : '46.70', { size: 'detail' }) +
                 '<span class="type-standard-11 text-secondary">微信免密支付 · 支付后预计 29 分钟送达</span>' +
               '</div>' +
               '<button type="button" onclick="handleConfirmPay()" class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge ddmc-btn--full">立即支付</button>' +
@@ -308,6 +327,11 @@
       },
       onRender(stateName) {
         resetByStateName(stateName);
+        renderView();
+      },
+      onShow() {
+        const paid = DDMC.store.order;
+        if (paid && !state.orders.some(o => o.id === paid.no)) state.orders = loadOrders();
         renderView();
       }
     });

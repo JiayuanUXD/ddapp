@@ -18,10 +18,10 @@
       appendItems: [
         { id: 'ap-1', title: '散养无抗鲜鸡蛋 10枚', price: '12.9', originalPrice: '16.8', unit: '/盒', image: DDMC.media('egg', { glyph: '🥚', tone: 'amber' }) },
         { id: 'ap-2', title: '有机千禧小番茄 500g', price: '9.9', originalPrice: '13.9', unit: '/盒', image: DDMC.media('cherry-tomato', { glyph: '🍅', tone: 'red' }) },
-        { id: 'ap-3', title: '保萝工坊黄油可颂 4只', price: '11.9', originalPrice: '15.9', unit: '/袋', image: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }) }
+        { id: 'ap-3', title: '保萝工坊黄油可颂 4只装', price: '9.9', originalPrice: '14.8', unit: '/袋', image: DDMC.media('bakery', { glyph: '🥐', tone: 'warm' }) }
       ],
       recommendations: [
-        { id: 'pr-1', cornerBadge: '复购', titleTag: '产地直采', title: '丹东红颜奶油草莓 约300g', benefit: '大棚现摘 | 奶香爆汁', tags: [{ label: '满39减8', tone: 'pink' }], rankText: '时令草莓榜第1名', price: '19.9', originalPrice: '26.8', unit: '/盒', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
+        { id: 'pr-1', cornerBadge: '复购', titleTag: '产地直采', title: '丹东红颜奶油草莓 约300g/盒', benefit: '大棚现摘 | 奶香爆汁', tags: [{ label: '满39减8', tone: 'pink' }], rankText: '时令草莓榜第1名', price: '20.9', originalPrice: '26.8', unit: '/盒', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
         { id: 'pr-2', cornerBadge: '', titleTag: '自营', title: '云南高山蓝莓 125g(18mm+)', benefit: '脆甜果粉足 | 冷链直达', tags: [{ label: '特价', tone: 'pink' }], rankText: '浆果复购榜第1名', price: '14.8', originalPrice: '21.9', unit: '/盒', image: DDMC.media('blueberry', { glyph: '🫐', tone: 'purple' }) }
       ]
     };
@@ -47,6 +47,13 @@
       }
     }
 
+    /** 刚支付的订单由确认订单页带过来；单独打开时用示例数字 */
+    function getBenefit() {
+      const order = DDMC.store.order;
+      if (!order) return { paidText: '', points: SCENE_CONFIG.points, savings: SCENE_CONFIG.savings, cashback: SCENE_CONFIG.cashback };
+      return { paidText: '实付 ¥' + order.amount + ' · ', points: Math.round(order.amount), savings: order.savings.toFixed(1), cashback: (order.amount * 0.01).toFixed(2) };
+    }
+
     window.handleFlipCard = function (key) {
       if (state.flipChances <= 0) {
         DDMC.toast('本单翻牌机会已用完');
@@ -68,6 +75,9 @@
     window.handleAppendOrderItem = function (id) {
       if (!state.appendedIds.includes(id)) {
         state.appendedIds.push(id);
+        const item = SCENE_CONFIG.appendItems.find(p => p.id === id);
+        const order = DDMC.store.order;
+        if (order) DDMC.store.order = { ...order, items: [...order.items, { ...item, qty: 1 }], amount: (Number(order.amount) + Number(item.price)).toFixed(1) };
       }
       renderView();
       DDMC.toast('已免运费追加到当前订单');
@@ -92,16 +102,16 @@
             DDMC.navBar({
               appearance: isMember ? 'standard' : 'immersive',
               title: '支付成功',
-              onBackAttr: 'onclick="DDMC.toast(\'返回购物车\')"'
+              onBackAttr: 'onclick="DDMC.back(\'cart\', \'返回购物车\')"'
             }) +
             '<div class="px-16 pt-4 pb-16 flex flex-col items-center gap-6 text-center">' +
               '<span class="flex items-center justify-center rounded-full bg-card" style="width:44px;height:44px;">' +
                 DDMC.icon('circle-Check', 32, 'icon-brand') +
               '</span>' +
               '<span class="type-header-20 ' + (isMember ? 'text-primary' : 'text-inverse') + '">下单成功 · 前置仓极速备货中</span>' +
-              '<span class="type-standard-12 ' + (isMember ? 'text-secondary' : 'text-inverse') + '">' + SCENE_CONFIG.deliveryText + '</span>' +
+              '<span class="type-standard-12 ' + (isMember ? 'text-secondary' : 'text-inverse') + '">' + getBenefit().paidText + SCENE_CONFIG.deliveryText + '</span>' +
               '<div class="flex items-center gap-9 pt-6">' +
-                '<button type="button" onclick="DDMC.toast(\'查看订单履约进度\')" class="ddmc-btn ddmc-btn--neutral ddmc-btn--large bg-card">查看订单</button>' +
+                '<button type="button" onclick="DDMC.go(\'order-detail\', \'查看订单履约进度\')" class="ddmc-btn ddmc-btn--neutral ddmc-btn--large bg-card">查看订单</button>' +
                 '<button type="button" onclick="DDMC.openSheet(\'append-sheet\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--large">免运费追加商品' + (state.appendedIds.length > 0 ? '(' + state.appendedIds.length + ')' : '') + '</button>' +
               '</div>' +
             '</div>' +
@@ -117,9 +127,9 @@
           '<div class="bg-card rounded-card p-12 flex items-center justify-between gap-9">' +
             '<div class="flex items-center gap-8">' +
               '<span class="px-6 py-2 rounded-3 ' + (isMember ? 'bg-brand-subtle text-member-text' : 'bg-status-error-subtle text-price') + ' type-header-10">' + (isMember ? '绿卡尊享' : '本单福利') + '</span>' +
-              '<span class="type-standard-12 text-primary">本单已省 <strong class="type-price-14 text-price">¥' + SCENE_CONFIG.savings + '</strong> · 获 <strong class="type-header-12 text-brand">' + SCENE_CONFIG.points + '</strong> 积分</span>' +
+              '<span class="type-standard-12 text-primary">本单已省 <strong class="type-price-14 text-price">¥' + getBenefit().savings + '</strong> · 获 <strong class="type-header-12 text-brand">' + getBenefit().points + '</strong> 积分</span>' +
             '</div>' +
-            '<span class="type-standard-11 text-brand shrink-0">' + (isMember ? '返现 ¥' + SCENE_CONFIG.cashback : '开通再省¥' + SCENE_CONFIG.cashback) + '</span>' +
+            '<span class="type-standard-11 text-brand shrink-0">' + (isMember ? '返现 ¥' : '开通再省¥') + getBenefit().cashback + '</span>' +
           '</div>' +
         '</div>'
       );
@@ -207,6 +217,7 @@
     }
 
     function renderView(openSheetId) {
+      state.cart = DDMC.cart.sync(SCENE_CONFIG.recommendations, state.cart);
       document.getElementById('app-root').innerHTML =
         '<div class="ddmc-page-scroll bg-page">' +
           renderBlockPaymentResultHeader() +
@@ -230,5 +241,8 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'appendSheet' ? 'append-sheet' : '');
+      },
+      onShow() {
+        renderView();
       }
     });

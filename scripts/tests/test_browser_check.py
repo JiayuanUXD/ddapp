@@ -175,6 +175,78 @@ class TestBrowserCheck(unittest.TestCase):
                 self.assertEqual((data[:4], width, height), (b'\x89PNG', (390 * 2 + 72) * 2, (844 + 72) * 2))
 
 
+# 两个页面：清单页「去结算」跳到确认页，确认页「提交订单」出结果
+PAGES_APP = """
+    DDMC.definePage('goods', '清单页', () => {
+      let view = 'default';
+      window.handlePick = key => { view = key; render(); };
+      const render = () => { document.getElementById('app-root').innerHTML =
+        '<div data-ddmc-block="Goods" class="bg-card p-12">清单 ' + view + '</div>' +
+        '<button type="button" onclick="DDMC.toast(\\'收藏\\')">收藏</button>' +
+        '<div data-ddmc-block="SettleBar"><button type="button" class="ddmc-btn ddmc-btn--primary" onclick="/*PAY*/DDMC.go(\\'confirm\\')">去结算</button></div>' +
+        DDMC.tabBar({ activeKey: 'home', cartCount: 0 }); };
+      DDMC.setupPrototype({ states: { default: { label: '默认态' }, few: { label: '少量态' }, many: { label: '多件态' } },
+        onRender(name) { view = name; render(); } });
+    });
+    DDMC.definePage('confirm', '确认页', () => {
+      let view = 'default', done = false;
+      window.handleSubmit = () => { done = true; render(); };
+      const render = () => { document.getElementById('app-root').innerHTML = done
+        ? '<div data-ddmc-block="OrderSuccess" class="bg-card p-12">下单成功</div>'
+        : '<div data-ddmc-block="Confirm" class="bg-card p-12">确认 ' + view + '/*GOODS*/</div>' +
+          '<button type="button" class="ddmc-btn ddmc-btn--solid" onclick="handleSubmit()">提交订单</button>'; };
+      DDMC.setupPrototype({ states: { default: { label: '默认态' }, noted: { label: '有备注态' }, late: { label: '超时态' } },
+        onRender(name) { view = name; done = false; /*RENDER*/ render(); } });
+    });
+  """
+
+
+@unittest.skipUnless(bc.find_chrome(), '未找到 Chrome / Chromium，可用 DDAPP_CHROME 指定')
+class TestMultiPageCheck(unittest.TestCase):
+    """多页原型：每个页面都要打开、点过、截到图，报错要说清是哪一页。"""
+
+    def check(self, shots=None, flow=None, **patches):
+        app = PAGES_APP
+        for slot, code in patches.items():
+            app = app.replace(f'/*{slot}*/', code)
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / 'pair-prototype.html'
+            page.write_text(np.assemble('两页', app, {}), encoding='utf-8')
+            return bc.check(page, flow=flow, shots_dir=shots)
+
+    def assert_error(self, report, *parts):
+        self.assertTrue(any(all(p in e for p in parts) for e in report.errors), f'期望 {parts}，实际 {report.errors}')
+
+    def test_every_page_is_opened_and_the_main_flow_crosses_pages(self):
+        report = self.check()
+        self.assertEqual((report.errors, report.warnings), ([], []))
+        summary = '\n'.join(report.notes)
+        self.assertIn('2 个页面共 6 个状态', summary)
+        self.assertIn('去结算 → 提交订单', summary)
+
+    def test_problems_on_the_second_page_are_found_and_name_the_page(self):
+        report = self.check(GOODS='<div id="wide" style="width:460px">超宽</div>')
+        self.assert_error(report, '[溢出]', '确认页', '默认态', '#wide')
+        self.assertFalse(any('清单页' in e for e in report.errors), report.errors)
+        self.assert_error(self.check(RENDER="if (name === 'late') null.boom;"), '[脚本]', '确认页', '超时态', 'boom')
+        self.assert_error(self.check(RENDER="view = 'x';"), '[状态]', '确认页', '有备注态', '一样')
+
+    def test_controls_on_the_second_page_are_clicked(self):
+        report = self.check(GOODS='<button type="button" onclick="missing.value = 1">换一批</button>')
+        self.assert_error(report, '[脚本]', '确认页', '换一批', 'missing')
+
+    def test_flow_that_never_leaves_the_first_page_fails(self):
+        self.assert_error(self.check(PAY='DDMC.toast(1);return;'), '[主流程]', '去结算', '只弹')
+
+    def test_screenshots_cover_every_page(self):
+        with tempfile.TemporaryDirectory() as out:
+            names = [Path(p).name for p in self.check(shots=out).shots]
+            sizes = {Path(p).read_bytes() for p in Path(out).glob('*.png')}
+        self.assertEqual(names, ['pair-goods-1-default.png', 'pair-goods-2-few.png', 'pair-goods-3-many.png',
+                                 'pair-confirm-1-default.png', 'pair-confirm-2-noted.png', 'pair-confirm-3-late.png'])
+        self.assertEqual(len(sizes), 6, '每张截图都应该是不同的画面')
+
+
 class TestBrowserCheckCli(unittest.TestCase):
     def run_cli(self, *args, **env):
         return subprocess.run([sys.executable, str(SCRIPTS_DIR / 'validate_prototype.py'), *args],

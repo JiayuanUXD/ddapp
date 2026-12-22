@@ -7,6 +7,7 @@
     // 【第 1 段：场景数据与文案配置区】
     const SCENE_CONFIG = {
       title: '商品评价',
+      product: { title: '丹东红颜奶油草莓 约300g/盒', price: '20.9', originalPrice: '26.8', image: DDMC.media('strawberry', { glyph: '🍓', tone: 'rose' }) },
       goodRate: '99.2%',
       filters: [
         { id: 'all', label: '综合', count: '5280' },
@@ -118,6 +119,7 @@
 
     window.handleReviewAddCart = function () {
       state.cartCount += 1;
+      DDMC.cart.add(SCENE_CONFIG.product);
       renderView();
       DDMC.toast('已加入购物车');
     };
@@ -169,7 +171,7 @@
           DDMC.navBar({
             appearance: 'standard',
             title: SCENE_CONFIG.title + '（好评率 ' + SCENE_CONFIG.goodRate + '）',
-            onBackAttr: 'onclick="DDMC.toast(\'返回商品详情\')"',
+            onBackAttr: 'onclick="DDMC.back(\'product-detail\', \'返回商品详情\')"',
             rightText: '写评价',
             onRightTextAttr: 'onclick="DDMC.openSheet(\'write-review-sheet\')"'
           }) +
@@ -241,14 +243,14 @@
       return (
         '<div data-ddmc-block="BottomActionBar" class="shrink-0 bg-card border-t px-12 py-6 flex items-center gap-16">' +
           '<div class="flex items-center gap-16 shrink-0">' +
-            '<button type="button" onclick="DDMC.toast(\'前往购物车（' + state.cartCount + '件）\')" class="relative flex flex-col items-center hit-area-min" aria-label="购物车">' +
+            '<button type="button" onclick="DDMC.go(\'cart\', \'前往购物车（' + state.cartCount + '件）\')" class="relative flex flex-col items-center hit-area-min" aria-label="购物车">' +
               DDMC.icon('Cart', 24, 'icon-primary') +
-              (state.cartCount > 0 ? '<span class="ddmc-badge absolute" style="top:-4px;right:-6px;">' + state.cartCount + '</span>' : '') +
+              (DDMC.cart.count(state.cartCount) > 0 ? '<span class="ddmc-badge absolute" style="top:-4px;right:-6px;">' + DDMC.cart.count(state.cartCount) + '</span>' : '') +
             '</button>' +
             '<button type="button" onclick="handleReviewFavorite()" class="relative flex flex-col items-center hit-area-min" aria-label="收藏">' +
               DDMC.icon('Star', 24, state.favorited ? 'text-price' : 'icon-primary') +
             '</button>' +
-            '<button type="button" onclick="DDMC.toast(\'联系客服咨询商品\')" class="relative flex flex-col items-center hit-area-min" aria-label="客服">' +
+            '<button type="button" onclick="DDMC.go(\'customer-service\', \'联系客服咨询商品\')" class="relative flex flex-col items-center hit-area-min" aria-label="客服">' +
               DDMC.icon('Headphones', 24, 'icon-primary') +
             '</button>' +
           '</div>' +
@@ -296,5 +298,8 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'writeSheet' ? 'write-review-sheet' : '');
+      },
+      onShow() {
+        renderView();
       }
     });
