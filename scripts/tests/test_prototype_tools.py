@@ -154,6 +154,108 @@ class TestValidator(unittest.TestCase):
             self.assertEqual(fail.returncode, 1)
 
 
+class TestValidatorCatchesBadSnippets(unittest.TestCase):
+    """AI 生成页面时真实会写出来的问题写法，静态校验必须拦下；右侧是同类但合规的写法，不能误报。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.demo = DEMO.read_text(encoding='utf-8')
+
+    def errors(self, snippet):
+        return vp.validate_content(inject(self.demo, snippet), 'x.html').errors
+
+    def assert_flagged(self, tag, snippet):
+        errors = self.errors(snippet)
+        self.assertTrue(any(tag in e for e in errors), f'漏检 {snippet!r}：{errors}')
+
+    def test_bad_snippets_are_flagged(self):
+        cases = {
+            '[颜色]': [
+                """const x='<div style="background:white;color:black">x</div>';""",
+                """const x='<div style="border:1px solid Tomato">x</div>';""",
+                """document.body.style.color="#ff0000";""",
+                """document.body.style.background='white';""",
+                """const c="#ff0000"; const x='<div style="background:'+c+'">x</div>';""",
+                """const x={bg:'rgba(255, 233, 233, .5)'};""",
+                """const x=`<div style="background:${'#fff'}">x</div>`;""",
+                """const x='linear-gradient(90deg, #fff, #000)';""",
+            ],
+            '[间距]': [
+                """const x='<div style="padding:1.3rem">x</div>';""",
+                """document.body.style.paddingTop="15px";""",
+                """document.body.style.setProperty('margin-left', '7px');""",
+                """document.body.style.cssText='gap:15px';""",
+            ],
+            '[圆角]': ["""document.body.style.borderRadius='10px';"""],
+            '[字号]': [
+                """const x='<div style="font:13px/17px Arial">x</div>';""",
+                """const x='<div style="font-weight:900">x</div>';""",
+                """document.body.style.fontSize='13px';""",
+            ],
+            '[类名]': [
+                """const x='<div class="text-muted">x</div>';""",
+                """const x='<div class="flex left-7 justify-evenly">x</div>';""",
+                """const x='<div class="flex '+(on?'bg-red-500':'bg-card')+' p-12">x</div>';""",
+                """const x=`<div class="flex ${on ? 'shadow-lg' : ''}">x</div>`;""",
+                """const x='<div class="flex w-1/2">x</div>';""",
+                """const x='<div class="w-[120px] flex">x</div>';""",
+                """const x='<div class="hover:bg-card flex">x</div>';""",
+            ],
+            '[接口]': ["""const x=DDMC.productGrid({});"""],
+            '[素材]': ["""const x=DDMC.media("not-exist-key");"""],
+            '[事件]': [
+                """const x='<button onclick="noSuchFn()">x</button>';""",
+                """const x='<input oninput="state.q=this.value;reRender(1)">';""",
+            ],
+            '[远程]': [
+                """new Image().src="https://a.com/x.png";""",
+                """const x='<img alt="" src="//a.com/x.png">';""",
+                """const img='https://a.com/x.png';""",
+                """const x='<img alt="" srcset="https://a.com/x.png 2x">';""",
+            ],
+            '[价格]': ["""const x='<span class="text-price">¥19.90</span>';"""],
+        }
+        for tag, snippets in cases.items():
+            for snippet in snippets:
+                with self.subTest(tag=tag, snippet=snippet):
+                    self.assert_flagged(tag, snippet)
+
+    def test_compliant_snippets_are_not_flagged(self):
+        for snippet in [
+            # 说明文字、单号里的 # 与颜色词不是颜色
+            """const x='<span>订单 #83838494 · 红 red 富士</span>';""",
+            """// 旧写法 background:#fff 已废弃，参考 https://example.com/spec""",
+            """const x='<div style="color:var(--color-brand-default);background:transparent;border:none">x</div>';""",
+            """const x='<div style="font:var(--text-standard-12);padding:0 12px;margin:0 auto">x</div>';""",
+            # 内联 SVG 占位图允许固定色
+            """const x="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg"><rect fill="#FFE9E9"/></svg>');""",
+            """const x='<svg viewBox="0 0 8 8"><path stroke="#FF5A5A"/></svg>';""",
+            # 拼接出来的类名片段、业务自定义类和脚本钩子类
+            """const x='<div class="gap-'+n+' flex">x</div>';""",
+            """const x='<style>.my-ring{width:9px}</style><div class="my-ring">x</div>';""",
+            """const x='<div class="js-lane">x</div>'; document.querySelector('.js-lane');""",
+            """const x='<div class="'+(tab === 'all' ? 'text-primary' : 'text-tertiary')+'">x</div>';""",
+            """function okFn(){} window.okFn2=okFn; const x='<button onclick="event.stopPropagation();okFn();okFn2(1)">x</button>';""",
+            """const x='<button onclick="if(confirm(1)){DDMC.toast(1)}">x</button>';""",
+            """const x='<button onclick="document.querySelector(`input`).focus()">x</button>';""",
+            """const x='<img alt="" src="'+DDMC.media('shrimp')+'">';""",
+        ]:
+            with self.subTest(snippet=snippet):
+                self.assertEqual(self.errors(snippet), [])
+
+    @unittest.skipUnless(shutil.which('node'), '需要 node 才能静态检查语法')
+    def test_syntax_error_reports_line_in_the_html_file(self):
+        content = inject(self.demo, 'function ( {')
+        errors = vp.validate_content(content, 'x.html').errors
+        line = content[:content.index('function ( {')].count('\n') + 1
+        self.assertTrue(any('[语法]' in e and f'第 {line} 行' in e for e in errors), errors)
+
+    def test_missing_alt_only_warns(self):
+        result = vp.validate_content(inject(self.demo, """const x='<img src="data:,">';"""), 'x.html')
+        self.assertEqual(result.errors, [])
+        self.assertTrue(any('alt' in w for w in result.warnings))
+
+
 class TestScaffoldAndScenes(unittest.TestCase):
     def test_creates_file_with_title_and_shell(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -226,6 +328,46 @@ class TestScaffoldAndScenes(unittest.TestCase):
         self.assertIn('--search-content-ranking-background:', css)
         self.assertIn('--supermarket-header-chip-active-bg:', css)
         self.assertEqual(np._build_extra_tokens_css('const s = "color:var(--color-brand-default)";'), '')
+
+    def test_refresh_tokens_injects_variables_added_after_scaffold(self):
+        extra = json.loads(np.EXTRA_TOKENS_PATH.read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = np.scaffold('tokens-late', '后补变量', tmp, scene='category', offline=True)
+            before = path.read_text(encoding='utf-8')
+            used = set(np.VAR_REF_RE.findall(vp.APP_SCRIPT_RE.search(before)[1]))
+            late = next(k for k in extra['light'] if k in extra['dark'] and k not in used and k not in before)
+            path.write_text(inject(before, f'const _late = \'<div style="color:var({late})">x</div>\';'), encoding='utf-8')
+
+            errors = vp.validate_file(path).errors
+            self.assertTrue(any(late in e and '--refresh-tokens' in e for e in errors), errors)
+            self.assertGreaterEqual(np.refresh_tokens(path), 1)
+            self.assertEqual(vp.validate_file(path).errors, [])
+            after = path.read_text(encoding='utf-8')
+            self.assertEqual(after.count(f'  {late}: '), 2, '浅色和深色各注入一次')
+            np.refresh_tokens(path)
+            self.assertEqual(path.read_text(encoding='utf-8'), after, '重复运行不能越加越多')
+
+    def test_refresh_tokens_upgrades_files_generated_by_older_versions(self):
+        """旧版本生成的文件没有留下注入位置，仍要能补。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = np.scaffold('tokens-old', '旧文件', tmp, scene='blank', offline=True)
+            old = path.read_text(encoding='utf-8').replace('/* DDMC_EXTRA_TOKENS_SLOT */', ':root {\n  --ad-slot-height: 1px;\n}')
+            path.write_text(inject(old, 'const _late = "height:var(--ad-slot-height)";'), encoding='utf-8')
+            np.refresh_tokens(path)
+            css = path.read_text(encoding='utf-8').split('</style>')[0]
+            values = re.findall(r'--ad-slot-height: ([^;]+);', css)
+            self.assertEqual(len(values), 2)
+            self.assertNotEqual(values[-1], '1px', '后写的正式值要生效')
+
+    def test_refresh_tokens_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = np.scaffold('tokens-cli', '命令行', tmp, scene='blank', offline=True)
+            path.write_text(inject(path.read_text(encoding='utf-8'), 'const _late = "height:var(--ad-slot-height)";'), encoding='utf-8')
+            res = subprocess.run([sys.executable, str(SCRIPTS_DIR / 'new_prototype.py'), '--refresh-tokens', str(path)],
+                                 capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn('已补注入 1 个', res.stdout)
+            self.assertIn('--ad-slot-height:', path.read_text(encoding='utf-8'))
 
     def test_scene_injects_only_referenced_webp_media(self):
         with tempfile.TemporaryDirectory() as tmp:

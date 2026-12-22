@@ -8,6 +8,7 @@
   python3 scripts/new_prototype.py --list-scenes
   python3 scripts/new_prototype.py <页面英文名> [--scene <场景ID>] [--title "<页面中文名>"] [--out-dir <目录>]
   python3 scripts/new_prototype.py --refresh-media <原型.html> [--offline-media]
+  python3 scripts/new_prototype.py --refresh-tokens <原型.html>
 
 示例：
   python3 scripts/new_prototype.py watermelon-fest --scene promo-venue --title "夏季西瓜节会场"
@@ -34,6 +35,9 @@ MEDIA_REF_RE = re.compile(r"""DDMC\.media\(\s*(['"])([^'"]+)\1""")
 MEDIA_SLOT_RE = re.compile(r'^[ \t]*window\.DDMC_MEDIA[ \t]*=[ \t]*(\{[^\r\n]*\})[ \t]*;[ \t]*(?=\r?$)', re.M)
 APP_SCRIPT_RE = re.compile(r'<script id="prototype-app-script">(.*?)</script>', re.S)
 VAR_REF_RE = re.compile(r'var\(\s*(--[a-zA-Z0-9-]+)')
+VAR_DEF_RE = re.compile(r'(--[a-zA-Z0-9-]+)\s*:')
+TOKENS_START, TOKENS_END = '/* DDMC_EXTRA_TOKENS_SLOT */', '/* DDMC_EXTRA_TOKENS_END */'
+TOKENS_SLOT_RE = re.compile(re.escape(TOKENS_START) + r'(?:.*?' + re.escape(TOKENS_END) + ')?', re.S)
 
 STARTER = """    DDMC.setupPrototype({
       states: {
@@ -78,11 +82,41 @@ def refresh_media(path, *, offline=False):
     bundle = _build_media_bundle(scripts[0][1], offline=offline, previous=previous)
     start, end = slot.span(1)
     updated = f'{content[:start]}{_media_json(bundle)}{content[end:]}'
-    if updated != content:
-        if path.read_bytes() != content.encode('utf-8'):
-            raise ValueError('取图期间文件已被修改，请重新刷新图片')
-        write_atomically(path, updated.encode('utf-8'), mode=stat.S_IMODE(path.stat().st_mode))
+    _save_if_changed(path, content, updated)
     return len(bundle)
+
+
+def _save_if_changed(path, content, updated):
+    if updated == content:
+        return
+    if path.read_bytes() != content.encode('utf-8'):
+        raise ValueError('处理期间文件已被修改，请重新运行')
+    write_atomically(path, updated.encode('utf-8'), mode=stat.S_IMODE(path.stat().st_mode))
+
+
+def refresh_tokens(path):
+    """按业务脚本当前的引用补注入长尾变量，返回新补的变量个数。"""
+    path = Path(path)
+    content = path.read_bytes().decode('utf-8')
+    scripts = list(APP_SCRIPT_RE.finditer(content))
+    if len(scripts) != 1:
+        raise ValueError('原型需要一个业务脚本槽')
+    head = content[:scripts[0].start()]
+    block = _tokens_block(_build_extra_tokens_css(scripts[0][1]))
+    slot = TOKENS_SLOT_RE.search(head)
+    if slot:
+        start, end = slot.span()
+    else:  # 旧版本生成的文件没有保留注入位置：追加到底座样式末尾
+        start = end = head.find('</style>')
+        if start < 0:
+            raise ValueError('没有找到底座样式，无法补注入变量')
+    updated = content[:start] + block + content[end:]
+    _save_if_changed(path, content, updated)
+    return len(set(VAR_DEF_RE.findall(block)) - set(VAR_DEF_RE.findall(head)))
+
+
+def _tokens_block(css):
+    return f'{TOKENS_START}\n{css}\n{TOKENS_END}' if css else TOKENS_START
 
 
 def _build_extra_tokens_css(script_body):
@@ -142,7 +176,7 @@ def scaffold(name, title=None, out_dir='.', scene='blank', *, offline=False):
     content = re.sub(r'<title>.*?</title>', lambda _: f'<title>{escape(resolved_title)}</title>', shell, count=1, flags=re.S)
     extra_css = _build_extra_tokens_css(script_body)
     if extra_css:
-        content = content.replace('/* DDMC_EXTRA_TOKENS_SLOT */', extra_css, 1)
+        content = content.replace(TOKENS_START, _tokens_block(extra_css), 1)
     media_bundle = _build_media_bundle(script_body, offline=offline)
     if media_bundle:
         content = content.replace('window.DDMC_MEDIA = {};', f'window.DDMC_MEDIA = {_media_json(media_bundle)};', 1)
@@ -197,6 +231,7 @@ def main():
     parser.add_argument('--out-dir', default='.', help='输出目录，默认当前目录')
     parser.add_argument('--list-scenes', action='store_true', help='列出所有可用的黄金场景母版')
     parser.add_argument('--refresh-media', type=Path, metavar='原型.html', help='按当前引用更新已生成原型的图片槽')
+    parser.add_argument('--refresh-tokens', type=Path, metavar='原型.html', help='为已生成的原型补注入新引用的长尾 CSS 变量')
     parser.add_argument('--offline-media', action='store_true', help='只使用本地素材和缓存')
     parser.add_argument('--no-update-check', action='store_true', help='本次跳过静默版本更新检查')
     args = parser.parse_args()
@@ -207,22 +242,26 @@ def main():
             _maybe_print_update_notice()
         return
 
-    if not args.name and not args.refresh_media:
+    refreshing = args.refresh_media or args.refresh_tokens
+    if not args.name and not refreshing:
         parser.error('请提供页面英文名，或使用 --list-scenes 查看可用场景')
-    if args.name and args.refresh_media:
-        parser.error('刷新图片时只需指定 --refresh-media，不需要页面英文名')
+    if args.name and refreshing:
+        parser.error('刷新已生成的原型时只需指定文件，不需要页面英文名')
 
     try:
+        if args.refresh_tokens:
+            added = refresh_tokens(args.refresh_tokens)
+            print(f'✓ 已补注入 {added} 个长尾变量：{args.refresh_tokens}')
         if args.refresh_media:
             count = refresh_media(args.refresh_media, offline=args.offline_media)
-        else:
+            print(f'✓ 已刷新 {args.refresh_media}（内联 {count} 项图库素材）')
+        if not refreshing:
             out = scaffold(args.name, args.title, args.out_dir, scene=args.scene, offline=args.offline_media)
     except (ValueError, OSError) as exc:
         print(f'错误：{exc}', file=sys.stderr)
         sys.exit(1)
 
-    if args.refresh_media:
-        print(f'✓ 已刷新 {args.refresh_media}（内联 {count} 项图库素材）')
+    if refreshing:
         return
 
     print(f'✓ 已生成 {out}（场景：{args.scene}）')
