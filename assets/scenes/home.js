@@ -259,7 +259,7 @@
             '<div class="ddmc-image-dim"></div>' +
             '<div class="relative flex flex-col gap-4 px-12">' +
               '<span class="type-header-16 text-inverse">一站购齐出游食材</span>' +
-              '<span class="type-header-10 px-6 py-2 rounded-full self-start text-center ddmc-vip-cta">春日踏青 满69减15 &gt;</span>' +
+              '<span class="type-header-10 px-6 py-2 rounded-full self-start ddmc-vip-cta">春日踏青 满69减15 &gt;</span>' +
             '</div>' +
           '</button>' +
         '</div>'

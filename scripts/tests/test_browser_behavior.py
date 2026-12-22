@@ -239,6 +239,49 @@ class TestSceneInteractions(unittest.TestCase):
             with self.subTest(scene=scene):
                 self.assertEqual(probe(scene, body), {'found': True, 'wrong': 0})
 
+    def test_selected_markers_and_badges_are_visible(self):
+        """选中下划线、竖条和角标靠 left-0 / right-0 等定位类撑开，缺了定义就会缩成 0 或跑到另一边。"""
+        size = """
+          const el = $('%s', root);
+          const r = el.getBoundingClientRect();
+          return { w: Math.round(r.width) > 0, h: Math.round(r.height) > 0 };
+        """
+        markers = {
+            'order-list': '.absolute.left-0.right-0',
+            'coupons': '.absolute.left-0.right-0',
+            'supermarket': '.absolute.left-0.right-0',
+            'category': '.absolute.left-0.top-9',
+        }
+        for scene, selector in markers.items():
+            with self.subTest(scene=scene):
+                self.assertEqual(probe(scene, size.replace('%s', selector)), {'w': True, 'h': True})
+        with self.subTest(scene='cart'):
+            gap = probe('cart', """
+              const el = $('.absolute.top-0.right-0', root);
+              return { right: Math.round(el.offsetParent.getBoundingClientRect().right - el.getBoundingClientRect().right) };
+            """)
+            self.assertEqual(gap, {'right': 0})
+
+    def test_every_class_used_by_scenes_is_defined_in_shell(self):
+        body = r"""
+          const defined = new Set();
+          const collect = rules => [...rules].forEach(rule => {
+            for (const m of (rule.selectorText || '').matchAll(/\.((?:[\w-]|\\.)+)/g)) defined.add(m[1].replace(/\\/g, ''));
+            if (rule.cssRules) collect(rule.cssRules);
+          });
+          [...document.styleSheets].forEach(sheet => collect(sheet.cssRules));
+          const missing = new Set();
+          for (const tab of $$('#viewer-state-tabs .ddmc-viewer-tab').map(b => b.dataset.stateKey)) {
+            await goState(tab);
+            $$('#app-viewport *').forEach(el => el.classList.forEach(name => { if (!defined.has(name)) missing.add(name); }));
+          }
+          return { sane: defined.has('flex') && defined.has('ddmc-btn'), missing: [...missing].sort() };
+        """
+        scenes = list(np.load_scenes())
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = dict(zip(scenes, pool.map(lambda sid: probe(sid, body), scenes)))
+        self.assertEqual({sid: r for sid, r in results.items() if r != {'sane': True, 'missing': []}}, {})
+
     def test_no_scene_overflows_the_390_viewport(self):
         body = """
           const bad = [];

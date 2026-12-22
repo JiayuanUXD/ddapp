@@ -27,7 +27,7 @@ metadata:
 - `references/01-design-tokens.md`：语义颜色、字号排版类、间距白名单（`0/1/2/3/4/6/8/9/12/16/18/24/32px`）、圆角阶梯（`3/6/8/12/18/full`）与暗黑模式 5 条铁律。
 - `references/02-ui-and-biz-specs.md`：`window.DDMC` 内置 API 速查（含 `productImage` / `sceneBanner` / `stepper` / `tabBar`），以及按钮、搜索栏、价格、加购车按钮、商品卡、优惠券、吸底栏、半屏浮层的标准 HTML 代码片段。
 - `references/03-block-and-page-patterns.md`：三大页面骨架（一级页 / 二级页 / 半屏浮层）与高频业务场景的楼层搭配蓝图、新楼层创作规范。
-- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2284 行之后的业务脚本段**（切勿从第 1 行读取前 2283 行重复底座）。
+- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2299 行之后的业务脚本段**（切勿从第 1 行读取前 2298 行重复底座）。
 - `scripts/new_prototype.py`：**脚手架**。支持 `--list-scenes` 查看全部黄金场景，一条命令从底座 + 场景设计稿拼装新原型（第 3 步用），并会静默检查 `ddapp` 是否有新版本。
 - `scripts/validate_prototype.py`：**交付校验器**。机器裁决零硬编码颜色/间距/圆角/字号、CSS 变量真伪、图标名真伪、零远程资源、状态数 ≥ 3、楼层标记、母版完整性（第 4 步用）。
 - `scripts/update_skill.py`：**版本检查与一键升级器**。支持 `--check` 手动检查更新，直接运行即可从上游仓库一键原地升级当前已安装的 `ddapp`。

@@ -551,6 +551,7 @@
     .border { border-width: 0.5px; border-style: solid; border-color: var(--color-border-default); }
     .border-t { border-top: 0.5px solid var(--color-border-divider); }
     .border-b { border-bottom: 0.5px solid var(--color-border-divider); }
+    .border-l { border-left: 0.5px solid var(--color-border-divider); }
     .border-default { border-color: var(--color-border-default); }
     .border-divider { border-color: var(--color-border-divider); }
     .border-subtle { border-color: var(--color-border-subtle); }
@@ -618,6 +619,7 @@
     .shadow-level-2 { box-shadow: var(--shadow-level-2); }
     .shadow-level-3 { box-shadow: var(--shadow-level-3); }
     .z-sticky { z-index: var(--z-sticky); }
+    .z-dropdown { z-index: var(--z-dropdown); }
     .z-overlay { z-index: var(--z-overlay); }
     .z-sheet { z-index: var(--z-sheet); }
     .z-dialog { z-index: var(--z-dialog); }
@@ -627,6 +629,7 @@
     /* 常用弹性与网格布局类 */
     .flex { display: flex; }
     .inline-flex { display: inline-flex; }
+    .inline-block { display: inline-block; }
     .grid { display: grid; }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -643,16 +646,26 @@
     .items-end { align-items: flex-end; }
     .items-baseline { align-items: baseline; }
     .items-stretch { align-items: stretch; }
+    .self-start { align-self: flex-start; }
+    .justify-start { justify-content: flex-start; }
     .justify-center { justify-content: center; }
     .justify-between { justify-content: space-between; }
+    .justify-around { justify-content: space-around; }
     .justify-end { justify-content: flex-end; }
     .relative { position: relative; }
     .absolute { position: absolute; }
     .inset-0 { inset: 0; }
     .inset-x-0 { left: 0; right: 0; }
     .top-0 { top: 0; }
+    .top-9 { top: var(--space-9); }
     .bottom-0 { bottom: 0; }
+    .bottom-9 { bottom: var(--space-9); }
+    .left-0 { left: 0; }
+    .left-12 { left: var(--space-12); }
+    .right-0 { right: 0; }
+    .right-12 { right: var(--space-12); }
     .w-full { width: 100%; }
+    .max-w-full { max-width: 100%; }
     .h-full { height: 100%; }
     .overflow-hidden { overflow: hidden; }
     .overflow-x-auto { overflow-x: auto; scrollbar-width: none; }
@@ -668,7 +681,9 @@
     .text-left { text-align: left; }
     .text-center { text-align: center; }
     .text-right { text-align: right; }
+    .line-through { text-decoration: line-through; }
     .object-cover { object-fit: cover; }
+    .object-contain { object-fit: contain; }
 
     /* 间距阶梯工具类（紧凑间隔 3/6/9/12px，容器留白 16/24/32px） */
     .gap-1 { gap: var(--space-1); }
