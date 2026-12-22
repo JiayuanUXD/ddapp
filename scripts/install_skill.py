@@ -56,7 +56,7 @@ TARGETS = {
 
 COPY_FILES = ['SKILL.md', 'skill.json', 'demo-fresh-fruit-prototype.html']
 COPY_DIRS = ['references', 'scripts']
-ASSET_ITEMS = ['prototype-shell.html', 'tokens-extra.json', 'scenes']
+ASSET_ITEMS = ['prototype-shell.html', 'tokens-extra.json', 'directions-starter.js', 'scenes']
 GALLERY_ASSET_ITEMS = ['media-catalog.json', 'media-fallback.json']
 
 

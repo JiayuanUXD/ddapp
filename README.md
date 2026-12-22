@@ -52,6 +52,10 @@ python3 scripts/install_skill.py --target claude,cursor --project-dir /path/to/y
 
 需求清晰时，AI 会先给出页面楼层、状态和关键交互，再生成原型。影响主流程的信息不明确时，AI 会先确认。
 
+22 个场景之外的新页面，AI 会先用低保真线框给出 2～3 个布局方向，等你选了再做高保真。不想选就说一句“直接做”，它会按推荐的方向做完。
+
+<img src="docs/readme/directions.png" alt="拼团买菜的布局方向稿：左侧并排对比三个方向，右侧依次是先挑团、先挑菜、先找邻居的线框" width="860">
+
 要演示一段完整路径时，说清楚从哪一页走到哪一页即可：
 
 > 做一个从首页加购、到购物车结算、支付、看订单的完整流程，底部导航也要能点。
@@ -122,9 +126,10 @@ python3 <已安装技能目录>/scripts/update_skill.py
 | `references/01-design-tokens.md` | 颜色、字号、间距、圆角、暗黑模式规则 |
 | `references/02-ui-and-biz-specs.md` | `window.DDMC` API 速查 + 按钮/商品卡/步进器/优惠券/吸底栏/半屏层的标准写法 |
 | `references/03-block-and-page-patterns.md` | 三类页面骨架 + 高频场景的楼层配方与 `--scene` 映射 |
+| `references/04-directions-and-review.md` | 新页面的布局方向稿怎么出 + 完成后对着截图自评的 9 项清单 |
 | `scripts/install_skill.py` | 跨平台一键安装器：支持 19 个 AI 工具、逗号多选与版本元数据写入 |
 | `scripts/update_skill.py` | 版本检查与一键升级器：24h 节流静默检查 + 一键原地升级 |
-| `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes`、`--scene <id>` 与 `--pages <id,id,…>`，一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
+| `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes`、`--scene <id>`、`--pages <id,id,…>` 与 `--directions`（新页面的布局方向稿），一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
 | `scripts/validate_prototype.py` | 交付校验器：先查代码（零硬编码样式、变量/图标/类名/接口真伪、零外链、状态数），本机有 Chrome / Edge 时再打开页面查脚本报错、390px 溢出、主流程和点了没反应的控件，可输出深浅色截图 |
 | `scripts/browser_check.py` / `scripts/browser_probe.js` | 校验器打开浏览器时用的部分 |
 | `scripts/sync_docs.py` | 维护用：把版本号、场景清单、状态表、图标数和示例页底座从唯一来源同步到各处 |
@@ -151,6 +156,7 @@ python3 <已安装技能目录>/scripts/update_skill.py
 ```bash
 python3 scripts/new_prototype.py --list-scenes                                                  # 查看全部黄金场景母版
 python3 scripts/new_prototype.py watermelon-fest --scene promo-venue --title "夏季西瓜节会场"    # 克隆会场场景母版
+python3 scripts/new_prototype.py pin-tuan --directions --title "拼团买菜"                        # 新页面先出布局方向稿
 python3 scripts/validate_prototype.py demo-fresh-fruit-prototype.html                           # 校验原型（demo 应通过）
 python3 scripts/validate_prototype.py demo-fresh-fruit-prototype.html --shots /tmp/shots        # 同时为每个状态存一张深浅色截图
 python3 scripts/install_skill.py --list-targets                                                 # 查看全部 19 个可安装平台

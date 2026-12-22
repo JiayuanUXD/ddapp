@@ -8,6 +8,7 @@
   python3 scripts/new_prototype.py --list-scenes
   python3 scripts/new_prototype.py <页面英文名> [--scene <场景ID>] [--title "<页面中文名>"] [--out-dir <目录>]
   python3 scripts/new_prototype.py <流程英文名> --pages <场景ID,场景ID,自定义ID=页面中文名> [--title "<流程中文名>"]
+  python3 scripts/new_prototype.py <页面英文名> --directions [--title "<页面中文名>"]   # 新页面先出 2～3 个低保真布局方向
   python3 scripts/new_prototype.py --refresh-media <原型.html> [--offline-media]
   python3 scripts/new_prototype.py --refresh-tokens <原型.html>
 
@@ -32,6 +33,7 @@ SHELL_PATH = ASSETS_DIR / 'prototype-shell.html'
 SCENES_DIR = ASSETS_DIR / 'scenes'
 MANIFEST_PATH = SCENES_DIR / 'manifest.json'
 EXTRA_TOKENS_PATH = ASSETS_DIR / 'tokens-extra.json'
+DIRECTIONS_PATH = ASSETS_DIR / 'directions-starter.js'
 NAME_RE = re.compile(r'^[a-z][a-z0-9-]*$')
 MEDIA_REF_RE = re.compile(r"""DDMC\.media\(\s*(['"])([^'"]+)\1""")
 MEDIA_SLOT_RE = re.compile(r'^[ \t]*window\.DDMC_MEDIA[ \t]*=[ \t]*(\{[^\r\n]*\})[ \t]*;[ \t]*(?=\r?$)', re.M)
@@ -205,12 +207,31 @@ def _js_string(text):
     return "'" + text.replace('\\', '\\\\').replace("'", "\\'").replace('<', '\\u003c') + "'"
 
 
-def scaffold(name, title=None, out_dir='.', scene='blank', *, pages=None, offline=False):
+def _new_file(name, out_dir, suffix):
     if not NAME_RE.fullmatch(name or ''):
         raise ValueError(f'页面英文名不合法：{name!r}（要求小写字母开头，仅含小写字母/数字/连字符）')
-    out = Path(out_dir) / f'{name}-prototype.html'
+    out = Path(out_dir) / f'{name}-{suffix}.html'
     if out.exists():
         raise FileExistsError(f'已存在，拒绝覆盖：{out}')
+    return out
+
+
+def _write_new(out, content):
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open('x', encoding='utf-8') as target:
+        target.write(content)
+    return out
+
+
+def scaffold_directions(name, title=None, out_dir='.'):
+    """布局方向稿：低保真线框，动手做高保真之前给用户选。"""
+    out = _new_file(name, out_dir, 'directions')
+    script = DIRECTIONS_PATH.read_text(encoding='utf-8').rstrip() + '\n  '
+    return _write_new(out, assemble(f'{title or name} · 布局方向', script, {}))
+
+
+def scaffold(name, title=None, out_dir='.', scene='blank', *, pages=None, offline=False):
+    out = _new_file(name, out_dir, 'prototype')
 
     scenes = load_scenes()
     if pages:
@@ -223,11 +244,7 @@ def scaffold(name, title=None, out_dir='.', scene='blank', *, pages=None, offlin
         script_body = STARTER
         resolved_title = title or name
 
-    content = assemble(resolved_title, script_body, _build_media_bundle(script_body, offline=offline))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open('x', encoding='utf-8') as target:
-        target.write(content)
-    return out
+    return _write_new(out, assemble(resolved_title, script_body, _build_media_bundle(script_body, offline=offline)))
 
 
 def print_scenes():
@@ -265,6 +282,7 @@ def main():
     parser.add_argument('name', nargs='?', help='页面英文名（小写字母/数字/连字符）')
     parser.add_argument('--scene', '-s', default='blank', help='黄金场景母版 ID（默认 blank；用 --list-scenes 查看全部）')
     parser.add_argument('--pages', metavar='场景ID,场景ID,…', help='一个文件串联多个页面，第一个是首屏；自定义页面写成 英文名=页面中文名')
+    parser.add_argument('--directions', action='store_true', help='生成低保真布局方向稿 <英文名>-directions.html：新页面先出 2～3 个方向给用户选')
     parser.add_argument('--title', default=None, help='页面中文名（写入 <title>，省略时取场景默认标题）')
     parser.add_argument('--out-dir', default='.', help='输出目录，默认当前目录')
     parser.add_argument('--list-scenes', action='store_true', help='列出所有可用的黄金场景母版')
@@ -287,6 +305,8 @@ def main():
         parser.error('刷新已生成的原型时只需指定文件，不需要页面英文名')
     if args.pages and args.scene != 'blank':
         parser.error('--pages 与 --scene 只能用一个：多页时把场景 ID 都写进 --pages')
+    if args.directions and (args.pages or args.scene != 'blank'):
+        parser.error('--directions 单独使用：方向稿只有线框，选定方向后再用 --scene 或 --pages 生成原型')
     pages = [page.strip() for page in args.pages.split(',') if page.strip()] if args.pages else None
 
     try:
@@ -296,13 +316,21 @@ def main():
         if args.refresh_media:
             count = refresh_media(args.refresh_media, offline=args.offline_media)
             print(f'✓ 已刷新 {args.refresh_media}（内联 {count} 项图库素材）')
-        if not refreshing:
+        if args.directions:
+            out = scaffold_directions(args.name, args.title, args.out_dir)
+        elif not refreshing:
             out = scaffold(args.name, args.title, args.out_dir, scene=args.scene, pages=pages, offline=args.offline_media)
     except (ValueError, OSError) as exc:
         print(f'错误：{exc}', file=sys.stderr)
         sys.exit(1)
 
     if refreshing:
+        return
+    if args.directions:
+        print(f'✓ 已生成布局方向稿 {out}')
+        print('下一步：')
+        print('  1. 填好 PAGE_TASK 和 DIRECTIONS（2～3 个方向，第一个楼层互不相同），写法见 references/04-directions-and-review.md')
+        print(f'  2. 运行 python3 scripts/validate_prototype.py "{out}" --shots <截图目录>，看过截图再给用户选')
         return
 
     print(f'✓ 已生成 {out}（' + (f'页面：{" → ".join(pages)}' if pages else f'场景：{args.scene}') + '）')

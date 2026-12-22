@@ -380,6 +380,10 @@ def validate_content(content, label):
                 where = f'页面「{title}」' if title else '工具栏'
                 result.errors.append(f'[状态] {where}仅注册 {states} 个状态，要求 >= 3 个有业务意义的状态（states 对象）')
 
+        blanks = app.count('【待填】')
+        if blanks:
+            result.errors.append(f'[内容] 还有 {blanks} 处「【待填】」没有写')
+
         blocks = app.count('data-ddmc-block')
         if blocks < 1:
             result.errors.append('[楼层] 未找到 data-ddmc-block 标记，每个业务区块根节点必须标注')
