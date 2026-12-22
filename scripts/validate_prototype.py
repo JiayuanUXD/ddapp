@@ -3,21 +3,22 @@
 
 用法：
   python3 scripts/validate_prototype.py <原型.html> [更多原型.html ...]
+      [--shots <目录>]                      每个状态存一张截图，左浅右深
+      [--flow "去结算>提交订单"]             指定主流程依次点哪些按钮（默认自动识别）
+      [--static]                            只做静态检查，不打开浏览器
 
-检查项（对应 SKILL.md 第 4 步自查清单中可机器裁决的部分）：
+静态检查（只看代码）：
   1. 母版结构完整（DDMC 运行时 / NightDim / DdmcSans / 脚本槽 / 查看器工具栏）
-  2. 业务代码零硬编码颜色（style 属性与 <style> 块中的 hex/rgb/hsl；内联 SVG 占位图豁免）
-  3. 零远程资源（src/href/url()/fetch/import 中的 http(s)，断网可看）
-  4. 间距像素值在白名单 0/1/2/3/4/6/8/9/12/16/18/24/32 内
-  5. 圆角像素值在白名单 0/3/6/8/12/18/9999 内（百分比与 var() 不限）
-  6. 禁止在业务内联样式中手写 font-size / line-height（统一走 .type-* 工具类）
-  7. CSS 变量真伪校验：业务代码中引用的 var(--*) 必须真实存在于母版中
-  8. 图标真伪校验：DDMC.icon('name', size) 引用的图标必须真实存在于 window.DDMC_ICONS 中
-  9. 工具栏注册状态 >= 3 个
- 10. 至少 1 个 data-ddmc-block 楼层标记
- 11. 标题已改（未改仅警告）
+  2. 零硬编码颜色：样式、JS 数据、渐变里的 hex/rgb/hsl 与 white、red 等命名颜色（内联 SVG 占位图豁免）
+  3. 间距、圆角在白名单内且只用 px；不手写 font、字号、字重、行高（统一走 .type-* 工具类）
+  4. 引用的 CSS 变量、图标、类名、DDMC 接口、图库素材键都真实存在；内联事件调用的函数定义过
+  5. 零远程资源；不手写价格；脚本没有语法错误（需要 node，没有时由浏览器检查兜底）
+  6. 注册状态 >= 3 个；至少 1 个 data-ddmc-block 楼层标记；标题已改、图片有 alt（仅警告）
 
-退出码：0 全部通过；1 存在错误。
+浏览器检查（本机装有 Chrome / Edge 时自动进行，见 browser_check.py）：
+  脚本报错、390px 横向溢出、主流程能否走到结果、控件点了没反应、运行时才拼出来的颜色与类名。
+
+退出码：0 全部通过；1 存在错误。没有浏览器时会明确写出“未做浏览器校验”，不影响退出码。
 """
 
 import argparse
@@ -121,6 +122,7 @@ class Result:
         self.label = label
         self.errors = []
         self.warnings = []
+        self.notes = []
 
     @property
     def passed(self):
@@ -167,7 +169,7 @@ def _read_asset(name):
         return {}
 
 
-def _check_style_region(region):
+def check_style(region):
     """检查一段 CSS 声明文本，返回错误列表。"""
     errors = [f'[颜色] 硬编码颜色 {m.group()}：改用 .bg-card / .text-primary 等工具类或 var(--color-*)'
               for m in COLOR_RE.finditer(region)]
@@ -342,7 +344,7 @@ def validate_content(content, label):
         app = app_match.group(1)
         result.errors += _check_syntax(app, content.count('\n', 0, app_match.start(1)) + 1)
         for region in _style_regions(app):
-            result.errors += _check_style_region(region)
+            result.errors += check_style(region)
         result.errors += _check_js_colors(app)
         result.errors += _check_vars(app, content)
         result.errors += _check_icons(app, content)
@@ -407,17 +409,45 @@ def print_result(result):
         print(f'      └─ ... 另有 {len(result.errors) - MAX_ERRORS_SHOWN} 条错误')
     for warn in result.warnings:
         print(f'      [warn] {warn}')
+    for note in result.notes:
+        print(f'      · {note}')
+
+
+def add_browser_result(path, result, flow, shots_dir):
+    """在浏览器里再查一遍，并入静态结果；脚本不完整时没有必要打开。"""
+    import browser_check
+
+    if any(e.startswith(('[语法]', '[母版]')) for e in result.errors) or not Path(path).exists():
+        return
+    report = browser_check.check(path, flow=flow, shots_dir=shots_dir)
+    result.errors = list(dict.fromkeys(result.errors + report.errors))
+    result.warnings += report.warnings
+    result.notes += report.notes + [f'截图 {shot}' for shot in report.shots]
 
 
 def main():
     parser = argparse.ArgumentParser(description='叮咚单文件原型交付校验器')
     parser.add_argument('files', nargs='+', help='要校验的原型 HTML 文件')
+    parser.add_argument('--static', action='store_true', help='只做静态检查，不打开浏览器')
+    parser.add_argument('--shots', metavar='目录', help='把每个状态的浅色 / 深色截图存到这个目录')
+    parser.add_argument('--flow', metavar='"按钮>按钮"', help='主流程依次点击的按钮文字，用 > 分隔；不填则自动识别')
     args = parser.parse_args()
 
     results = [validate_file(f) for f in args.files]
+    skipped = '指定了 --static' if args.static else None
+    if not args.static:
+        import browser_check
+        skipped = browser_check.unavailable_reason()
+        if not skipped:
+            flow = [step.strip() for step in args.flow.split('>') if step.strip()] if args.flow else None
+            for path, result in zip(args.files, results):
+                add_browser_result(path, result, flow, args.shots)
+
     print('叮咚原型校验')
     for result in results:
         print_result(result)
+    if skipped:
+        print(f'  ! 未做浏览器校验（{skipped}）：脚本报错、溢出、主流程和深浅色请打开页面人工确认')
 
     passed = sum(1 for r in results if r.passed)
     errors = sum(len(r.errors) for r in results)

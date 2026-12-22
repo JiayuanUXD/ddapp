@@ -9,27 +9,18 @@
 
 import html
 import json
-import os
 import re
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import new_prototype as np
+from browser_check import find_chrome, run_chrome
 
-CHROME_CANDIDATES = [
-    'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome', 'msedge',
-    '/opt/pw-browsers/chromium',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-]
 PROBE_RE = re.compile(r'<pre id="ddapp-probe">(.*?)</pre>', re.S)
 
 # 注入到页面里的公共辅助函数，body 段由各用例提供，return 的对象会以 JSON 形式读回
@@ -58,15 +49,6 @@ PROBE_TEMPLATE = """<script>
 </body>"""
 
 
-def find_chrome():
-    override = os.environ.get('DDAPP_CHROME')
-    for candidate in ([override] if override else CHROME_CANDIDATES):
-        found = shutil.which(candidate)
-        if found:
-            return found
-    return None
-
-
 CHROME = find_chrome()
 
 
@@ -77,14 +59,10 @@ def probe(scene, body, window='1200,1000'):
         content = page.read_text(encoding='utf-8')
         head, sep, tail = content.rpartition('</body>')
         page.write_text(head + PROBE_TEMPLATE.replace('%s', body) + tail, encoding='utf-8')
-        cmd = [CHROME, '--headless', '--disable-gpu', f'--window-size={window}', '--virtual-time-budget=8000',
-               f'--user-data-dir={tmp}/profile', '--dump-dom', page.as_uri()]
-        if hasattr(os, 'geteuid') and os.geteuid() == 0:
-            cmd.insert(1, '--no-sandbox')
-        done = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', timeout=60)
-    match = PROBE_RE.search(done.stdout)
+        stdout, stderr = run_chrome([f'--window-size={window}', '--virtual-time-budget=8000', '--dump-dom'], page.as_uri(), 60)
+    match = PROBE_RE.search(stdout)
     if not match:
-        raise AssertionError(f'{scene}: 浏览器没有返回结果\n{done.stderr[-800:]}')
+        raise AssertionError(f'{scene}: 浏览器没有返回结果\n{stderr[-800:]}')
     result = json.loads(html.unescape(match[1]))
     if 'probeError' in result or 'pageErrors' in result:
         raise AssertionError(f'{scene}: {result}')
@@ -265,6 +243,35 @@ class TestSceneInteractions(unittest.TestCase):
         """)
         self.assertEqual(result, {'opened': ['estimate-sheet'], 'sheets': [], 'hasOrderNo': True, 'settleBar': False})
 
+    def test_gather_and_search_checkout_end_with_order_result(self):
+        """凑单页和搜索页的吸底主按钮也要走到订单结果，金额与提交前的合计一致。"""
+        body = """
+          byText('去购物车(').click();
+          await wait(80);
+          const pay = byText('提交订单');
+          const amount = pay.textContent.match(/¥([\\d.]+)/)[1];
+          pay.click();
+          await wait(80);
+          const done = $('[data-ddmc-block$="OrderSuccess"]', root);
+          return { sheets: openSheets(), sameAmount: done.textContent.replace(/\\s/g, '').includes(amount),
+                   hasOrderNo: /DD\\d+/.test(done.textContent), emptied: byText('去购物车(0)', root).disabled };
+        """
+        for scene in ('coupon-gather', 'search-result'):
+            with self.subTest(scene=scene):
+                self.assertEqual(probe(scene, body), {'sheets': [], 'sameAmount': True, 'hasOrderNo': True, 'emptied': True})
+
+    def test_search_bag_quantity_changes_total(self):
+        result = probe('search-result', """
+          byText('去购物车(').click();
+          await wait(80);
+          const total = () => byText('提交订单').textContent;
+          const before = total();
+          $('#bag-sheet button[aria-label="增加"]').click();
+          await wait(80);
+          return { before, after: total(), sheets: openSheets(), bar: !!byText('去购物车(2)', root) };
+        """)
+        self.assertEqual(result, {'before': '提交订单 · ¥15.9', 'after': '提交订单 · ¥31.8', 'sheets': ['bag-sheet'], 'bar': True})
+
     def test_cart_promotions_follow_the_quantity(self):
         result = probe('cart', """
           const read = () => ({
@@ -326,41 +333,6 @@ class TestSceneInteractions(unittest.TestCase):
               return { right: Math.round(el.offsetParent.getBoundingClientRect().right - el.getBoundingClientRect().right) };
             """)
             self.assertEqual(gap, {'right': 0})
-
-    def test_every_class_used_by_scenes_is_defined_in_shell(self):
-        body = r"""
-          const defined = new Set();
-          const collect = rules => [...rules].forEach(rule => {
-            for (const m of (rule.selectorText || '').matchAll(/\.((?:[\w-]|\\.)+)/g)) defined.add(m[1].replace(/\\/g, ''));
-            if (rule.cssRules) collect(rule.cssRules);
-          });
-          [...document.styleSheets].forEach(sheet => collect(sheet.cssRules));
-          const missing = new Set();
-          for (const tab of $$('#viewer-state-tabs .ddmc-viewer-tab').map(b => b.dataset.stateKey)) {
-            await goState(tab);
-            $$('#app-viewport *').forEach(el => el.classList.forEach(name => { if (!defined.has(name)) missing.add(name); }));
-          }
-          return { sane: defined.has('flex') && defined.has('ddmc-btn'), missing: [...missing].sort() };
-        """
-        scenes = list(np.load_scenes())
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            results = dict(zip(scenes, pool.map(lambda sid: probe(sid, body), scenes)))
-        self.assertEqual({sid: r for sid, r in results.items() if r != {'sane': True, 'missing': []}}, {})
-
-    def test_no_scene_overflows_the_390_viewport(self):
-        body = """
-          const bad = [];
-          for (const tab of $$('#viewer-state-tabs .ddmc-viewer-tab').map(b => b.dataset.stateKey)) {
-            await goState(tab);
-            if (root.scrollWidth > root.clientWidth) bad.push(tab + ':' + root.scrollWidth);
-            $$('.ddmc-page-scroll', root).forEach(el => { if (el.scrollWidth > el.clientWidth) bad.push(tab + ':scroll'); });
-          }
-          return { width: root.clientWidth, bad };
-        """
-        scenes = list(np.load_scenes())
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            results = dict(zip(scenes, pool.map(lambda sid: probe(sid, body), scenes)))
-        self.assertEqual({sid: r for sid, r in results.items() if r != {'width': 390, 'bad': []}}, {})
 
 
 if __name__ == '__main__':

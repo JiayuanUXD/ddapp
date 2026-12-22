@@ -89,6 +89,20 @@
       DDMC.toast('已加入凑单购物车');
     };
 
+    window.handleSubmitGatherOrder = function () {
+      const summary = getSummary();
+      if (summary.count === 0) return;
+      state.paidOrder = { no: 'DD' + Date.now().toString().slice(-10), amount: summary.finalPay, count: summary.count };
+      state.cart = {};
+      DDMC.closeSheet();
+      renderView();
+    };
+
+    window.handleFinishGatherOrder = function () {
+      state.paidOrder = null;
+      renderView();
+    };
+
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
     function renderBlockPromoGatherHeader(summary) {
       const cp = SCENE_CONFIG.coupon;
@@ -136,6 +150,21 @@
       );
     }
 
+    function renderBlockGatherOrderSuccess() {
+      if (!state.paidOrder) return '';
+      return (
+        '<div data-ddmc-block="GatherOrderSuccess" class="px-9 pt-9">' +
+          '<div class="bg-card rounded-card p-16 flex flex-col items-center gap-9 text-center">' +
+            DDMC.icon('circle-Check', 32, 'icon-brand') +
+            '<span class="type-header-16 text-primary">下单成功，预计 29 分钟送达</span>' +
+            '<div class="flex items-baseline gap-4"><span class="type-standard-12 text-secondary">共 ' + state.paidOrder.count + ' 件，实付</span>' + DDMC.price(state.paidOrder.amount, { size: 'card' }) + '</div>' +
+            '<span class="type-standard-11 text-tertiary">订单号 ' + state.paidOrder.no + '</span>' +
+            '<button type="button" onclick="handleFinishGatherOrder()" class="ddmc-btn ddmc-btn--secondary ddmc-btn--large">继续凑单</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
     function renderBlockProductWaterfall() {
       const items = getSortedProducts();
       return (
@@ -161,7 +190,7 @@
               (summary.met ? '已满39元，优惠券已立减 ¥' + summary.discount : '再凑 ¥' + summary.gap + ' 可立减 ¥' + SCENE_CONFIG.coupon.amount) +
             '</span>' +
           '</div>' +
-          '<button type="button" onclick="DDMC.openSheet(\'confirm-gather-sheet\')" class="ddmc-btn ' + (summary.met ? 'ddmc-btn--primary' : 'ddmc-btn--danger') + ' ddmc-btn--xlarge">' +
+          '<button type="button" onclick="DDMC.openSheet(\'confirm-gather-sheet\')" ' + (summary.count === 0 ? 'disabled' : '') + ' class="ddmc-btn ' + (summary.met ? 'ddmc-btn--primary' : 'ddmc-btn--danger') + ' ddmc-btn--xlarge">' +
             '去购物车(' + summary.count + ')' +
           '</button>' +
         '</div>'
@@ -195,7 +224,7 @@
               '<div class="flex items-center justify-between type-standard-14 text-secondary"><span>商品原总价（' + summary.count + '件）</span><span>¥' + summary.rawTotal + '</span></div>' +
               '<div class="flex items-center justify-between type-standard-14 text-price"><span>本单优惠立减</span><span>-¥' + summary.discount + '</span></div>' +
               '<div class="flex items-center justify-between pt-8 border-t"><span class="type-header-14 text-primary">预估到手</span>' + DDMC.price(summary.finalPay, { size: 'card' }) + '</div>' +
-              '<button type="button" onclick="DDMC.closeSheet();DDMC.toast(\'已带入优惠前往结算页\')" class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge ddmc-btn--full mt-6">确认去结算</button>' +
+              '<button type="button" onclick="handleSubmitGatherOrder()" class="ddmc-btn ddmc-btn--solid ddmc-btn--xxlarge ddmc-btn--full mt-6">提交订单 · ¥' + summary.finalPay + '</button>' +
             '</div>' +
             DDMC.homeIndicator('bg-card') +
           '</div>' +
@@ -207,6 +236,7 @@
       document.getElementById('app-root').innerHTML =
         renderBlockPromoGatherHeader(summary) +
         '<div data-scroll-key="' + state.mode + '-' + state.sortBy + '" class="ddmc-page-scroll bg-page">' +
+          renderBlockGatherOrderSuccess() +
           renderBlockProductWaterfall() +
         '</div>' +
         renderBlockPromoGatherFooter(summary) +
