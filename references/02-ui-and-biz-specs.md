@@ -16,7 +16,7 @@
 | `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。手机上打开时，它和 `statusBar` 会自动缩成真机的安全区高度；页面高度别写死 844px，用 `h-full` 和 `flex-1` 撑开。 |
 | `DDMC.price(value, opts)` | 渲染叮咚专属拆分价格（`DdmcSans` 字体）。`opts`: `{ size: 'detail' \| 'card' \| 'compact' \| 'cart', tone: 'default' \| 'member', unit: '/份', originalPrice: '29.9', prefix: '预估到手', memberPrice: '16.8' }`。 |
 | `DDMC.cartButton(opts)` | 渲染商品卡右下角超椭圆绿底加购按钮。`opts`: `{ size: 'large'(26) \| 'medium'(22) \| 'small'(18), count: 0, outOfStock: false, disabled: false, onClickAttr: 'onclick="..."' }`。 |
-| `DDMC.media(key, fallbackOpts)` | 读取已内联的素材，键见 `assets/media-catalog.json`。类目图缺失时按类目回退为 SVG，商品图缺失时使用 `DDMC.productImage(fallbackOpts)`。 |
+| `DDMC.media(key, fallbackOpts)` | 读取已内联的素材，可用键见下方「素材规范」。类目图缺失时按类目回退为 SVG，商品图缺失时使用 `DDMC.productImage(fallbackOpts)`。 |
 | `DDMC.productImage(opts)` | 兜底生成高质感柔光商品图离线 SVG Data URI。`opts`: `{ glyph: '🍒', tone: 'red' \| 'green' \| 'amber' \| 'purple' \| 'blue' \| 'rose' \| 'warm', badge: '智利空运' }`。 |
 | `DDMC.sceneBanner(opts)` | 生成多层渐变场景横幅 / 菜谱封面离线 SVG Data URI。`opts`: `{ glyphs: ['🥩','🥦','🍄'], tone: 'green' \| 'warm' \| 'red' \| 'gold' \| 'dark', width: 360, height: 220 }`。 |
 | `DDMC.stepper(opts)` | 渲染紧凑数量步进器（`- 1 +`，`22×22px` 轻底圆角按钮）。`opts`: `{ count: 1, onMinusAttr: 'onclick="..."', onPlusAttr: 'onclick="..."' }`。 |
@@ -76,6 +76,10 @@ DDMC.definePage('group-buy', '拼团页', () => {
 
 - **商品图**使用 1:1 白底实拍或概念图，主体完整居中，柔光棚拍，同组视角一致。建议使用 280 × 280 WebP，单张控制在 32 KiB 内。需要还原包装、品牌和 SKU 时使用对应实拍。
 - **类目图标**沿用叮咚分类素材的透明背景和安全区，尺寸 112 × 112。**活动横幅与宽幅封面**按场景裁切，单张控制在 80 KiB 内。首页两张横幅保留 540 × 320 和 540 × 170。
+- **商品图可用键**：基围虾 `shrimp`、小番茄 `cherry-tomato`、小米辣椒 `chili`、山竹 `mangosteen`、杏子 `apricot`、橙 `orange`、洋葱 `onion`、火龙果 `dragonfruit`、烘焙可颂 `bakery`、牛排 `steak`、牛肉 `beef`、白菜 `cabbage`、石斑鱼 `grouper`、胡萝卜 `carrot`、茄子 `eggplant`、茼蒿 `chrysanthemum`、草莓 `strawberry`、菠菜 `spinach`、蒜苗 `garlic-sprout`、蓝莓 `blueberry`、蚕豆 `broad-bean`、西红柿 `tomato`、车厘子 `cherry`、酸奶 `yogurt`、金针菇 `enoki`、青椒 `green-pepper`、香蕉 `banana`、鸡毛菜 `greens`、鸡蛋 `egg`、元气森林气泡水 `cart-soda`、艾草精美小锤 `cart-gift`、白萝卜段 `cart-swap-1`、牛油火锅底料 `cart-swap-2`、二八酱 `cart-swap-3`、鲜切牛肉片 `cart-swap-4`。
+- **图标可用键**：车厘子（带盘） `home-tab-1`、青椒（带盘） `home-tab-2`、瓶装果汁饮料 `home-tab-3`、绿色袋装食品 `home-tab-4`、三明治（带盘） `home-tab-5`、蔬菜豆制品 `cat-veg`、肉禽蛋 `cat-meat`、水产海鲜 `cat-seafood`、水果鲜花 `cat-fruit`、乳品烘焙 `cat-dairy`、熟食卤味 `cat-deli`、快手菜 `cat-quick`、粮油调味 `cat-grain`、酒水饮料 `cat-drink`、火锅到家 `cat-hotpot`、速食冻品 `cat-frozen`、个护清洁 `cat-clean`、用户头像 `user-avatar`、¥30 红包 `ad-invite`、优惠券 `ad-welfare`、果树 `ad-orchard`、小鱼 `ad-pond`、会员卡 `ad-vip`。
+- **横幅可用键**：黑椒牛柳芦笋 `recipe-beef`、散养鸡头图 `home-hero`、出游食材横幅（左侧绿底可写字） `home-outing-banner`。
+- 表里没有的商品用 `DDMC.productImage({ glyph, tone })` 画占位图，别拿不相干的实拍图顶替；同一页里占位图尽量放在靠后的位置。
 - 场景使用 `DDMC.media('shrimp')` 这样的字面量，脚手架按引用装配，素材保存在 HTML 内。增删素材键后，运行 `python3 "<本技能目录>/scripts/new_prototype.py" --refresh-media "<原型.html>"`。自带本地图可使用图片内联脚本转成 data URI。
 
 ---

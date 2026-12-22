@@ -74,7 +74,7 @@ metadata:
    - **换主题/换商品/改门槛**：优先只改第 1 段 `SCENE_CONFIG` 与商品数组，保留第 3 段设计稿楼层 DOM 零走样；
    - **新增/调整模块**：在第 3 段新增或编辑独立 `renderBlockXxx()` 函数（根节点加 `data-ddmc-block="<BlockName>"`）；
    - **所有价格**用 `DDMC.price(value, opts)`，**所有加购按钮**用 `DDMC.cartButton(opts)`，**电商富商卡/活动条/绿卡大卡/粉红神券条**优先直接调用 `DDMC.richProductCard`、`DDMC.promoStrip`、`DDMC.vipBannerCard`、`DDMC.couponBelt`（勿手拼简陋 HTML）；
-   - **生鲜商品、类目图、氛围头图和头像**优先使用 `DDMC.media('素材键', fallbackOpts)`。可用键见 `assets/media-catalog.json`。脚手架从索引配置的腾讯云 COS 图库按引用取图并内联，已有图片通过缓存复用。`DDAPP_MEDIA_BASE_URL` 可覆盖图库地址。商品图统一用 1:1 白底、柔光、主体完整居中的图片，需还原 SKU 时使用对应实拍。类目图优先使用图库透明图，缺图时使用底座自带的 SVG。
+   - **生鲜商品、类目图、氛围头图和头像**优先使用 `DDMC.media('素材键', fallbackOpts)`。可用键见 `references/02-ui-and-biz-specs.md`「素材规范」，不用翻索引 JSON。脚手架从索引配置的腾讯云 COS 图库按引用取图并内联，已有图片通过缓存复用。`DDAPP_MEDIA_BASE_URL` 可覆盖图库地址。商品图统一用 1:1 白底、柔光、主体完整居中的图片，需还原 SKU 时使用对应实拍。类目图优先使用图库透明图，缺图时使用底座自带的 SVG。
    - **增删或替换了素材键**时，运行 `python3 "<本技能目录>/scripts/new_prototype.py" --refresh-media "<原型.html>"`，再运行交付校验。断网生成时用 `--offline-media` 复用随包图、已有缓存和 SVG。自定义本地图可用 `python3 "<本技能目录>/scripts/inline_images.py" "<原型.html>"` 内联。
    - **新引用了底座没有的 CSS 变量**（校验器会提示“属于长尾变量”）时，运行 `python3 "<本技能目录>/scripts/new_prototype.py" --refresh-tokens "<原型.html>"` 补注入，不要自己手写变量值。
    - **一级页信息密度红线**：首页/分类/购物车/我的页默认态必须内容饱满，严禁下半屏出现大面积留白（例如购物车默认勾选商品展示真实合计与换购泳道；分类页左侧不少于 8 个类目且右侧含推荐搭配；我的页完整展示 3 合 1 绿卡大卡、神券横条与双行服务宫格）；

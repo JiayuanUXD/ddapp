@@ -51,6 +51,18 @@ class TestSyncDocs(unittest.TestCase):
         done = run(REPO_ROOT, '--check')
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
+    def test_every_picture_is_listed_by_chinese_name(self):
+        """找图不用翻索引 JSON：规范里按「中文名 `键`」列全。"""
+        name = 'references/02-ui-and-biz-specs.md'
+        catalog = json.loads(self.read('assets/media-catalog.json'))
+        self.assertEqual([key for key in catalog['items'] if f' `{key}`' not in self.read(name)], [])
+        self.assertIn('茄子 `eggplant`', self.read(name))
+        self.assertNotIn('换购好物', self.read(name), '看名字要能知道图里是什么')
+        del catalog['items']['eggplant'], catalog['aliases']['茄子']
+        (self.root / 'assets/media-catalog.json').write_text(json.dumps(catalog, ensure_ascii=False), encoding='utf-8')
+        self.assert_sync_fixes(name)
+        self.assertNotIn('eggplant', self.read(name))
+
     def test_version_comes_from_skill_json(self):
         version = json.loads(self.read('skill.json'))['version']
         self.replace('skill.json', f'"version": "{version}"', '"version": "9.8.7"')

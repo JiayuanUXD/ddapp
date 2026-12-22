@@ -10,6 +10,7 @@
   场景清单与一句话说明      assets/scenes/manifest.json（id / title / brief）
   场景状态                  assets/scenes/<id>.js 里注册的 states
   图标数、变量数、底座体积  assets/prototype-shell.html
+  素材中文名与键            assets/media-catalog.json
   示例页的底座              assets/prototype-shell.html（业务脚本与图片保留示例自己的）
 
 退出码：0 一致或已写入；1 --check 发现过期内容；2 文档里找不到要更新的句子，或场景没有登记。
@@ -30,6 +31,13 @@ ROOT = Path(__file__).resolve().parent.parent
 DEMO = 'demo-fresh-fruit-prototype.html'
 MANIFEST = 'assets/scenes/manifest.json'
 RECIPES = 'references/03-block-and-page-patterns.md'
+SPECS = 'references/02-ui-and-biz-specs.md'
+MEDIA_CATALOG = 'assets/media-catalog.json'
+# 索引里的名字看不出图上是什么的，在这里写清楚
+MEDIA_NAMES = {'cart-swap-1': '白萝卜段', 'cart-swap-2': '牛油火锅底料', 'cart-swap-3': '二八酱', 'cart-swap-4': '鲜切牛肉片',
+               'home-tab-1': '车厘子（带盘）', 'home-tab-2': '青椒（带盘）', 'home-tab-3': '瓶装果汁饮料', 'home-tab-4': '绿色袋装食品', 'home-tab-5': '三明治（带盘）',
+               'ad-invite': '¥30 红包', 'ad-welfare': '优惠券', 'ad-orchard': '果树', 'ad-pond': '小鱼', 'ad-vip': '会员卡',
+               'home-hero': '散养鸡头图', 'home-outing-banner': '出游食材横幅（左侧绿底可写字）'}
 STATE_RE = re.compile(r"""(['"]?)([\w$-]+)\1\s*:\s*\{\s*label\s*:\s*(['"`])(.*?)\3""", re.S)
 
 
@@ -110,6 +118,14 @@ def sync_recipes(text, scenes):
     return '\n'.join(lines)
 
 
+def media_rules():
+    catalog = json.loads(read(MEDIA_CATALOG))
+    names = {key: alias for alias, key in catalog['aliases'].items()} | MEDIA_NAMES
+    listing = lambda kind: '、'.join(f'{names[key].removesuffix("图标")} `{key}`' for key, item in catalog['items'].items() if item['kind'] == kind)
+    return [(f'{label}清单', rf'(?<=^- \*\*{label}可用键\*\*：).*(?=。$)', listing(kind))
+            for label, kind in (('商品图', 'product'), ('图标', 'icon'), ('横幅', 'banner'))]
+
+
 def expected_files():
     """返回 {文件名: 应有内容}。"""
     scenes = load_scenes()
@@ -149,6 +165,7 @@ def expected_files():
         'skill.json': [('场景数', r'\d+(?= 个全链路业务场景)', count)],
         '.claude-plugin/plugin.json': [json_version, ('场景数', r'\d+(?= 个业务场景)', count)],
         'assets/tokens-extra.json': [json_version],
+        SPECS: media_rules(),
     }
     files = {name: replace(name, read(name), items) for name, items in rules.items()}
     files[MANIFEST] = sync_manifest(read(MANIFEST), scenes, version)
