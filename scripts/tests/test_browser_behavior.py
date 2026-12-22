@@ -45,6 +45,7 @@ PROBE_TEMPLATE = """<script>
   const goState = async key => { DDMC.setState(key); await wait(80); };
   const errors = [];
   window.addEventListener('error', e => errors.push(e.message));
+  if (document.readyState === 'loading') await new Promise(r => window.addEventListener('DOMContentLoaded', r));
   let result;
   try { result = await (async () => { %s })(); } catch (err) { result = { probeError: String(err && err.stack || err) }; }
   if (errors.length) result.pageErrors = errors;
@@ -69,14 +70,14 @@ def find_chrome():
 CHROME = find_chrome()
 
 
-def probe(scene, body):
+def probe(scene, body, window='1200,1000'):
     """生成场景原型，在无头浏览器里执行 body，返回其结果字典。"""
     with tempfile.TemporaryDirectory() as tmp:
         page = np.scaffold('probe', None, tmp, scene=scene, offline=True)
         content = page.read_text(encoding='utf-8')
         head, sep, tail = content.rpartition('</body>')
         page.write_text(head + PROBE_TEMPLATE.replace('%s', body) + tail, encoding='utf-8')
-        cmd = [CHROME, '--headless', '--disable-gpu', '--window-size=1200,1000', '--virtual-time-budget=8000',
+        cmd = [CHROME, '--headless', '--disable-gpu', f'--window-size={window}', '--virtual-time-budget=8000',
                f'--user-data-dir={tmp}/profile', '--dump-dom', page.as_uri()]
         if hasattr(os, 'geteuid') and os.geteuid() == 0:
             cmd.insert(1, '--no-sandbox')
@@ -183,6 +184,70 @@ class TestRerenderKeepsUiState(unittest.TestCase):
           return { before, after: panes().map(el => el.scrollTop) };
         """)
         self.assertEqual(result, {'before': [60, 90], 'after': [60, 0]})
+
+
+@unittest.skipUnless(CHROME, '未找到 Chrome / Chromium，可用 DDAPP_CHROME 指定')
+class TestViewerChrome(unittest.TestCase):
+    """查看器外壳：极简工具栏只占一行，手机画布在工具栏以下垂直居中。"""
+
+    def test_canvas_is_vertically_centered_below_toolbar(self):
+        body = """
+          const bar = $('.ddmc-viewer-toolbar').getBoundingClientRect();
+          const phone = $('#viewer-device-shell').getBoundingClientRect();
+          return { above: Math.round(phone.top - bar.bottom), below: Math.round(innerHeight - phone.bottom),
+                   offCenter: Math.round(phone.left + phone.width / 2 - document.documentElement.clientWidth / 2) };
+        """
+        tall = probe('home', body, window='1200,1300')
+        self.assertGreater(tall['above'], 40)
+        self.assertLessEqual(abs(tall['above'] - tall['below']), 1)
+        self.assertLessEqual(abs(tall['offCenter']), 1)
+        short = probe('home', body, window='1200,700')
+        self.assertGreaterEqual(short['above'], 12, '窗口太矮时应改为滚动，不能把手机顶部裁掉')
+
+    def test_toolbar_stays_on_one_slim_row(self):
+        body = """
+          const bar = $('.ddmc-viewer-toolbar').getBoundingClientRect();
+          const inside = $$('.ddmc-viewer-toolbar button[id]').every(el => {
+            const r = el.getBoundingClientRect(); return r.left >= bar.left && r.right <= bar.right + 0.5;
+          });
+          return { slim: bar.height <= 44, inside, pageOverflow: document.documentElement.scrollWidth > innerWidth };
+        """
+        for window in ('1400,1000', '620,1000'):
+            with self.subTest(window=window):
+                self.assertEqual(probe('home', body, window=window), {'slim': True, 'inside': True, 'pageOverflow': False})
+
+    def test_icon_buttons_are_named_and_report_state(self):
+        result = probe('home', """
+          const frame = $('#btn-frame-toggle'), outline = $('#btn-outline-toggle');
+          const read = () => [frame.getAttribute('aria-pressed'), $('#viewer-device-shell').dataset.deviceFrame,
+                              outline.getAttribute('aria-pressed'), 'ddmcOutline' in $('#viewer-screen-wrap').dataset];
+          const before = read(); frame.click(); outline.click();
+          return { before, after: read(), unnamed: $$('.ddmc-viewer-toolbar button').filter(b => !(b.getAttribute('aria-label') || b.textContent).trim()).length };
+        """)
+        self.assertEqual(result, {'before': ['true', 'on', 'false', False], 'after': ['false', 'off', 'true', True], 'unnamed': 0})
+
+    def test_one_theme_button_flips_and_returns_to_system(self):
+        result = probe('home', """
+          const btn = $('#btn-theme-toggle');
+          const read = () => [document.documentElement.dataset.theme, btn.dataset.themeMode, btn.getAttribute('aria-label')];
+          const start = read(); btn.click(); const flipped = read(); btn.click();
+          return { start, flipped, back: read() };
+        """)
+        self.assertEqual(result, {'start': ['light', 'system', '切换到深色'], 'flipped': ['dark', 'dark', '切换到浅色'],
+                                  'back': ['light', 'system', '切换到深色']})
+
+    def test_arrow_keys_step_through_states_except_while_typing(self):
+        result = probe('address-select', """
+          const active = () => $('.ddmc-viewer-tab[data-active="true"]').dataset.stateKey;
+          const press = (key, target = document.body) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+          const seen = [active()];
+          press('ArrowRight'); seen.push(active());
+          press('ArrowLeft'); seen.push(active());
+          press('ArrowLeft'); seen.push(active());
+          press('ArrowRight'); press('ArrowRight', $('input', root)); seen.push(active());
+          return { seen };
+        """)
+        self.assertEqual(result, {'seen': ['default', 'homeSelected', 'default', 'addSheet', 'default']})
 
 
 @unittest.skipUnless(CHROME, '未找到 Chrome / Chromium，可用 DDAPP_CHROME 指定')

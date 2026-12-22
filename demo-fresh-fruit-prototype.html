@@ -332,7 +332,7 @@
   --viewer-outline-color: #FF2D9E;
   --viewer-screen-width-375: 375px;
   --viewer-screen-width-390: 390px;
-  --viewer-toolbar-height: 56px;
+  --viewer-toolbar-height: 44px;
   --z-base: 0;
   --z-dialog: 250;
   --z-dropdown: 50;
@@ -779,120 +779,121 @@
     /* ==========================================================================
      * 5. 查看器顶部工具栏 + iPhone 16 Pro 手机外壳 + 页面容器
      * ========================================================================== */
+    /* 工具栏不使用品牌色、底板与描边，颜色只留给手机里的原型 */
     .ddmc-viewer-root {
+      --viewer-muted: color-mix(in srgb, var(--color-text-primary) 62%, var(--color-bg-page));
       display: flex;
       min-height: 100vh;
       flex-direction: column;
-      align-items: center;
-      gap: var(--space-16);
       background-color: var(--color-bg-page);
-      padding-bottom: var(--space-24);
     }
     .ddmc-viewer-toolbar {
-      display: flex;
-      width: 100%;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-12);
-      background-color: var(--color-bg-card);
-      padding: var(--space-8) var(--space-16);
-      min-height: var(--viewer-toolbar-height);
-      border-bottom: 0.5px solid var(--color-border-divider);
       position: sticky;
       top: 0;
       z-index: 500;
-    }
-    .ddmc-viewer-tabs {
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: 1fr minmax(0, auto) 1fr;
       align-items: center;
-      gap: var(--space-4);
-      padding: var(--space-3);
-      border-radius: var(--radius-full);
+      column-gap: var(--space-12);
+      height: var(--viewer-toolbar-height);
+      padding: 0 var(--space-12);
       background-color: var(--color-bg-page);
-      border: 0.5px solid var(--color-border-divider);
-      min-width: 0;
-      max-width: 100%;
+    }
+    /* 状态页签：与画布同轴居中；放不下时横向滚动，两端渐隐提示还有内容 */
+    .ddmc-viewer-tabs {
+      grid-column: 2;
+      display: flex;
+      gap: var(--space-18);
+      height: 100%;
       overflow-x: auto;
       scrollbar-width: none;
     }
     .ddmc-viewer-tabs::-webkit-scrollbar { display: none; }
+    .ddmc-viewer-tabs[data-fade='start'] { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px); mask-image: linear-gradient(to right, transparent, #000 24px); }
+    .ddmc-viewer-tabs[data-fade='end'] { -webkit-mask-image: linear-gradient(to left, transparent, #000 24px); mask-image: linear-gradient(to left, transparent, #000 24px); }
+    .ddmc-viewer-tabs[data-fade='both'] { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 24px calc(100% - 24px), transparent); }
     .ddmc-viewer-tab {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      height: 26px;
-      padding: 0 var(--space-12);
-      border-radius: var(--radius-full);
+      position: relative;
+      flex: none;
+      height: 100%;
       font: var(--text-standard-12);
-      color: var(--color-text-secondary);
+      color: var(--viewer-muted);
       white-space: nowrap;
-    }
-    .ddmc-viewer-tab:hover {
-      color: var(--color-text-primary);
     }
     .ddmc-viewer-tab[data-active='true'] {
-      background-image: var(--gradient-brand);
-      color: var(--color-text-inverse);
       font: var(--text-header-12);
-      box-shadow: var(--shadow-level-1);
+      color: var(--color-text-primary);
+    }
+    .ddmc-viewer-tab[data-active='true']::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 9px;
+      width: 12px;
+      height: 2px;
+      margin-left: -6px;
+      border-radius: 1px;
+      background-color: currentColor;
     }
     .ddmc-viewer-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-8);
-      flex-shrink: 0;
-      margin-left: auto;
-    }
-    .ddmc-viewer-segmented {
-      display: inline-flex;
-      align-items: center;
+      grid-column: 3;
+      justify-self: end;
+      display: flex;
       gap: var(--space-2);
-      padding: var(--space-3);
-      border-radius: var(--radius-full);
-      background-color: var(--color-bg-page);
-      border: 0.5px solid var(--color-border-divider);
     }
     .ddmc-viewer-icon-btn {
-      display: inline-flex;
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-8);
+      color: var(--viewer-muted);
+    }
+    /* 开关的效果在画布上直接可见，图标只用深浅区分，不加底色 */
+    .ddmc-viewer-icon-btn[aria-pressed='true'] { color: var(--color-text-primary); }
+    .ddmc-viewer-icon-btn:disabled { opacity: 0.4; cursor: progress; }
+    .ddmc-viewer-icon-btn svg { width: 16px; height: 16px; }
+    /* 一个按钮里放两枚图标，按当前状态只显示一枚 */
+    .ddmc-viewer-icon-btn svg[data-icon='alt'] { display: none; }
+    [data-theme='dark'] #btn-theme-toggle svg[data-icon='main'],
+    #btn-screenshot[data-done='true'] svg[data-icon='main'] { display: none; }
+    [data-theme='dark'] #btn-theme-toggle svg[data-icon='alt'],
+    #btn-screenshot[data-done='true'] svg[data-icon='alt'] { display: block; }
+    .ddmc-viewer-tab:focus-visible,
+    .ddmc-viewer-icon-btn:focus-visible {
+      outline: 2px solid var(--color-text-primary);
+      outline-offset: -2px;
+      border-radius: var(--radius-8);
+    }
+    /* 图标名称只在悬停或键盘聚焦时出现 */
+    .ddmc-viewer-icon-btn::after {
+      content: attr(aria-label);
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      padding: 6px 8px;
+      border-radius: var(--radius-6);
+      background-color: var(--color-text-primary);
+      color: var(--color-bg-page);
+      font: var(--text-standard-12);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .ddmc-viewer-icon-btn:focus-visible::after { opacity: 1; }
+    @media (hover: hover) {
+      .ddmc-viewer-tab:hover,
+      .ddmc-viewer-icon-btn:hover { color: var(--color-text-primary); }
+      .ddmc-viewer-icon-btn:hover::after { opacity: 1; transition: opacity 120ms 300ms; }
+    }
+    /* 画布区：占满工具栏以下的空间并居中；窗口比手机矮时随内容撑高，整页滚动 */
+    .ddmc-viewer-stage {
+      display: flex;
+      flex: 1;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: var(--radius-full);
-      color: var(--color-text-secondary);
-    }
-    .ddmc-viewer-icon-btn:hover {
-      color: var(--color-text-primary);
-    }
-    .ddmc-viewer-icon-btn[data-active='true'] {
-      background-color: var(--color-bg-card);
-      color: var(--color-brand-default);
-      box-shadow: var(--shadow-level-1);
-    }
-    .ddmc-viewer-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-4);
-      height: 32px;
-      padding: 0 var(--space-12);
-      border-radius: var(--radius-full);
-      background-color: var(--color-bg-page);
-      border: 0.5px solid var(--color-border-divider);
-      font: var(--text-standard-12);
-      color: var(--color-text-secondary);
-      white-space: nowrap;
-    }
-    .ddmc-viewer-toggle:hover {
-      color: var(--color-text-primary);
-    }
-    .ddmc-viewer-toggle[data-active='true'] {
-      background-color: var(--color-bg-card);
-      border-color: var(--color-brand-default);
-      color: var(--color-brand-default);
-      font: var(--text-header-12);
-      box-shadow: var(--shadow-level-1);
+      padding: var(--space-16) 0;
     }
 
     /* iPhone 16 Pro 手机外壳（去掉灵动岛胶囊，窄于 456px 自动隐藏机身只留屏幕） */
@@ -975,6 +976,8 @@
       .ddmc-device-shell-body { padding: 0; border: none; border-radius: 0; background: transparent; }
       .ddmc-device-shell-screen { border-radius: 0; box-shadow: var(--shadow-level-2); }
       .ddmc-device-shell-button { display: none; }
+      .ddmc-viewer-stage { padding: 0; }
+      #btn-frame-toggle { display: none; }
     }
 
     /* 楼层轮廓（默认 390px 视口） */
@@ -1281,42 +1284,31 @@
 </head>
 <body>
   <div class="ddmc-viewer-root" id="viewer-root">
-    <!-- 顶部查看器工具条：状态 Tab、主题图标切换、真机外框开关、楼层轮廓（默认 390px） -->
+    <!-- 顶部查看器工具条：状态页签（可用左右方向键切换）、深浅色、真机外框、楼层轮廓、截图 -->
     <div class="ddmc-viewer-toolbar">
       <div id="viewer-state-tabs" class="ddmc-viewer-tabs" role="tablist" aria-label="页面状态">
         <button type="button" role="tab" class="ddmc-viewer-tab" data-state-key="default" data-active="true" aria-selected="true">默认</button>
       </div>
 
       <div class="ddmc-viewer-controls">
-        <div id="viewer-theme-tabs" class="ddmc-viewer-segmented" role="radiogroup" aria-label="主题模式">
-          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="light" data-active="false" title="浅色模式" aria-label="浅色模式" aria-checked="false" role="radio">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </button>
-          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="dark" data-active="false" title="深色模式" aria-label="深色模式" aria-checked="false" role="radio">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
-          </button>
-          <button type="button" class="ddmc-viewer-icon-btn" data-theme-mode="system" data-active="true" title="跟随系统" aria-label="跟随系统" aria-checked="true" role="radio">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-          </button>
-        </div>
-
-        <button type="button" id="btn-frame-toggle" class="ddmc-viewer-toggle" data-active="true" aria-pressed="true" title="显示或隐藏 iPhone 真机外框">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4"/><path d="M11 19h2"/></svg>
-          <span>真机框</span>
+        <button type="button" id="btn-theme-toggle" class="ddmc-viewer-icon-btn" data-theme-mode="system" aria-label="切换到深色">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="main"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="alt"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
         </button>
-
-        <button type="button" id="btn-outline-toggle" class="ddmc-viewer-toggle" data-active="false" aria-pressed="false" title="高亮显示各业务楼层边界">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
-          <span>楼层轮廓</span>
+        <button type="button" id="btn-frame-toggle" class="ddmc-viewer-icon-btn" aria-pressed="true" aria-label="真机框">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
         </button>
-
-        <button type="button" id="btn-screenshot" class="ddmc-viewer-toggle" data-active="false" title="截取当前页面并复制到剪贴板">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          <span id="btn-screenshot-label">截图</span>
+        <button type="button" id="btn-outline-toggle" class="ddmc-viewer-icon-btn" aria-pressed="false" aria-label="楼层轮廓">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
+        </button>
+        <button type="button" id="btn-screenshot" class="ddmc-viewer-icon-btn" aria-label="截图">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="main"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="alt"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
         </button>
       </div>
     </div>
 
+    <main class="ddmc-viewer-stage">
     <!-- iPhone 16 Pro 手机外壳（可通过顶部「真机框」一键显隐） -->
     <div class="ddmc-device-shell" id="viewer-device-shell" data-device-frame="on">
       <div class="ddmc-device-shell-body">
@@ -1345,6 +1337,7 @@
       <span class="ddmc-device-shell-button" data-button="power" data-side="right" aria-hidden="true"></span>
       <span class="ddmc-device-shell-button" data-button="camera-control" data-side="right" aria-hidden="true"></span>
     </div>
+    </main>
   </div>
 
   <!-- ==========================================================================
@@ -1633,7 +1626,33 @@
           const isActive = btn.dataset.stateKey === activeKey;
           btn.dataset.active = isActive ? 'true' : 'false';
           btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.tabIndex = isActive ? 0 : -1;
+          if (isActive) tabs.scrollLeft = btn.offsetLeft - (tabs.clientWidth - btn.offsetWidth) / 2;
         });
+        _syncTabsFade();
+      }
+
+      /** 页签放不下时，在还有内容的一侧渐隐 */
+      function _syncTabsFade() {
+        const tabs = document.getElementById('viewer-state-tabs');
+        if (!tabs) return;
+        const start = tabs.scrollLeft > 1;
+        const end = tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1;
+        tabs.dataset.fade = start && end ? 'both' : start ? 'start' : end ? 'end' : 'none';
+      }
+
+      /** 左右方向键切换上一个 / 下一个状态；正在输入或组合键时不抢 */
+      function _handleStateKeys(event) {
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (!step || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const target = event.target;
+        if (target.closest && target.closest('input, textarea, select, [contenteditable]')) return;
+        const keys = Object.keys(stateDefinitions);
+        if (keys.length < 2) return;
+        event.preventDefault();
+        setState(keys[(keys.indexOf(currentState) + step + keys.length) % keys.length]);
+        const tabs = document.getElementById('viewer-state-tabs');
+        if (tabs && tabs.contains(document.activeElement)) tabs.querySelector('[data-active="true"]').focus();
       }
 
       /** 9. 注册多状态快照并与顶部状态 Tab 联动 */
@@ -1666,6 +1685,8 @@
           tabs.querySelectorAll('.ddmc-viewer-tab').forEach(btn => {
             btn.onclick = () => setState(btn.dataset.stateKey);
           });
+          tabs.onscroll = _syncTabsFade;
+          _syncStateTabs(currentState);
         }
         _renderCurrentState();
       }
@@ -1814,85 +1835,65 @@
         return { mode: 'download', blob };
       }
 
-      // 初始化顶部工具栏（主题图标、真机外框显隐、楼层轮廓、截图复制）
+      // 初始化顶部工具栏（方向键切换状态、深浅色、真机外框、楼层轮廓、截图）
       window.addEventListener('DOMContentLoaded', () => {
-        const themeTabs = document.getElementById('viewer-theme-tabs');
+        const btnTheme = document.getElementById('btn-theme-toggle');
         const btnFrame = document.getElementById('btn-frame-toggle');
         const deviceShell = document.getElementById('viewer-device-shell');
         const btnOutline = document.getElementById('btn-outline-toggle');
         const screenWrap = document.getElementById('viewer-screen-wrap');
         const btnShot = document.getElementById('btn-screenshot');
-        const btnShotLabel = document.getElementById('btn-screenshot-label');
 
-        if (themeTabs) {
-          const themeBtns = themeTabs.querySelectorAll('[data-theme-mode]');
+        document.addEventListener('keydown', _handleStateKeys);
+        window.addEventListener('resize', () => _syncStateTabs(currentState));
+
+        if (btnTheme) {
+          // 默认跟随系统；手动切换后，切回与系统一致的那一档即恢复跟随
           const mql = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-          let themeMode = 'system';
-          const applyTheme = (mode) => {
-            themeMode = mode;
-            const effective = mode === 'system' ? (mql && mql.matches ? 'dark' : 'light') : mode;
-            document.documentElement.dataset.theme = effective;
-            themeBtns.forEach(btn => {
-              const active = btn.dataset.themeMode === mode;
-              btn.dataset.active = active ? 'true' : 'false';
-              btn.setAttribute('aria-checked', active ? 'true' : 'false');
-            });
+          const systemTheme = () => (mql && mql.matches ? 'dark' : 'light');
+          const applyTheme = (theme) => {
+            document.documentElement.dataset.theme = theme;
+            btnTheme.dataset.themeMode = theme === systemTheme() ? 'system' : theme;
+            btnTheme.setAttribute('aria-label', theme === 'dark' ? '切换到浅色' : '切换到深色');
           };
-          applyTheme('system');
+          applyTheme(systemTheme());
+          btnTheme.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
           if (mql && mql.addEventListener) {
             mql.addEventListener('change', () => {
-              if (themeMode === 'system') applyTheme('system');
+              const following = btnTheme.dataset.themeMode === 'system';
+              applyTheme(following ? systemTheme() : document.documentElement.dataset.theme);
             });
           }
-          themeBtns.forEach(btn => {
-            btn.onclick = () => applyTheme(btn.dataset.themeMode);
-          });
         }
         if (btnFrame && deviceShell) {
-          let frameOn = deviceShell.dataset.deviceFrame !== 'off';
           btnFrame.onclick = () => {
-            frameOn = !frameOn;
-            deviceShell.dataset.deviceFrame = frameOn ? 'on' : 'off';
-            btnFrame.dataset.active = frameOn ? 'true' : 'false';
-            btnFrame.setAttribute('aria-pressed', frameOn ? 'true' : 'false');
+            const on = deviceShell.dataset.deviceFrame === 'off';
+            deviceShell.dataset.deviceFrame = on ? 'on' : 'off';
+            btnFrame.setAttribute('aria-pressed', String(on));
           };
         }
         if (btnOutline && screenWrap) {
-          let outlineOn = false;
           btnOutline.onclick = () => {
-            outlineOn = !outlineOn;
-            if (outlineOn) screenWrap.dataset.ddmcOutline = '';
+            const on = !('ddmcOutline' in screenWrap.dataset);
+            if (on) screenWrap.dataset.ddmcOutline = '';
             else delete screenWrap.dataset.ddmcOutline;
-            btnOutline.dataset.active = outlineOn ? 'true' : 'false';
-            btnOutline.setAttribute('aria-pressed', outlineOn ? 'true' : 'false');
+            btnOutline.setAttribute('aria-pressed', String(on));
           };
         }
         if (btnShot) {
-          let shotTimer = null;
+          let doneTimer = null;
           btnShot.onclick = async () => {
-            if (btnShot.disabled) return;
             btnShot.disabled = true;
-            if (btnShotLabel) btnShotLabel.textContent = '截图中...';
             try {
               const res = await captureScreenshot();
-              btnShot.dataset.active = 'true';
-              if (res.mode === 'clipboard') {
-                if (btnShotLabel) btnShotLabel.textContent = '已复制';
-                toast('截图已复制到剪贴板');
-              } else {
-                if (btnShotLabel) btnShotLabel.textContent = '已下载';
-                toast('当前环境不支持写入剪贴板，已自动下载 PNG');
-              }
+              btnShot.dataset.done = 'true';
+              toast(res.mode === 'clipboard' ? '截图已复制到剪贴板' : '当前环境不支持写入剪贴板，已自动下载 PNG');
             } catch (err) {
-              if (btnShotLabel) btnShotLabel.textContent = '截图失败';
               toast('截图失败，请重试');
             } finally {
               btnShot.disabled = false;
-              if (shotTimer) clearTimeout(shotTimer);
-              shotTimer = setTimeout(() => {
-                btnShot.dataset.active = 'false';
-                if (btnShotLabel) btnShotLabel.textContent = '截图';
-              }, 1800);
+              clearTimeout(doneTimer);
+              doneTimer = setTimeout(() => { delete btnShot.dataset.done; }, 1800);
             }
           };
         }

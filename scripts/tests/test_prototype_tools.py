@@ -166,7 +166,7 @@ class TestScaffoldAndScenes(unittest.TestCase):
             self.assertIn('DdmcSans', content)
             self.assertIn('setupPrototype', content)
             self.assertIn('id="viewer-state-tabs"', content)
-            self.assertIn('id="viewer-theme-tabs"', content)
+            self.assertIn('id="btn-theme-toggle"', content)
             self.assertIn('id="btn-frame-toggle"', content)
             self.assertIn('id="btn-screenshot"', content)
             self.assertIn('captureScreenshot', content)
