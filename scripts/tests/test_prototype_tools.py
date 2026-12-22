@@ -48,6 +48,25 @@ class TestValidator(unittest.TestCase):
         script_line = self.demo[:self.demo.index('<script id="prototype-app-script">')].count('\n') + 1
         self.assertIn(f'只读第 {script_line} 行之后', (REPO_ROOT / 'SKILL.md').read_text(encoding='utf-8'))
 
+    def test_demo_product_images_match_their_names(self):
+        """名称里的水果图库有实拍时就用那张；没有实拍的各用各的图案，不能两件商品共用一张。"""
+        aliases = json.loads((REPO_ROOT / 'assets/media-catalog.json').read_text(encoding='utf-8'))['aliases']
+        products = re.findall(r"title: '([^']+)',(?:(?!title:).)*?image: (.+?),?\n", self.demo, re.S)
+        self.assertEqual(len(products), 9)
+        self.assertEqual(len({image for _, image in products}), 9)
+        inlined = json.loads(np.MEDIA_SLOT_RE.search(self.demo)[1])
+        photos = 0
+        for title, image in products:
+            name = next((alias for alias in aliases if alias in title), None)
+            with self.subTest(title=title):
+                if name:
+                    photos += 1
+                    self.assertTrue(image.startswith(f"DDMC.media('{name}'"), image[:80])
+                    self.assertIn(name, inlined, '实拍图要内联进示例页')
+                else:
+                    self.assertNotIn('DDMC.media(', image)
+        self.assertEqual(photos, 4)
+
     def test_hardcoded_hex_flagged(self):
         content = inject(self.demo, 'const _bad = \'<div style="background:#fff">x</div>\';')
         result = vp.validate_content(content, 'bad.html')
