@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "长尾细分组件级 CSS 变量按需补注库（由 scripts/new_prototype.py 按引用自动注入）",
   "light": {
     "--ad-slot-height": "75px",

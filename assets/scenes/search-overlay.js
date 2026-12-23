@@ -95,7 +95,8 @@
       state.history = [kw, ...state.history.filter(h => h !== kw)].slice(0, 8);
       state.showKeyboard = false;
       renderView();
-      DDMC.toast('正在搜索「' + kw + '」');
+      DDMC.store.keyword = kw;
+      DDMC.go('search-result', '正在搜索「' + kw + '」');
     };
 
     window.handleClearHistory = function () {
@@ -128,7 +129,7 @@
         '<div data-ddmc-block="SearchHeader" class="shrink-0 bg-card flex flex-col">' +
           DDMC.statusBar('dark') +
           '<div class="flex items-center justify-between px-9" style="height:36px;">' +
-            '<button type="button" onclick="DDMC.toast(\'返回上一页\')" class="flex hit-area-min" aria-label="返回">' + DDMC.icon('Left 2', 24, 'icon-primary') + '</button>' +
+            '<button type="button" onclick="DDMC.back(\'home\', \'返回上一页\')" class="flex hit-area-min" aria-label="返回">' + DDMC.icon('Left 2', 24, 'icon-primary') + '</button>' +
             '<div class="flex items-center gap-18">' +
               SCENE_CONFIG.searchTabs.map(t => {
                 const active = state.activeTab === t.key;
@@ -140,7 +141,7 @@
                 );
               }).join('') +
             '</div>' +
-            '<button type="button" onclick="DDMC.toast(\'前往购物车\')" class="flex hit-area-min" aria-label="购物车">' + DDMC.icon('Cart', 24, 'icon-primary') + '</button>' +
+            '<button type="button" onclick="DDMC.go(\'cart\', \'前往购物车\')" class="flex hit-area-min" aria-label="购物车">' + DDMC.icon('Cart', 24, 'icon-primary') + '</button>' +
           '</div>' +
           '<div class="flex items-center gap-9 px-9 py-6">' +
             '<div class="flex flex-1 items-center gap-6 rounded-full bg-page" style="height:var(--search-bar-input-height);padding-inline:9px 2px;">' +

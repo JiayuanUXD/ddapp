@@ -13,10 +13,10 @@
 | `DDMC.icon(name, size, className)` | 渲染内置矢量图标。常用 `name`：`'Left 2'`, `'Right 2'`, `'Down 2'`, `'Up 2'`, `'Close'`, `'Sheet Close'`, `'Cart'`, `'Share'`, `'Star'`, `'Scanner'`, `'Search'`, `'Location'`, `'locate'`, `'Headphones'`, `'Check 1'`, `'Check 2'`, `'circle-Check'`, `'circle-Close'`, `'Bell'`, `'Settings'`, `'Filter'`, `'Refresh'`, `'Plus'`, `'Minus'`, `'More'`, `'Trash'`, `'Play'`, `'Clock'`, `'Fire'`, `'Home'`, `'Category'`, `'Recipe'`, `'User'`；`size` 支持 `12 / 16 / 24 / 32`。 |
 | `DDMC.statusBar(theme, time)` | 渲染 59px 高 iOS 状态栏。`theme`: `'dark'`（浅色白底页头用深色字，夜间自动变白字）或 `'light'`（彩色/深色头图上固定白字）。 |
 | `DDMC.navBar(opts)` | 渲染 44px 高二级页导航栏（已对齐 `ddmc-ds` 设计稿：32×32 点击帧、图标距屏幕边 13px、右侧图标间距 20px、左侧 `hit-area-min-e` / 右侧 `hit-area-min-y`）。`opts`: `{ appearance: 'standard' \| 'immersive', title, leftAction: 'back' \| 'close' \| 'none', onBackAttr, showCart, cartCount, onCartAttr, showShare, onShareAttr, showService, rightText, onRightTextAttr }`。 |
-| `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。 |
+| `DDMC.homeIndicator(bgClass)` | 渲染 34px 高底部安全区横条（134×5px 圆角条，随主题自动变黑/白）。手机上打开时，它和 `statusBar` 会自动缩成真机的安全区高度；页面高度别写死 844px，用 `h-full` 和 `flex-1` 撑开。 |
 | `DDMC.price(value, opts)` | 渲染叮咚专属拆分价格（`DdmcSans` 字体）。`opts`: `{ size: 'detail' \| 'card' \| 'compact' \| 'cart', tone: 'default' \| 'member', unit: '/份', originalPrice: '29.9', prefix: '预估到手', memberPrice: '16.8' }`。 |
 | `DDMC.cartButton(opts)` | 渲染商品卡右下角超椭圆绿底加购按钮。`opts`: `{ size: 'large'(26) \| 'medium'(22) \| 'small'(18), count: 0, outOfStock: false, disabled: false, onClickAttr: 'onclick="..."' }`。 |
-| `DDMC.media(key, fallbackOpts)` | 读取已内联的素材，键见 `assets/media-catalog.json`。类目图缺失时按类目回退为 SVG，商品图缺失时使用 `DDMC.productImage(fallbackOpts)`。 |
+| `DDMC.media(key, fallbackOpts)` | 读取已内联的素材，可用键见下方「素材规范」。类目图缺失时按类目回退为 SVG，商品图缺失时使用 `DDMC.productImage(fallbackOpts)`。 |
 | `DDMC.productImage(opts)` | 兜底生成高质感柔光商品图离线 SVG Data URI。`opts`: `{ glyph: '🍒', tone: 'red' \| 'green' \| 'amber' \| 'purple' \| 'blue' \| 'rose' \| 'warm', badge: '智利空运' }`。 |
 | `DDMC.sceneBanner(opts)` | 生成多层渐变场景横幅 / 菜谱封面离线 SVG Data URI。`opts`: `{ glyphs: ['🥩','🥦','🍄'], tone: 'green' \| 'warm' \| 'red' \| 'gold' \| 'dark', width: 360, height: 220 }`。 |
 | `DDMC.stepper(opts)` | 渲染紧凑数量步进器（`- 1 +`，`22×22px` 轻底圆角按钮）。`opts`: `{ count: 1, onMinusAttr: 'onclick="..."', onPlusAttr: 'onclick="..."' }`。 |
@@ -26,8 +26,49 @@
 | `DDMC.vipBannerCard(opts)` | 渲染个人中心深绿渐变绿卡会员大卡（内嵌开卡礼 / ¥15 限时福利 / ¥0 免费领菜 3 张白底权益小卡）。`opts`: `{ isVip, subText, ctaText, onCtaAttr, freeVegImage }`。 |
 | `DDMC.couponBelt(opts)` | 渲染个人中心/会场粉红渐变神券横条（3 张面额券 + 最高省¥66 红色 CTA）。`opts`: `{ tickets, highlightTitle, ctaText, subText, onActionAttr }`。 |
 | `DDMC.toast(text, duration)` | 在手机屏幕中央弹出毛玻璃轻提示（默认 1800ms 自动消失）。 |
-| `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。 |
-| `DDMC.setupPrototype({ states, onRender })` | 注册页面状态列表（与顶部工具条「状态 Tab」自动同步），并在状态切换或数据变更时触发重绘。 |
+| `DDMC.openSheet(sheetId)` / `DDMC.closeSheet()` | 打开或关闭挂载在 `#app-sheets` 里的半屏浮层面板。重绘后弹层保持打开，需要收起时显式调用 `closeSheet()`。 |
+| `data-scroll-key="<条件>"` | 写在滚动容器上的属性。底座在重绘 `#app-root` / `#app-sheets`（`innerHTML` 赋值）时自动还原滚动位置和输入焦点；key 变了就回到顶部。例：`'<div data-scroll-key="' + state.activeTab + '" class="ddmc-page-scroll bg-page">'`。切换顶部状态 Tab 时一律从头渲染。 |
+| `DDMC.setupPrototype({ states, onRender, onShow })` | 注册页面状态列表（与顶部工具条「状态 Tab」自动同步），并在状态切换或数据变更时触发重绘。`onShow` 只在多页原型里用：每次从别的页面进来时执行。 |
+| `DDMC.go('cart', '兜底提示')` / `DDMC.back('home', '兜底提示')` | 去另一个页面 / 返回上一页。原型里没有那个页面时弹出兜底提示，所以同一段代码单页、多页都能用。详见下方「多页串联」。 |
+
+---
+
+## 多页串联（`--pages`）
+
+一个 HTML 里放多个页面，共用一块手机屏。用 `--pages home,cart,checkout` 生成；要加母版以外的页面，写成 `--pages home,group-buy=拼团页`。
+
+```js
+DDMC.definePage('group-buy', '拼团页', () => {
+  // 这里就是一个场景的完整三段式代码，写法和单页完全一样
+  let state = {};
+  window.handleJoin = () => { /* … */ renderView(); };
+  function renderView() { /* … */ }
+  DDMC.setupPrototype({
+    states: { default: { label: '默认态' }, joined: { label: '已参团态' }, full: { label: '满员态' } },
+    onRender(name) { state = {}; renderView(); },
+    onShow() { renderView(); }   // 从别的页面进来时，带入最新的购物车、地址
+  });
+});
+```
+
+- 内联事件只能调用 `window.handleXxx`。不同页面可以用同名函数，运行时会按当前页面切换。
+- 离开页面后，它的状态和滚动位置会保留，计时器会停掉。
+
+| 调用写法 | 作用 |
+|---|---|
+| `DDMC.go(id, 兜底提示, { tab, replace })` | 去另一个页面。`tab: true` 是一级页切换，清空返回路径；`replace: true` 表示不能再退回本页（例如支付后）。 |
+| `DDMC.back(兜底页面, 兜底提示)` | 返回来的那一页；直接打开、没有上一页时去兜底页面。 |
+| `DDMC.hasPage(id)` | 原型里有没有这个页面。用来决定跳走还是在本页打开半屏。 |
+| `DDMC.tabBar(...)` | 底部导航已接好 `home / category / recipe-ai / supermarket / cart / profile`，不用自己写跳转。 |
+| `DDMC.richProductCard(...)` | 有 `product-detail` 页时，点商品卡自动打开那件商品。自己拼的卡片在根节点加 `' + DDMC.productLink(item) + '`。 |
+| `DDMC.cart.sync(商品数组, 本页件数)` | 每次渲染前调用一次：`state.cart = DDMC.cart.sync(PRODUCTS, state.cart)`。把本页改动写进共用购物车，并取回最新件数。商品按 `title` 合并，所以同一件商品在各页要用同一个名称和价格。 |
+| `DDMC.cart.count(本页件数)` | 角标数字。单页时原样返回本页件数。 |
+| `DDMC.cart.add(商品, 件数)` / `.total()` / `.lines()` | 直接增减一件商品 / 商品合计 / 全部商品。 |
+| `DDMC.store.address` | 收货地址 `{ title, detail }`，首页、购物车、确认订单共用。 |
+| `DDMC.store.checkout` | 去确认订单前写入 `{ items: [{ title, price, image, qty }], discount, discountLabel }`，确认页按它算金额。 |
+| `DDMC.store.order` | 支付后写入 `{ no, items, amount, savings, address }`，支付结果、订单详情、订单列表读它。 |
+
+**自检**：从头走一遍主流程，角标、件数、合计、地址在每一页都要对得上。
 
 ---
 
@@ -35,6 +76,12 @@
 
 - **商品图**使用 1:1 白底实拍或概念图，主体完整居中，柔光棚拍，同组视角一致。建议使用 280 × 280 WebP，单张控制在 32 KiB 内。需要还原包装、品牌和 SKU 时使用对应实拍。
 - **类目图标**沿用叮咚分类素材的透明背景和安全区，尺寸 112 × 112。**活动横幅与宽幅封面**按场景裁切，单张控制在 80 KiB 内。首页两张横幅保留 540 × 320 和 540 × 170。
+- **商品图可用键**：基围虾 `shrimp`、小番茄 `cherry-tomato`、小米辣椒 `chili`、山竹 `mangosteen`、杏子 `apricot`、橙 `orange`、洋葱 `onion`、火龙果 `dragonfruit`、烘焙可颂 `bakery`、牛排 `steak`、牛肉 `beef`、白菜 `cabbage`、石斑鱼 `grouper`、胡萝卜 `carrot`、茄子 `eggplant`、茼蒿 `chrysanthemum`、草莓 `strawberry`、菠菜 `spinach`、蒜苗 `garlic-sprout`、蓝莓 `blueberry`、蚕豆 `broad-bean`、西红柿 `tomato`、车厘子 `cherry`、酸奶 `yogurt`、金针菇 `enoki`、青椒 `green-pepper`、香蕉 `banana`、鸡毛菜 `greens`、鸡蛋 `egg`、元气森林气泡水 `cart-soda`、艾草精美小锤 `cart-gift`、白萝卜段 `cart-swap-1`、牛油火锅底料 `cart-swap-2`、二八酱 `cart-swap-3`、鲜切牛肉片 `cart-swap-4`。
+- **图标可用键**：车厘子（带盘） `home-tab-1`、青椒（带盘） `home-tab-2`、瓶装果汁饮料 `home-tab-3`、绿色袋装食品 `home-tab-4`、三明治（带盘） `home-tab-5`、蔬菜豆制品 `cat-veg`、肉禽蛋 `cat-meat`、水产海鲜 `cat-seafood`、水果鲜花 `cat-fruit`、乳品烘焙 `cat-dairy`、熟食卤味 `cat-deli`、快手菜 `cat-quick`、粮油调味 `cat-grain`、酒水饮料 `cat-drink`、火锅到家 `cat-hotpot`、速食冻品 `cat-frozen`、个护清洁 `cat-clean`、用户头像 `user-avatar`、¥30 红包 `ad-invite`、优惠券 `ad-welfare`、果树 `ad-orchard`、小鱼 `ad-pond`、会员卡 `ad-vip`。
+- **横幅可用键**：黑椒牛柳芦笋 `recipe-beef`、散养鸡头图 `home-hero`、出游食材横幅（左侧绿底可写字） `home-outing-banner`。
+- 表里没有的商品用 `DDMC.productImage({ glyph, tone })` 画占位图，别拿不相干的实拍图顶替。
+- **同一个列表里只用一种图**：要么全是实拍，要么全是占位图，混在一起很显眼。只缺几张时，先把商品换成表里有的。
+- **菜品用成菜图，不用生食材冒充**。图库里的成菜只有 `recipe-beef`，其他菜用 `DDMC.sceneBanner({ glyphs, tone })` 画封面，食材实拍放到“用料”里。
 - 场景使用 `DDMC.media('shrimp')` 这样的字面量，脚手架按引用装配，素材保存在 HTML 内。增删素材键后，运行 `python3 "<本技能目录>/scripts/new_prototype.py" --refresh-media "<原型.html>"`。自带本地图可使用图片内联脚本转成 data URI。
 
 ---

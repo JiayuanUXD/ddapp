@@ -92,12 +92,12 @@
             DDMC.navBar({
               appearance: 'immersive',
               title: SCENE_CONFIG.title,
-              onBackAttr: 'onclick="DDMC.toast(\'返回首页\')"',
+              onBackAttr: 'onclick="DDMC.back(\'home\', \'返回首页\')"',
               showShare: true,
               onShareAttr: 'onclick="DDMC.toast(\'分享品质之爱频道\')"',
               showCart: true,
-              cartCount: getCartCount(),
-              onCartAttr: 'onclick="DDMC.toast(\'前往购物车（' + getCartCount() + '件）\')"'
+              cartCount: DDMC.cart.count(getCartCount()),
+              onCartAttr: 'onclick="DDMC.go(\'cart\', \'前往购物车（' + getCartCount() + '件）\')"'
             }) +
             '<div class="px-12 pb-8 flex items-center justify-between gap-8">' +
               '<span class="type-standard-12 text-inverse">' + SCENE_CONFIG.subtitle + '</span>' +
@@ -173,6 +173,7 @@
     }
 
     function renderView(openSheetId) {
+      state.cart = DDMC.cart.sync(QUALITY_PRODUCTS, state.cart);
       document.getElementById('app-root').innerHTML =
         '<div class="ddmc-page-scroll bg-page">' +
           renderBlockQualityChannelHeader() +
@@ -194,5 +195,8 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'traceSheet' ? 'trace-sheet' : '');
+      },
+      onShow() {
+        renderView();
       }
     });

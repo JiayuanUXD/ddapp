@@ -81,7 +81,7 @@
           DDMC.navBar({
             appearance: 'standard',
             title: SCENE_CONFIG.title + (totalUnread > 0 ? '(' + totalUnread + ')' : ''),
-            onBackAttr: 'onclick="DDMC.toast(\'返回首页\')"',
+            onBackAttr: 'onclick="DDMC.back(\'home\', \'返回首页\')"',
             rightText: '全部已读',
             onRightTextAttr: 'onclick="handleMarkAllRead()"'
           }) +
@@ -159,7 +159,7 @@
     function renderView(openSheetId) {
       document.getElementById('app-root').innerHTML =
         renderBlockMessageCenterHeader() +
-        '<div class="ddmc-page-scroll bg-page">' +
+        '<div data-scroll-key="' + state.activeCategory + '" class="ddmc-page-scroll bg-page">' +
           renderBlockMessageList() +
         '</div>' +
         DDMC.homeIndicator('bg-page');

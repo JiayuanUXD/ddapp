@@ -7,12 +7,12 @@
     // 【第 1 段：场景数据与文案配置区】
     const SCENE_CONFIG = {
       userName: '豆芽儿',
-      phoneMasked: '130****8876',
+      phoneMasked: '138****8820',
       avatarImage: DDMC.media('user-avatar'),
       freeVegImage: DDMC.media('greens'),
       assets: [
         { key: 'coupons', label: '优惠券', val: '30', badge: '' },
-        { key: 'balance', label: '余额·充值', val: '¥1000.9', badge: '' },
+        { key: 'balance', label: '余额·充值', val: '¥10.0', badge: '' },
         { key: 'points', label: '福利·积分', val: '80', badge: '+15 签到领' }
       ],
       orderEntries: [
@@ -30,13 +30,13 @@
         { label: '福利中心', image: DDMC.media('ad-welfare') }
       ],
       services: [
-        { label: '收货地址', icon: 'Location' },
+        { label: '收货地址', icon: 'Location', page: 'address-select' },
         { label: '开具发票', icon: 'Filter' },
         { label: '客服与帮助', icon: 'Headphones', action: 'service' },
         { label: '商品收藏', icon: 'Star' },
-        { label: '菜谱', icon: 'Recipe' },
+        { label: '菜谱', icon: 'Recipe', page: 'recipe-ai' },
         { label: '扫一扫', icon: 'Scanner' },
-        { label: '消息通知', icon: 'Bell' },
+        { label: '消息通知', icon: 'Bell', page: 'message-center' },
         { label: '分享好物', icon: 'Share' },
         { label: '意见反馈', icon: 'More' },
         { label: '系统设置', icon: 'Settings' }
@@ -74,8 +74,17 @@
     }
 
     window.handleProfileSubPage = function (page) {
+      const target = { coupons: 'coupons', service: 'customer-service' }[page];
+      if (DDMC.hasPage(target)) {
+        DDMC.go(target);
+        return;
+      }
       state.subPage = page;
       renderView();
+    };
+
+    window.handleOpenOrders = function (label) {
+      DDMC.go(DDMC.hasPage('order-list') ? 'order-list' : 'order-detail', '查看「' + label + '」');
     };
 
     window.handleToggleVipStatus = function () {
@@ -103,7 +112,7 @@
             '</div>' +
             '<div class="flex items-center gap-12 shrink-0">' +
               '<button type="button" onclick="handleProfileSubPage(\'service\')" aria-label="客服">' + DDMC.icon('Headphones', 20, 'icon-primary') + '</button>' +
-              '<button type="button" onclick="DDMC.toast(\'打开消息通知\')" aria-label="消息">' + DDMC.icon('Bell', 20, 'icon-primary') + '</button>' +
+              '<button type="button" onclick="DDMC.go(\'message-center\', \'打开消息通知\')" aria-label="消息">' + DDMC.icon('Bell', 20, 'icon-primary') + '</button>' +
               '<button type="button" onclick="DDMC.toast(\'打开系统设置\')" aria-label="设置">' + DDMC.icon('Settings', 20, 'icon-primary') + '</button>' +
             '</div>' +
           '</div>' +
@@ -141,7 +150,7 @@
         '<div data-ddmc-block="ProfileOrderBelt" class="px-9">' +
           '<div class="bg-card rounded-card p-12 grid grid-cols-5 gap-4 text-center">' +
             SCENE_CONFIG.orderEntries.map(entry => (
-              '<button type="button" onclick="DDMC.toast(\'查看「' + entry.label + '」\')" class="flex flex-col items-center gap-4">' +
+              '<button type="button" onclick="handleOpenOrders(\'' + entry.label + '\')" class="flex flex-col items-center gap-4">' +
                 DDMC.icon(entry.icon, 22, 'icon-primary') +
                 '<span class="type-standard-10 text-primary">' + entry.label + '</span>' +
               '</button>'
@@ -172,7 +181,7 @@
           '</div>' +
           '<div class="bg-card rounded-card p-12 grid grid-cols-5 gap-8 text-center">' +
             SCENE_CONFIG.services.map(s => (
-              '<button type="button" onclick="' + (s.action === 'service' ? 'handleProfileSubPage(\'service\')' : 'DDMC.toast(\'进入' + s.label + '\')') + '" class="flex flex-col items-center gap-4">' +
+              '<button type="button" onclick="' + (s.action === 'service' ? 'handleProfileSubPage(\'service\')' : 'DDMC.go(\'' + (s.page || '') + '\', \'进入' + s.label + '\')') + '" class="flex flex-col items-center gap-4">' +
                 DDMC.icon(s.icon, 20, 'icon-primary') +
                 '<span class="type-standard-10 text-secondary truncate w-full">' + s.label + '</span>' +
               '</button>'
@@ -197,7 +206,7 @@
               '</div>' +
               '<div class="flex flex-1 min-w-0 items-center justify-between px-12 py-9" style="border-left:0.5px dashed var(--coupon-card-divider);">' +
                 '<div class="flex flex-col gap-2 min-w-0"><span class="type-header-14 text-primary truncate">' + c.title + '</span><span class="type-standard-11 text-tertiary">' + c.expire + '</span></div>' +
-                '<button type="button" onclick="DDMC.toast(\'已选用「' + c.title + '」去凑单\')" class="rounded-full px-12 py-3 type-header-12 text-inverse shrink-0" style="background:var(--coupon-card-cta-bg);">去使用</button>' +
+                '<button type="button" onclick="DDMC.go(\'coupon-gather\', \'已选用「' + c.title + '」去凑单\')" class="rounded-full px-12 py-3 type-header-12 text-inverse shrink-0" style="background:var(--coupon-card-cta-bg);">去使用</button>' +
               '</div>' +
             '</div>'
           )).join('') +
@@ -243,7 +252,7 @@
             renderBlockCouponBelt() +
             renderBlockPromoAndServiceGrid() +
           '</div>' +
-          DDMC.tabBar({ activeKey: 'profile', cartCount: 4 });
+          DDMC.tabBar({ activeKey: 'profile', cartCount: DDMC.cart.count(4) });
       }
       document.getElementById('app-sheets').innerHTML = '';
     }
@@ -257,6 +266,9 @@
       },
       onRender(stateName) {
         resetByStateName(stateName);
+        renderView();
+      },
+      onShow() {
         renderView();
       }
     });

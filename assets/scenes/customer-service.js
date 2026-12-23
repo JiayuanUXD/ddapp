@@ -102,7 +102,7 @@
             DDMC.navBar({
               appearance: isMember ? 'standard' : 'immersive',
               title: isMember ? '绿卡专属客服' : '联系客服',
-              onBackAttr: 'onclick="DDMC.toast(\'返回个人中心\')"'
+              onBackAttr: 'onclick="DDMC.back(\'profile\', \'返回个人中心\')"'
             }) +
             '<div class="px-16 pb-12 pt-4 flex items-center justify-between gap-9">' +
               '<div class="flex flex-col gap-4">' +
@@ -178,9 +178,9 @@
       const isMember = state.theme === 'member';
       return (
         '<div data-ddmc-block="ServiceCenterFooter" class="shrink-0 bg-card border-t px-12 py-8 flex items-center gap-9">' +
-          '<button type="button" onclick="DDMC.toast(\'正在拨打叮咚官方客服热线 400-888-8888\')" class="ddmc-btn ddmc-btn--neutral ddmc-btn--xlarge shrink-0">客服热线</button>' +
-          '<button type="button" onclick="DDMC.openSheet(\'chat-sheet\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge flex-1">' +
-            (isMember ? '专属在线客服 7:00-23:00' : '在线客服 7:00-22:00' + (state.unreadCount > 0 ? '（' + state.unreadCount + '条未读）' : '')) +
+          '<button type="button" onclick="DDMC.toast(\'正在拨打叮咚官方客服热线 400-888-8888\')" class="ddmc-btn ddmc-btn--neutral ddmc-btn--xlarge shrink-0" style="padding-inline:12px;">客服热线</button>' +
+          '<button type="button" onclick="DDMC.openSheet(\'chat-sheet\')" class="ddmc-btn ddmc-btn--primary ddmc-btn--xlarge flex-1" style="padding-inline:12px;">' +
+            (isMember ? '专属在线客服 7:00-23:00' : '在线客服' + (state.unreadCount > 0 ? '（' + state.unreadCount + '条未读）' : '')) +
           '</button>' +
         '</div>'
       );

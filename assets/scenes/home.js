@@ -48,9 +48,9 @@
         ]
       ],
       frenzyItems: [
-        { id: 'hf1', title: '鲜活青壳基围虾', price: '16.9', originalPrice: '24.9', image: DDMC.media('shrimp') },
-        { id: 'hf2', title: '保萝工坊黄油可颂', price: '9.9', originalPrice: '14.8', image: DDMC.media('bakery') },
-        { id: 'hf3', title: '崇明有机鸡毛菜', price: '5.9', originalPrice: '8.9', image: DDMC.media('greens') }
+        { id: 'hf1', title: '鲜活青壳基围虾 约250g/份', price: '19.9', originalPrice: '24.9', image: DDMC.media('shrimp') },
+        { id: 'hf2', title: '保萝工坊黄油可颂 4只装', price: '9.9', originalPrice: '14.8', image: DDMC.media('bakery') },
+        { id: 'hf3', title: '崇明有机鸡毛菜 300g', price: '4.9', originalPrice: '6.9', image: DDMC.media('greens') }
       ],
       feedTabs: [
         { key: 'all', label: '猜你喜欢', sub: '精选推荐' },
@@ -63,7 +63,7 @@
           title: '丹东红颜奶油草莓 约300g/盒', benefit: '大棚现摘 | 奶香浓郁爆汁',
           tags: [{ label: '满39减8', tone: 'pink' }, { label: '明日达', tone: 'green' }],
           rankText: '时令草莓热销榜第1名',
-          price: '19.9', originalPrice: '26.8', unit: '/盒', image: DDMC.media('strawberry')
+          price: '20.9', originalPrice: '26.8', unit: '/盒', image: DDMC.media('strawberry')
         },
         {
           id: 'hp2', tab: 'brand', cornerBadge: '热卖', titleTag: '叮咚王牌',
@@ -88,6 +88,8 @@
         }
       ]
     };
+
+    const HOME_PRODUCTS = [...SCENE_CONFIG.frenzyItems, ...SCENE_CONFIG.feedProducts];
 
     // 【第 2 段：状态机与交互事件区】
     let state = {
@@ -122,18 +124,24 @@
       state.showCouponModal = false;
       if (goGather) state.frenzyCouponClaimed = true;
       renderView();
-      if (goGather) DDMC.toast('已领取专属红包并前往凑单会场');
+      if (goGather) DDMC.go('coupon-gather', '已领取专属红包并前往凑单会场');
     };
 
     function getTotalCartCount() {
       return Object.values(state.cart).reduce((s, q) => s + q, 0);
     }
 
+    /** 多页原型里各页共用同一个收货地址 */
+    function getAddress() {
+      return DDMC.store.address || SCENE_CONFIG.addresses.find(a => a.id === state.addressId) || SCENE_CONFIG.addresses[0];
+    }
+
     window.handleSelectAddress = function (id) {
       state.addressId = id;
+      const addr = SCENE_CONFIG.addresses.find(a => a.id === id);
+      if (DDMC.hasPage('home') && addr) DDMC.store.address = { title: addr.title, detail: addr.detail.split(' · ')[0] };
       DDMC.closeSheet();
       renderView();
-      const addr = SCENE_CONFIG.addresses.find(a => a.id === id);
       DDMC.toast('已切换配送地址：' + (addr ? addr.title : ''));
     };
 
@@ -145,6 +153,10 @@
     window.handleSelectFeedTab = function (key) {
       state.activeFeedTab = key;
       renderView();
+    };
+
+    window.handleHomeSearch = function () {
+      DDMC.go(DDMC.hasPage('search-overlay') ? 'search-overlay' : 'search-result', '正在搜索：' + SCENE_CONFIG.searchHotWord);
     };
 
     window.handleHomeAddCart = function (id) {
@@ -167,7 +179,7 @@
 
     // 【第 3 段：独立楼层与半屏浮层渲染函数区】
     function renderBlockHomeHeader() {
-      const addr = SCENE_CONFIG.addresses.find(a => a.id === state.addressId) || SCENE_CONFIG.addresses[0];
+      const addr = getAddress();
       if (state.scrolled) {
         return (
           '<div data-ddmc-block="HomeHeader" class="shrink-0 flex flex-col bg-card border-b">' +
@@ -176,7 +188,7 @@
               '<div class="flex flex-1 items-center gap-6 rounded-full bg-page" style="height:var(--search-bar-input-height);padding-inline:9px 2px;">' +
                 DDMC.icon('Search', 16, 'icon-primary') +
                 '<span class="type-standard-14 text-secondary flex-1 truncate">' + SCENE_CONFIG.searchHotWord + '</span>' +
-                '<button type="button" onclick="DDMC.toast(\'正在搜索：' + SCENE_CONFIG.searchHotWord + '\')" class="rounded-full type-standard-12 text-inverse flex items-center justify-center shrink-0" style="width:var(--search-bar-btn-width);height:var(--search-bar-btn-height);background:var(--search-bar-btn-bg);">搜索</button>' +
+                '<button type="button" onclick="handleHomeSearch()" class="rounded-full type-standard-12 text-inverse flex items-center justify-center shrink-0" style="width:var(--search-bar-btn-width);height:var(--search-bar-btn-height);background:var(--search-bar-btn-bg);">搜索</button>' +
               '</div>' +
             '</div>' +
           '</div>'
@@ -198,14 +210,14 @@
               '</button>' +
               '<div class="flex items-center gap-12 shrink-0">' +
                 '<button type="button" onclick="DDMC.toast(\'打开扫一扫\')" class="flex" aria-label="扫一扫">' + DDMC.icon('Scanner', 20, 'icon-inverse') + '</button>' +
-                '<button type="button" onclick="DDMC.toast(\'打开消息中心\')" class="flex" aria-label="消息">' + DDMC.icon('Bell', 20, 'icon-inverse') + '</button>' +
+                '<button type="button" onclick="DDMC.go(\'message-center\', \'打开消息中心\')" class="flex" aria-label="消息">' + DDMC.icon('Bell', 20, 'icon-inverse') + '</button>' +
               '</div>' +
             '</div>' +
             '<div class="flex items-center gap-8 px-9 pb-8">' +
               '<div class="flex flex-1 items-center gap-6 rounded-full bg-card" style="height:var(--search-bar-input-height);padding-inline:9px 2px;">' +
                 DDMC.icon('Search', 16, 'icon-primary') +
                 '<span class="type-standard-14 text-secondary flex-1 truncate">' + SCENE_CONFIG.searchHotWord + '</span>' +
-                '<button type="button" onclick="DDMC.toast(\'正在搜索：' + SCENE_CONFIG.searchHotWord + '\')" class="rounded-full type-standard-12 text-inverse flex items-center justify-center shrink-0" style="width:var(--search-bar-btn-width);height:var(--search-bar-btn-height);background:var(--search-bar-btn-bg);">搜索</button>' +
+                '<button type="button" onclick="handleHomeSearch()" class="rounded-full type-standard-12 text-inverse flex items-center justify-center shrink-0" style="width:var(--search-bar-btn-width);height:var(--search-bar-btn-height);background:var(--search-bar-btn-bg);">搜索</button>' +
               '</div>' +
             '</div>' +
             '<div class="flex items-center justify-between px-12 pb-6">' +
@@ -217,7 +229,7 @@
             '</div>' +
             '<div class="grid grid-cols-5 gap-6 px-9 pb-6">' +
               SCENE_CONFIG.featureStrips.map(f => (
-                '<button type="button" onclick="DDMC.toast(\'进入「' + f.label + '」专区\')" class="bg-card rounded-8 p-4 flex flex-col items-center gap-3">' +
+                '<button type="button" onclick="DDMC.go(\'quality-love\', \'进入「' + f.label + '」专区\')" class="bg-card rounded-8 p-4 flex flex-col items-center gap-3">' +
                   '<span class="type-header-10 text-primary truncate w-full text-center">' + f.label + '</span>' +
                   '<img src="' + f.image + '" alt="" class="rounded-6 w-full object-cover" style="aspect-ratio:1/1;" />' +
                 '</button>'
@@ -234,7 +246,7 @@
         '<div data-ddmc-block="HomeIconGrid" class="bg-card rounded-t-card px-9 pt-12 pb-9 flex flex-col gap-9 relative" style="margin-top:calc(-1 * var(--space-9));">' +
           '<div class="grid grid-cols-5 gap-8">' +
             icons.map(ic => (
-              '<button type="button" onclick="DDMC.toast(\'进入「' + ic.label + '」频道\')" class="flex flex-col items-center gap-3 relative">' +
+              '<button type="button" onclick="DDMC.go(\'category\', \'进入「' + ic.label + '」频道\', { tab: true })" class="flex flex-col items-center gap-3 relative">' +
                 '<div class="flex items-center justify-center overflow-hidden rounded-8" style="width:44px;height:44px;">' +
                   '<img src="' + ic.image + '" alt="" class="w-full h-full object-contain" />' +
                 '</div>' +
@@ -254,7 +266,7 @@
     function renderBlockOutingBanner() {
       return (
         '<div data-ddmc-block="HomePromoBanner" class="px-9">' +
-          '<button type="button" onclick="DDMC.toast(\'进入「一站购齐出游食材」会场\')" class="relative w-full rounded-card overflow-hidden flex items-center text-left" style="height:82px;">' +
+          '<button type="button" onclick="DDMC.go(\'promo-venue\', \'进入「一站购齐出游食材」会场\')" class="relative w-full rounded-card overflow-hidden flex items-center text-left" style="height:82px;">' +
             '<img src="' + SCENE_CONFIG.outingBannerImage + '" alt="" class="absolute inset-0 w-full h-full object-cover" />' +
             '<div class="ddmc-image-dim"></div>' +
             '<div class="relative flex flex-col gap-4 px-12">' +
@@ -388,7 +400,7 @@
             '<div class="ddmc-sheet-header border-b"><span class="type-header-16 text-primary">选择收货地址</span><button type="button" class="ddmc-sheet-close" onclick="DDMC.closeSheet()" aria-label="关闭">' + DDMC.icon('Sheet Close', 24) + '</button></div>' +
             '<div class="ddmc-sheet-body p-12 flex flex-col gap-8">' +
               SCENE_CONFIG.addresses.map(a => {
-                const active = a.id === state.addressId;
+                const active = a.title === getAddress().title;
                 return (
                   '<button type="button" onclick="handleSelectAddress(\'' + a.id + '\')" class="bg-card rounded-card p-12 flex items-center justify-between text-left" style="' + (active ? 'border:0.5px solid var(--color-border-brand);' : '') + '">' +
                     '<div class="flex flex-col gap-4 min-w-0">' +
@@ -406,13 +418,14 @@
     }
 
     function renderView(openSheetId) {
+      state.cart = DDMC.cart.sync(HOME_PRODUCTS, state.cart);
       document.getElementById('app-root').innerHTML =
         (state.scrolled ? renderBlockHomeHeader() : '') +
         '<div class="ddmc-page-scroll bg-page flex flex-col gap-9">' +
           (state.scrolled ? '' : renderBlockHomeHeader() + renderBlockIconGrid() + renderBlockOutingBanner() + renderBlockTodayFrenzy()) +
           renderBlockFeedWaterfall() +
         '</div>' +
-        DDMC.tabBar({ activeKey: 'home', cartCount: getTotalCartCount() });
+        DDMC.tabBar({ activeKey: 'home', cartCount: DDMC.cart.count(getTotalCartCount()) });
 
       renderSheets();
       if (openSheetId) setTimeout(() => DDMC.openSheet(openSheetId), 30);
@@ -430,5 +443,8 @@
       onRender(stateName) {
         resetByStateName(stateName);
         renderView(stateName === 'addressSheet' ? 'address-sheet' : '');
+      },
+      onShow() {
+        renderView();
       }
     });
