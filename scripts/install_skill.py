@@ -54,7 +54,7 @@ TARGETS = {
     'warp':        ('Warp',                 '.warp/skills',        '.warp/skills'),
 }
 
-COPY_FILES = ['SKILL.md', 'skill.json', 'demo-fresh-fruit-prototype.html']
+COPY_FILES = ['SKILL.md', 'skill.json', 'demo-home-prototype.html']
 COPY_DIRS = ['references', 'scripts']
 ASSET_ITEMS = ['prototype-shell.html', 'tokens-extra.json', 'directions-starter.js', 'scenes']
 GALLERY_ASSET_ITEMS = ['media-catalog.json', 'media-fallback.json']

@@ -265,14 +265,14 @@ class TestBrowserCheckCli(unittest.TestCase):
                               capture_output=True, text=True, env={**os.environ, **env})
 
     def test_without_browser_static_result_stands_but_gap_is_stated(self):
-        done = self.run_cli(str(REPO_ROOT / 'demo-fresh-fruit-prototype.html'), DDAPP_CHROME='/no/such/browser')
+        done = self.run_cli(str(REPO_ROOT / 'demo-home-prototype.html'), DDAPP_CHROME='/no/such/browser')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn('未做浏览器校验', done.stdout)
 
     @unittest.skipUnless(Path('/bin/false').exists(), '用 /bin/false 模拟启动失败的浏览器')
     def test_browser_that_cannot_start_is_not_blamed_on_the_page(self):
         """沙盒里常见：装了浏览器但起不来。应说明没查，而不是判原型不合格。"""
-        done = self.run_cli(str(REPO_ROOT / 'demo-fresh-fruit-prototype.html'), DDAPP_CHROME='/bin/false')
+        done = self.run_cli(str(REPO_ROOT / 'demo-home-prototype.html'), DDAPP_CHROME='/bin/false')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn('未做浏览器校验', done.stdout)
         self.assertIn('启动失败', done.stdout)
@@ -292,7 +292,7 @@ class TestScenesInBrowser(unittest.TestCase):
     def test_demo_and_all_scenes_pass(self):
         with tempfile.TemporaryDirectory() as tmp:
             pages = [np.scaffold(sid, None, tmp, scene=sid, offline=True) for sid in np.load_scenes()]
-            pages.append(REPO_ROOT / 'demo-fresh-fruit-prototype.html')
+            pages.append(REPO_ROOT / 'demo-home-prototype.html')
             with ThreadPoolExecutor(max_workers=2) as pool:
                 reports = list(pool.map(bc.check, pages))
         self.assertEqual({p.name: r.errors for p, r in zip(pages, reports) if r.errors}, {})

@@ -28,7 +28,7 @@ import new_prototype as np
 import validate_prototype as vp
 
 ROOT = Path(__file__).resolve().parent.parent
-DEMO = 'demo-fresh-fruit-prototype.html'
+DEMO = 'demo-home-prototype.html'
 MANIFEST = 'assets/scenes/manifest.json'
 RECIPES = 'references/03-block-and-page-patterns.md'
 SPECS = 'references/02-ui-and-biz-specs.md'

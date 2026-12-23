@@ -21,7 +21,7 @@ import new_prototype as np
 import update_skill as upd
 import validate_prototype as vp
 
-DEMO = REPO_ROOT / 'demo-fresh-fruit-prototype.html'
+DEMO = REPO_ROOT / 'demo-home-prototype.html'
 SHELL = REPO_ROOT / 'assets' / 'prototype-shell.html'
 ANCHOR = 'DDMC.setupPrototype({'
 
@@ -49,23 +49,18 @@ class TestValidator(unittest.TestCase):
         self.assertIn(f'只读第 {script_line} 行之后', (REPO_ROOT / 'SKILL.md').read_text(encoding='utf-8'))
 
     def test_demo_product_images_match_their_names(self):
-        """名称里的水果图库有实拍时就用那张；没有实拍的各用各的图案，不能两件商品共用一张。"""
+        """示例页商品图各自对应真实内联图库素材，不能多件商品共用同一张图。"""
         aliases = json.loads((REPO_ROOT / 'assets/media-catalog.json').read_text(encoding='utf-8'))['aliases']
-        products = re.findall(r"title: '([^']+)',(?:(?!title:).)*?image: (.+?),?\n", self.demo, re.S)
-        self.assertEqual(len(products), 9)
-        self.assertEqual(len({image for _, image in products}), 9)
+        products = re.findall(r"title: '([^']+)',(?:(?!title:).)*?image: (DDMC\.media\('([^']+)'\))", self.demo, re.S)
+        self.assertGreaterEqual(len(products), 7)
+        self.assertEqual(len({key for _, _, key in products}), len(products))
         inlined = json.loads(np.MEDIA_SLOT_RE.search(self.demo)[1])
-        photos = 0
-        for title, image in products:
-            name = next((alias for alias in aliases if alias in title), None)
+        for title, _expr, key in products:
             with self.subTest(title=title):
-                if name:
-                    photos += 1
-                    self.assertTrue(image.startswith(f"DDMC.media('{name}'"), image[:80])
-                    self.assertIn(name, inlined, '实拍图要内联进示例页')
-                else:
-                    self.assertNotIn('DDMC.media(', image)
-        self.assertEqual(photos, 4)
+                self.assertIn(key, inlined, '实拍图要内联进示例页')
+                matched = [aliases[a] for a in aliases if a in title]
+                if matched:
+                    self.assertIn(key, matched, f'{title} 使用了不匹配的素材键 {key}')
 
     def test_hardcoded_hex_flagged(self):
         content = inject(self.demo, 'const _bad = \'<div style="background:#fff">x</div>\';')
@@ -124,7 +119,9 @@ class TestValidator(unittest.TestCase):
         self.assertTrue(any('重复出现' in w and 'DemoHeader' in w for w in result.warnings))
 
     def test_missing_image_dim_on_header_backdrop_flagged(self):
-        content = self.demo.replace('ddmc-image-dim', 'ddmc-no-dim')
+        with tempfile.TemporaryDirectory() as tmp:
+            promo = np.scaffold('promo-dim', '会场压暗校验', tmp, scene='promo-venue', offline=True).read_text(encoding='utf-8')
+        content = promo.replace('ddmc-image-dim', 'ddmc-no-dim')
         result = vp.validate_content(content, 'bad.html')
         self.assertTrue(any('暗黑' in e and 'ddmc-image-dim' in e for e in result.errors))
 
@@ -139,9 +136,13 @@ class TestValidator(unittest.TestCase):
         self.assertFalse(any('颜色' in e for e in result.errors))
 
     def test_few_states_flagged(self):
-        content = self.demo
-        for label in ['已领双券抵扣态', '已满49免运费态', '优惠明细半屏展开态']:
-            content = re.sub(r"\w+: \{ label: '" + label + r"' \},?\n?", '', content)
+        content = re.sub(
+            r'(DDMC\.setupPrototype\(\{\s*states:\s*\{).*?(\n\s*\},)',
+            r"\1\n        default: { label: '默认态' },\n        other: { label: '另一态' }\2",
+            self.demo,
+            count=1,
+            flags=re.S,
+        )
         result = vp.validate_content(content, 'bad.html')
         self.assertTrue(any('状态' in e for e in result.errors))
 

@@ -97,8 +97,8 @@ class TestSyncDocs(unittest.TestCase):
     def test_shell_change_updates_counts_and_demo(self):
         self.replace('assets/prototype-shell.html', 'window.DDMC_ICONS = {', 'window.DDMC_ICONS = {"Extra":"<svg></svg>",')
         self.replace('assets/prototype-shell.html', '<body', '\n\n<body')
-        self.assert_sync_fixes('README.md', 'SKILL.md', 'demo-fresh-fruit-prototype.html')
-        demo = self.read('demo-fresh-fruit-prototype.html')
+        self.assert_sync_fixes('README.md', 'SKILL.md', 'demo-home-prototype.html')
+        demo = self.read('demo-home-prototype.html')
         self.assertIn('"Extra":"<svg></svg>"', demo)
         line = demo[:demo.index('<script id="prototype-app-script">')].count('\n') + 1
         self.assertIn(f'只读第 {line} 行之后', self.read('SKILL.md'))

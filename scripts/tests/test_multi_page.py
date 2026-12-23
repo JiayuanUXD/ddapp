@@ -82,7 +82,7 @@ class TestScaffoldPages(unittest.TestCase):
         self.assertIn("DDMC.definePage('home', '首页主频道'", app)
         self.assertIn("DDMC.definePage('cart', ", app)
         self.assertIn('<title>下单主链路</title>', content)
-        for key in ('home-hero', 'cart-soda'):  # 每个页面引用的图片都要进图片槽
+        for key in ('home-outing-banner', 'cart-soda'):  # 每个页面引用的图片都要进图片槽
             self.assertIn(f'"{key}"', content)
         self.assertEqual(vp.validate_file(out).errors, [])
 

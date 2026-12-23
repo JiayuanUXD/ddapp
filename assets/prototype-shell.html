@@ -1342,15 +1342,146 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      padding: 2px 6px;
-      border-radius: var(--radius-3);
-      background-color: #FFF6E6;
-      color: #9A5B13;
-      font: var(--text-standard-10);
+      padding-right: 4px;
+      border-radius: var(--radius-4);
+      background-color: rgba(255, 199, 69, 0.1);
+      color: #B28E60;
+      font: var(--text-standard-11);
+      max-width: 100%;
     }
     [data-theme="dark"] .ddmc-rank-pill {
-      background-color: #332512;
-      color: #F0B66A;
+      background-color: rgba(255, 199, 69, 0.14);
+      color: #CEA066;
+    }
+    .ddmc-title-tag {
+      display: inline-block;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+      padding: 1.5px 3px;
+      margin-right: 4px;
+      border-radius: var(--radius-3);
+      font: 500 10px/11px PingFang SC, -apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif;
+      white-space: nowrap;
+    }
+    .ddmc-title-tag--new {
+      background-image: linear-gradient(90deg, #9DFF4C 0%, #CBF529 100%);
+      color: #1A1A1A;
+    }
+    .ddmc-title-tag--frenzy {
+      background-color: var(--title-tag-color-frenzy);
+      color: var(--color-text-inverse);
+    }
+    .ddmc-title-tag--presale {
+      background-color: var(--color-brand-default);
+      color: var(--color-text-inverse);
+    }
+    .ddmc-title-tag--trend {
+      background-color: #FF8A00;
+      color: var(--color-text-inverse);
+    }
+    .ddmc-title-tag--baby {
+      background-color: #FE6999;
+      color: var(--color-text-inverse);
+    }
+    .ddmc-title-tag--select {
+      background-color: #C9A856;
+      color: var(--color-text-inverse);
+    }
+    .ddmc-title-tag--brand {
+      background-color: #EA333E;
+      color: var(--color-text-inverse);
+    }
+    .ddmc-star-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 1px 3px;
+      border-radius: var(--radius-3);
+      background-color: var(--color-brand-subtle);
+      color: var(--color-brand-default);
+      font: var(--text-header-10);
+      white-space: nowrap;
+    }
+    .ddmc-mkt-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 3px;
+      border-radius: var(--radius-3);
+      border: 0.5px solid transparent;
+      font: var(--text-standard-11);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ddmc-mkt-tag--green {
+      background-color: var(--color-status-success-subtle);
+      border-color: var(--color-status-success-border);
+      color: var(--color-status-success);
+    }
+    .ddmc-mkt-tag--pink {
+      background-color: var(--color-status-error-subtle);
+      border-color: var(--color-status-error-border);
+      color: var(--color-status-error);
+    }
+    .ddmc-mkt-tag--orange {
+      background-color: #FFF8F2;
+      border-color: #FFD7B3;
+      color: #FF7A00;
+    }
+    [data-theme="dark"] .ddmc-mkt-tag--orange {
+      background-color: #392A1C;
+      border-color: #975415;
+    }
+    .ddmc-mkt-tag--blue {
+      background-color: var(--product-card-tag-blue-bg);
+      border-color: var(--product-card-tag-blue-border);
+      color: var(--product-card-tag-blue-text);
+    }
+    .ddmc-mkt-seg {
+      display: inline-flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .ddmc-mkt-seg__head {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 3px;
+      border-radius: var(--radius-3) 0 0 var(--radius-3);
+      background-color: var(--color-status-error);
+      color: var(--color-text-inverse);
+      font: 500 11px/12px PingFang SC, -apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif;
+    }
+    .ddmc-mkt-seg__body {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 3px;
+      border: 0.5px solid rgba(255, 49, 51, 0.35);
+      border-left-width: 0;
+      border-radius: 0 var(--radius-3) var(--radius-3) 0;
+      background-color: var(--color-bg-card);
+      color: var(--color-status-error);
+      font: var(--text-standard-11);
+    }
+    .ddmc-order-count {
+      color: #B28E60;
+      font: var(--text-standard-11);
+    }
+    [data-theme="dark"] .ddmc-order-count {
+      color: #CEA066;
+    }
+    .ddmc-img-badge-cold {
+      position: absolute;
+      top: var(--space-6);
+      right: var(--space-6);
+      padding: 2px 4px;
+      border-radius: var(--radius-4);
+      background-image: linear-gradient(164deg, #3F72F2 18%, #265BE1 96%);
+      color: var(--color-text-inverse);
+      font: var(--text-header-10);
+      white-space: nowrap;
     }
     .ddmc-promo-pill-red {
       background-color: var(--color-price-default);
@@ -2428,37 +2559,83 @@
           onAddAttr = '',
           actionHtml = ''
         } = opts;
+        const isColdBadge = item.cornerBadge && /^(冰鲜|鲜活|冷藏|冷冻)/.test(item.cornerBadge);
         const cornerBadge = item.cornerBadge
-          ? '<span class="absolute top-0 left-0 px-4 py-2 type-header-10 rounded-3 ddmc-promo-pill-green">' + item.cornerBadge + '</span>'
+          ? (isColdBadge
+              ? '<span class="ddmc-img-badge-cold">' + item.cornerBadge + '</span>'
+              : '<span class="absolute top-0 left-0 px-4 py-2 type-header-10 rounded-3 ddmc-promo-pill-green">' + item.cornerBadge + '</span>')
           : '';
+        const tagToneMap = {
+          '新品': 'new', '时令': 'new',
+          '疯抢': 'frenzy', '热卖': 'frenzy',
+          '预售': 'presale',
+          '趋势': 'trend',
+          '宝妈严选': 'baby',
+          '美麒麟': 'brand',
+          '叮咚心选': 'select', '叮咚王牌': 'select', '自营': 'select', '产地直采': 'select', '基地直采': 'select', '配料干净': 'select'
+        };
+        const titleTagTone = item.titleTagTone || (item.titleTag && tagToneMap[item.titleTag]) || 'presale';
         const titleTag = item.titleTag
-          ? '<span class="inline-block px-3 rounded-3 type-header-10 ddmc-promo-pill-green" style="margin-right:4px;">' + item.titleTag + '</span>'
+          ? '<span class="ddmc-title-tag ddmc-title-tag--' + titleTagTone + '"' + (titleTagTone === 'new' ? ' data-theme="light"' : '') + '>' + item.titleTag + '</span>'
           : '';
-        const tagsHtml = (item.tags || []).map(t => (
-          '<span class="type-standard-10 px-4 py-2 rounded-3 ' + (t.tone === 'green' ? 'bg-brand-subtle text-brand' : 'ddmc-promo-pill-pink') + '">' + t.label + '</span>'
-        )).join('');
+        const tagsHtml = (item.tags || []).map(t => {
+          if (t.tone === 'save' || t.tone === 'discount') {
+            const head = t.tone === 'discount' ? '折' : '省';
+            return '<span class="ddmc-mkt-seg"><span class="ddmc-mkt-seg__head">' + head + '</span><span class="ddmc-mkt-seg__body">' + t.label + '</span></span>';
+          }
+          const saveMatch = /^(?:特惠\s*)?(省\s*[\d.]+元?)$/.exec(t.label || '');
+          if (saveMatch) {
+            return '<span class="ddmc-mkt-seg"><span class="ddmc-mkt-seg__head">省</span><span class="ddmc-mkt-seg__body">' + saveMatch[1] + '</span></span>';
+          }
+          const tone = t.tone === 'green' ? 'green' : t.tone === 'orange' ? 'orange' : t.tone === 'blue' ? 'blue' : 'pink';
+          return '<span class="ddmc-mkt-tag ddmc-mkt-tag--' + tone + '">' + t.label + '</span>';
+        }).join('');
+        const rankTopSvg =
+          '<svg width="19" height="16" viewBox="0 0 19.2 16" fill="none" class="shrink-0">' +
+            '<defs><linearGradient id="rtG" x1="-9.6" y1="8" x2="6.1" y2="26.9" gradientUnits="userSpaceOnUse"><stop stop-color="#E6D7BE"/><stop offset="0.56" stop-color="#BD9B70"/><stop offset="1" stop-color="#BC9F79"/></linearGradient></defs>' +
+            '<path fill-rule="evenodd" clip-rule="evenodd" d="M0 4C0 1.79 1.79 0 4 0H19.2V12C19.2 14.21 17.41 16 15.2 16H4C1.79 16 0 14.21 0 12V4Z" fill="url(#rtG)"/>' +
+            '<path d="M7.03 4.93H2.64L2.38 6.23H3.87L2.88 11.2H4.34L5.33 6.23H6.77L7.03 4.93Z" fill="#FDF4E4"/>' +
+            '<path fill-rule="evenodd" clip-rule="evenodd" d="M9.82 4.88C11.11 4.88 11.79 5.77 11.79 6.71C11.79 6.99 11.73 7.46 11.61 8.07C11.39 9.16 11.22 9.95 10.64 10.53C10.15 11.02 9.44 11.25 8.86 11.25C7.57 11.25 6.89 10.36 6.89 9.42C6.89 9.14 6.95 8.67 7.07 8.07C7.29 6.98 7.46 6.18 8.04 5.6C8.54 5.11 9.24 4.88 9.82 4.88ZM10.15 8.07C10.22 7.71 10.31 7.16 10.31 6.84C10.31 6.4 10.05 6.17 9.7 6.17C9.45 6.17 9.22 6.29 9.06 6.47C8.87 6.68 8.75 7 8.53 8.07C8.46 8.43 8.37 8.97 8.37 9.3C8.37 9.73 8.63 9.97 8.98 9.97C9.23 9.97 9.46 9.84 9.62 9.67C9.81 9.46 9.93 9.13 10.15 8.07Z" fill="#FDF4E4"/>' +
+            '<path fill-rule="evenodd" clip-rule="evenodd" d="M15.53 4.93C16.54 4.93 17.26 5.59 17.26 6.68C17.26 7.76 16.45 8.88 14.89 8.88H13.92L13.45 11.2H11.99L13.25 4.93H15.53ZM14.95 7.58C15.61 7.58 15.79 7.04 15.79 6.81C15.79 6.48 15.65 6.23 15.27 6.23H14.46L14.18 7.58H14.95Z" fill="#FDF4E4"/>' +
+          '</svg>';
+        const rankArrowSvg = '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" class="shrink-0"><path d="M3.5 2L5.5 4.5L3.5 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const rankTextHtml = item.rankText
+          ? String(item.rankText).replace(/(第)(\d+)(名)/, '$1<span class="text-price">$2</span>$3')
+          : '';
         const rankHtml = item.rankText
-          ? '<span class="ddmc-rank-pill truncate max-w-full"><strong>TOP</strong><span>' + item.rankText + '</span></span>'
+          ? '<span class="ddmc-rank-pill self-start">' + rankTopSvg + '<span class="truncate">' + rankTextHtml + '</span>' + rankArrowSvg + '</span>'
+          : '';
+        const benefitRow = (item.star || item.benefit)
+          ? '<div class="flex items-center gap-3 min-w-0">' +
+              (item.star ? '<span class="ddmc-star-badge">五星</span>' : '') +
+              (item.benefit ? '<span class="type-standard-11 text-tertiary truncate flex-1 min-w-0">' + item.benefit + '</span>' : '') +
+            '</div>'
+          : '';
+        const orderHtml = item.orderCount || item.salesText
+          ? '<span class="ddmc-order-count truncate">' + (item.orderCount || item.salesText) + '</span>'
           : '';
         const rightCtrl = actionHtml || cartButton({ size: layout === 'grid' ? 'large' : 'medium', count: cartCount, onClickAttr: onAddAttr });
 
         if (layout === 'grid') {
           return (
-            '<div ' + productLink(item) + ' class="bg-card rounded-card overflow-hidden flex flex-col">' +
+            '<div ' + productLink(item) + ' class="bg-card rounded-card overflow-hidden flex flex-col" data-product-card="' + (item.id || '') + '">' +
               '<div class="relative w-full overflow-hidden" style="aspect-ratio:1/1;background:var(--cart-item-group-image-overlay);">' +
                 '<img src="' + (item.image || '') + '" alt="" class="w-full h-full object-cover" />' +
                 cornerBadge +
               '</div>' +
               '<div class="p-9 flex flex-col flex-1 justify-between gap-6">' +
-                '<div class="flex flex-col gap-3">' +
+                '<div class="flex flex-col gap-4">' +
                   '<p class="type-header-14 text-primary line-clamp-2">' + titleTag + (item.title || '') + '</p>' +
-                  (item.benefit ? '<span class="type-standard-10 text-tertiary truncate">' + item.benefit + '</span>' : '') +
+                  benefitRow +
                   (tagsHtml ? '<div class="flex items-center flex-wrap gap-3">' + tagsHtml + '</div>' : '') +
-                  rankHtml +
+                  orderHtml +
                 '</div>' +
-                '<div class="flex items-end justify-between mt-3">' +
-                  price(item.price, { size: 'card', unit: item.unit || '', originalPrice: item.originalPrice || '' }) +
-                  rightCtrl +
+                '<div class="flex flex-col gap-4">' +
+                  '<div class="flex items-end justify-between">' +
+                    price(item.price, { size: 'card', unit: item.unit || '', originalPrice: item.originalPrice || '' }) +
+                    '<span class="inline-flex shrink-0" data-cart-slot="' + (item.id || '') + '">' + rightCtrl + '</span>' +
+                  '</div>' +
+                  rankHtml +
                 '</div>' +
               '</div>' +
             '</div>'
@@ -2466,7 +2643,7 @@
         }
 
         return (
-          '<div ' + productLink(item) + ' class="flex gap-8 items-stretch pb-9 border-b">' +
+          '<div ' + productLink(item) + ' class="flex gap-8 items-stretch pb-9 border-b" data-product-card="' + (item.id || '') + '">' +
             '<div class="relative rounded-8 overflow-hidden shrink-0" style="width:94px;height:94px;background:var(--cart-item-group-image-overlay);">' +
               '<img src="' + (item.image || '') + '" alt="" class="w-full h-full object-cover" />' +
               cornerBadge +
@@ -2474,14 +2651,14 @@
             '<div class="flex flex-col flex-1 min-w-0 justify-between gap-4">' +
               '<div class="flex flex-col gap-3">' +
                 '<p class="type-header-14 text-primary line-clamp-2">' + titleTag + (item.title || '') + '</p>' +
-                (item.benefit ? '<span class="type-standard-10 text-tertiary truncate">' + item.benefit + '</span>' : '') +
+                benefitRow +
                 (tagsHtml ? '<div class="flex items-center flex-wrap gap-3">' + tagsHtml + '</div>' : '') +
-                (item.salesText ? '<span class="type-standard-10 text-tertiary">' + item.salesText + '</span>' : '') +
+                orderHtml +
               '</div>' +
               '<div class="flex flex-col gap-3">' +
                 '<div class="flex items-end justify-between">' +
                   price(item.price, { size: 'card', unit: item.unit || '', originalPrice: item.originalPrice || '' }) +
-                  rightCtrl +
+                  '<span class="inline-flex shrink-0" data-cart-slot="' + (item.id || '') + '">' + rightCtrl + '</span>' +
                 '</div>' +
                 rankHtml +
               '</div>' +

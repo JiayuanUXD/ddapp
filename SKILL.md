@@ -2,7 +2,7 @@
 name: ddapp
 description: Use when the user wants a standalone single-file HTML prototype, clickable demo or mockup of a 叮咚买菜（Dingdong / ddmc）App page or flow, or of a fresh-grocery instant-delivery App that has no visual style of its own yet（生鲜即时零售、买菜 App、前置仓到家）. Typical requests：高保真原型、交互原型、评审稿、可点击 demo，页面如生鲜首页、时令会场、秒杀、分类、搜索、商详、购物车与凑单、提单与配送时段、支付结果、订单履约与骑手轨迹、绿卡会员、领券、菜谱一键买齐、AI 饮食管家，或把这些页面串成完整流程. Example prompts："帮我搭个叮咚中秋会场原型，能发给同事看"、"画一个生鲜 App 从加购到支付的可点击流程". NOT for 其他品牌或其他行业的 App（服饰、美妆、数码、外卖餐饮、咖啡、记账、社区等，即使也要高保真原型、瀑布流、规格弹窗、领券）、PC 网页与后台系统，也不用于修改业务仓库里的页面配置（如 page.json）或走项目构建流程。
 metadata:
-  version: "1.7.1"
+  version: "1.8.0"
 ---
 
 # ddapp · 叮咚移动端高保真原型生成技能
@@ -26,13 +26,13 @@ metadata:
 ## 技能包内置文件地图
 
 - `assets/prototype-shell.html`：**单文件高保真原型公共底座**（含完整 CSS 变量、工具类、iPhone 16 Pro 可开关真机外壳、默认 390px 视口、顶部状态 Tab / 主题图标 / 真机框 / 楼层轮廓 / 一键截图工具栏、`window.DDMC` 运行时辅助函数）。**严禁全文读取本文件**，始终通过 `scripts/new_prototype.py` 复制生成。
-- `assets/scenes/`：**1:1 黄金场景设计稿库**（基于 Figma `App全链路页面` 收敛，由 `manifest.json` 索引，每个 `.js` 约 180~470 行三段式业务代码）。命中既有场景时**优先用 `--scene <id>` 直接克隆，再做差量修改**，最大程度还原设计稿。
+- `assets/scenes/`：**1:1 黄金场景设计稿库**（基于 Figma `App全链路页面` 收敛，由 `manifest.json` 索引，每个 `.js` 约 180~1130 行三段式业务代码）。命中既有场景时**优先用 `--scene <id>` 直接克隆，再做差量修改**，最大程度还原设计稿。
 - `assets/media-catalog.json` 与 `assets/media-fallback.json` 提供 61 项素材的图库索引和 6 张随包图（蔬菜、肉禽蛋、水产、水果及两张首页横幅）。其余类目自带离线 SVG，操作图标沿用底座 SVG。
 - `references/01-design-tokens.md`：语义颜色、字号排版类、间距白名单（`0/1/2/3/4/6/8/9/12/16/18/24/32px`）、圆角阶梯（`3/6/8/12/18/full`）与暗黑模式 5 条铁律。
 - `references/02-ui-and-biz-specs.md`：`window.DDMC` 内置 API 速查（含 `productImage` / `sceneBanner` / `stepper` / `tabBar`）、多页串联（`definePage` / `go` / `back` / 共用购物车），以及按钮、搜索栏、价格、加购车按钮、商品卡、优惠券、吸底栏、半屏浮层的标准 HTML 代码片段。
 - `references/03-block-and-page-patterns.md`：三大页面骨架（一级页 / 二级页 / 半屏浮层）与高频业务场景的楼层搭配蓝图、新楼层创作规范。
 - `references/04-directions-and-review.md`：新页面的布局方向稿怎么出（第 1 步用）、完成后对着截图自评的 9 项清单（第 4 步用）。
-- `demo-fresh-fruit-prototype.html`：**已按本技能标准做完的完整示例**（「时令鲜果尝鲜专场」）。如需对照写法，**只读第 2606 行之后的业务脚本段**（切勿从第 1 行读取前 2605 行重复底座）。
+- `demo-home-prototype.html`：**已按本技能标准做完的完整示例**（「叮咚买菜首页（改版）」，含频道吸顶、三行双屏金刚位与专属券弹窗）。如需对照写法，**只读第 2835 行之后的业务脚本段**（切勿从第 1 行读取前 2834 行重复底座）。
 - `scripts/new_prototype.py`：**脚手架**。支持 `--list-scenes` 查看全部黄金场景，一条命令从底座 + 场景设计稿拼装新原型，`--pages` 可把多个场景串成一个（第 3 步用），`--directions` 生成布局方向稿（第 1 步用），并会静默检查 `ddapp` 是否有新版本。
 - `scripts/validate_prototype.py`：**交付校验器**（第 4 步用）。先查代码：零硬编码颜色/间距/圆角/字号，CSS 变量、图标、类名、`DDMC` 接口、素材键、事件函数都真实存在，零远程资源，状态数 ≥ 3，楼层标记，母版完整性。本机有 Chrome / Edge 时再打开页面查：脚本报错、390px 横向溢出、主流程能否走到结果、点了没反应或点不到的控件，并可输出深浅色截图和自评表。
 - `scripts/browser_check.py`、`scripts/browser_probe.js`：校验器打开浏览器时用的部分，不需要单独运行。
@@ -46,7 +46,7 @@ metadata:
 
 ### 第 1 步：需求解析与黄金场景匹配
 阅读用户的文字需求，先跑 `python3 <本技能目录>/scripts/new_prototype.py --list-scenes`（或查阅 `assets/scenes/manifest.json`）判断是否命中已有黄金场景设计稿：
-- **命中已知场景（优先走「克隆 + 差量修改」）**：全链路已内置 **22 大黄金场景**——`home`（首页/含专属券弹窗）、`promo-venue`（会场/大促/疯抢/满减/新品变体）、`category`（分类导购）、`search-overlay`（搜索浮层/联想）、`search-result`（搜索结果双列/混排榜单/穹顶氛围/单列）、`product-detail`（商品详情）、`cart`（购物车/我常买）、`checkout`（提单确认）、`order-detail`（订单履约）、`profile`（个人中心）、`vip-club`（绿卡会员主页）、`recipe-ai`（灵魂菜谱/AI饮食管家）、`coupons`（我的优惠券/膨胀/兑换/历史）、`order-list`（订单列表）、`product-reviews`（商品评价详情）、`message-center`（消息中心）、`address-select`（选择收货地址）、`customer-service`（联系客服/绿卡专属客服）、`quality-love`（品质之爱频道）、`supermarket`（叮咚超市一级频道）、`payment-result`（支付结果/翻牌领券/免运费追加）、`coupon-gather`（优惠券/购物车促销凑单） → 直接用 `--scene <场景ID>` 克隆 1:1 设计稿，再基于用户需求改数据/增删楼层/调交互。
+- **命中已知场景（优先走「克隆 + 差量修改」）**：全链路已内置 **22 大黄金场景**——`home`（改版首页/频道吸顶/三行金刚位/专属券弹窗）、`promo-venue`（会场/大促/疯抢/满减/新品变体）、`category`（分类导购）、`search-overlay`（搜索浮层/联想）、`search-result`（搜索结果双列/混排榜单/穹顶氛围/单列）、`product-detail`（商品详情）、`cart`（购物车/我常买）、`checkout`（提单确认）、`order-detail`（订单履约）、`profile`（个人中心）、`vip-club`（绿卡会员主页）、`recipe-ai`（灵魂菜谱/AI饮食管家）、`coupons`（我的优惠券/膨胀/兑换/历史）、`order-list`（订单列表）、`product-reviews`（商品评价详情）、`message-center`（消息中心）、`address-select`（选择收货地址）、`customer-service`（联系客服/绿卡专属客服）、`quality-love`（品质之爱频道）、`supermarket`（叮咚超市一级频道）、`payment-result`（支付结果/翻牌领券/免运费追加）、`coupon-gather`（优惠券/购物车促销凑单） → 直接用 `--scene <场景ID>` 克隆 1:1 设计稿，再基于用户需求改数据/增删楼层/调交互。
 - **多个页面连着走**：需求里出现「从 A 点到 B」「整条流程」「底部导航能切」，或要给人演示一段完整路径时，用 `--pages` 把几个场景放进同一个 HTML，导航、返回、去结算会真的跳转，购物车、地址和订单在页面间保持一致。例：下单全链路 `--pages home,category,product-detail,cart,checkout,payment-result,order-detail,profile`。只要一个页面时不用。
 - **跨场景组合**：在同一个页面里用到两个场景的楼层时，以主场景 `--scene` 启动，参考另一场景的独立楼层渲染函数插入。
 - **全新创意页**：**先出 2～3 个布局方向给用户选，再做高保真**。运行 `python3 <本技能目录>/scripts/new_prototype.py <页面英文名> --directions --title "<页面中文名>" --out-dir <输出目录>`，按 `references/04-directions-and-review.md` 填好并看过截图，发给用户，问清选哪个，停下来等回复。选定后用 `--scene blank` 空白骨架，按 `references/01~03` 从零拼装。

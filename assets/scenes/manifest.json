@@ -1,16 +1,16 @@
 {
-  "version": "1.7.1",
+  "version": "1.8.0",
   "source": "Figma AJikPirZmrpaP59L6Gqhnn · App全链路页面 (25699:12512) & ddmc-ds 26页对齐",
   "scenes": [
     {
       "id": "home",
       "title": "首页主频道",
-      "brief": "首页/含专属券弹窗",
+      "brief": "改版首页/频道吸顶/三行金刚位/专属券弹窗",
       "file": "home.js",
-      "figmaNodes": ["25699:12981", "25699:12513", "25699:15296", "25699:19402", "25699:55933"],
-      "triggers": ["首页", "生鲜首页", "频道页", "金刚位", "金刚区", "今日疯抢", "首页弹窗", "首页券弹窗", "选地址", "前置仓定位"],
-      "states": ["default", "scrolled", "iconSwiped", "promoDialog", "couponModal", "addressSheet"],
-      "summary": "定位搜索顶栏 + 5列双页金刚位 + 今日疯抢 + 猜你喜欢双列流 + 首页营销/专属红包券弹窗/切地址半屏 + 5格TabBar"
+      "figmaNodes": ["27209:31158", "25699:12513", "25699:15296", "25699:19402", "25699:55933"],
+      "triggers": ["首页", "首页改版", "生鲜首页", "频道页", "频道吸顶", "金刚位", "三行金刚位", "今日疯抢", "首页弹窗", "首页券弹窗", "选地址", "前置仓定位"],
+      "states": ["default", "scrolled", "iconSwiped", "couponModal", "promoDialog", "addressSheet"],
+      "summary": "薄荷浅绿顶栏 + 6频道吸顶Tab + 三行15格双屏金刚位 + 出游横幅 + 今日疯抢 + 双列流 + 专属红包券/活动弹窗/选地址半屏 + 5格TabBar"
     },
     {
       "id": "promo-venue",

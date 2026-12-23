@@ -127,12 +127,12 @@ python3 <已安装技能目录>/scripts/update_skill.py
 |---|---|
 | `SKILL.md` | `ddapp` 主手册：触发场景、5 步流程、自查清单、常见失误 |
 | `skill.json` | 技能包元信息（版本、关键词、支持的 19 个 AI 平台清单） |
-| `assets/prototype-shell.html` | **轻量公共底座**（约 150 KB）。含 318 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
+| `assets/prototype-shell.html` | **轻量公共底座**（约 160 KB）。含 318 个核心设计变量（浅/暗黑）、工具类、字体、34 个紧凑矢量图标、可开关 iPhone 外壳与 `window.DDMC` 运行时 |
 | `assets/tokens-extra.json` | **长尾 CSS 变量按需补注库**（660 个浅色 / 110 个暗黑细分组件变量，与 `ddmc-ds` 同步）。生成时由 `new_prototype.py` 按引用注入，之后新增的引用用 `--refresh-tokens` 补上，保持底座轻量 |
 | `assets/scenes/` | **1:1 黄金场景设计稿库**。与 `ddmc-ds` 26 页全链路对齐沉淀的 22 大高保真场景脚本（新增 `supermarket` / `payment-result` / `coupon-gather`） |
 | `assets/media-catalog.json` / `assets/media-fallback.json` | 图库素材键、版本路径、校验值与 6 张随包兜底图 |
 | `assets/fresh-media-pack.json` | 源码仓库中的全量素材备份，可导出图库文件或用于本地生成 |
-| `demo-fresh-fruit-prototype.html` | 做完的完整示例（时令鲜果专场），不知道怎么写的先看它 |
+| `demo-home-prototype.html` | 做完的完整示例（改版首页：频道吸顶 + 三行双屏金刚位 + 专属券弹窗），不知道怎么写的先看它 |
 | `references/01-design-tokens.md` | 颜色、字号、间距、圆角、暗黑模式规则 |
 | `references/02-ui-and-biz-specs.md` | `window.DDMC` API 速查 + 按钮/商品卡/步进器/优惠券/吸底栏/半屏层的标准写法 |
 | `references/03-block-and-page-patterns.md` | 三类页面骨架 + 高频场景的楼层配方与 `--scene` 映射 |
@@ -150,15 +150,15 @@ python3 <已安装技能目录>/scripts/update_skill.py
 
 ## 直接看示例
 
-双击 `demo-fresh-fruit-prototype.html`，在浏览器里打开。顶部的工具栏可以切：
+双击 `demo-home-prototype.html`，在浏览器里打开。顶部的工具栏可以切：
 
-- **状态 Tab**：默认态 / 已领双券抵扣态 / 已满49免运费态 / 优惠明细半屏展开态 / 爆款售罄态（点击切换，也可以按左右方向键逐个看）
+- **状态 Tab**：首页改版首屏态 / 上滑吸顶态 / 金刚位左滑态 / 专属红包弹窗 / 超级品牌周弹窗 / 选择收货地址（点击切换，也可以按左右方向键逐个看）
 - **深浅色**：默认跟随系统，点一下切到另一种，再点一下恢复跟随
 - **真机框 / 楼层轮廓 / 一键截图**：默认 390px 视口，支持显隐 iPhone 真机外框、高亮楼层边界，以及点击「截图」仅截取 390×844 页面本体（不含真机外框、2× 高清）复制到剪贴板（不支持剪贴板时自动下载 PNG）
 
 把文件发到手机上打开，会自动去掉外壳和工具栏、铺满屏幕，底部操作栏就在首屏；点右侧边缘的灰色细条，可以切换页面、状态和深浅色。
 
-试试点「领券」「去结算」「加购物车」——它们是真实交互，会改变金额、商品流和购物车，不是弹个提示就算完。
+试试点「切频道」「翻金刚位」「切收货地址」「抢补贴」「加购物车」——它们是真实交互，会改变地址、频道商品流和购物车角标，不是弹个提示就算完。
 
 ## 脚本自检
 
@@ -168,8 +168,8 @@ python3 <已安装技能目录>/scripts/update_skill.py
 python3 scripts/new_prototype.py --list-scenes                                                  # 查看全部黄金场景母版
 python3 scripts/new_prototype.py watermelon-fest --scene promo-venue --title "夏季西瓜节会场"    # 克隆会场场景母版
 python3 scripts/new_prototype.py pin-tuan --directions --title "拼团买菜"                        # 新页面先出布局方向稿
-python3 scripts/validate_prototype.py demo-fresh-fruit-prototype.html                           # 校验原型（demo 应通过）
-python3 scripts/validate_prototype.py demo-fresh-fruit-prototype.html --shots /tmp/shots        # 同时为每个状态存一张深浅色截图
+python3 scripts/validate_prototype.py demo-home-prototype.html                                  # 校验原型（demo 应通过）
+python3 scripts/validate_prototype.py demo-home-prototype.html --shots /tmp/shots               # 同时为每个状态存一张深浅色截图
 python3 scripts/install_skill.py --list-targets                                                 # 查看全部 19 个可安装平台
 python3 scripts/sync_docs.py --check                                                            # 检查版本号、场景数、状态表是否一致
 python3 -m unittest discover -s scripts/tests -v                                                # 回归测试（含全部场景与升级链路）
