@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlencode
@@ -83,9 +84,22 @@ def find_chrome():
     return None
 
 
+@contextmanager
+def temp_folder(prefix):
+    """用完即删的临时目录，删不干净也不报错。
+
+    TemporaryDirectory 的 ignore_cleanup_errors 要 Python 3.10，而 macOS 自带的是 3.9。
+    """
+    folder = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield folder
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def run_chrome(args, url, timeout):
     """跑一次无头浏览器，返回标准输出；超时说明页面卡死。"""
-    with tempfile.TemporaryDirectory(prefix='ddapp-chrome-', ignore_cleanup_errors=True) as profile:
+    with temp_folder('ddapp-chrome-') as profile:
         cmd = [find_chrome(), '--headless', '--disable-gpu', '--no-first-run', '--hide-scrollbars',
                '--host-resolver-rules=MAP * ~NOTFOUND', f'--user-data-dir={profile}', *args, url]
         if hasattr(os, 'geteuid') and os.geteuid() == 0:
@@ -198,7 +212,7 @@ def check(path, *, flow=None, shots_dir=None, timeout=60):
     content = path.read_text(encoding='utf-8')
     report = Report()
     modes = ('states', 'flow', 'clicks')
-    with tempfile.TemporaryDirectory(prefix='ddapp-check-', ignore_cleanup_errors=True) as folder:
+    with temp_folder('ddapp-check-') as folder:
         def probe(mode, page_id=''):
             try:
                 return _run_probe(content, folder, mode, flow, timeout, page_id)
