@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -276,6 +277,19 @@ class TestBrowserCheckCli(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn('未做浏览器校验', done.stdout)
         self.assertIn('启动失败', done.stdout)
+
+    @unittest.skipUnless(bc.find_chrome(), '未找到 Chrome / Chromium，可用 DDAPP_CHROME 指定')
+    def test_works_on_the_python_that_ships_with_macos(self):
+        """macOS 自带 Python 3.9，临时目录还没有 ignore_cleanup_errors 参数。"""
+        class Python39TemporaryDirectory(tempfile.TemporaryDirectory):
+            def __init__(self, suffix=None, prefix=None, dir=None):
+                super().__init__(suffix, prefix, dir)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            page = build(tmp)
+            with unittest.mock.patch.object(tempfile, 'TemporaryDirectory', Python39TemporaryDirectory):
+                self.assertIsNone(bc.unavailable_reason())
+                self.assertEqual(bc.check(page).errors, [])
 
     @unittest.skipUnless(bc.find_chrome(), '未找到 Chrome / Chromium，可用 DDAPP_CHROME 指定')
     def test_browser_errors_fail_the_run_unless_static(self):
