@@ -2,7 +2,7 @@
 name: ddapp
 description: Use when the user wants a standalone single-file HTML prototype, clickable demo or mockup of a 叮咚买菜（Dingdong / ddmc）App page or flow, or of a fresh-grocery instant-delivery App that has no visual style of its own yet（生鲜即时零售、买菜 App、前置仓到家）. Typical requests：高保真原型、交互原型、评审稿、可点击 demo，页面如生鲜首页、时令会场、秒杀、分类、搜索、商详、购物车与凑单、提单与配送时段、支付结果、订单履约与骑手轨迹、绿卡会员、领券、菜谱一键买齐、AI 饮食管家，或把这些页面串成完整流程. Example prompts："帮我搭个叮咚中秋会场原型，能发给同事看"、"画一个生鲜 App 从加购到支付的可点击流程". NOT for 其他品牌或其他行业的 App（服饰、美妆、数码、外卖餐饮、咖啡、记账、社区等，即使也要高保真原型、瀑布流、规格弹窗、领券）、PC 网页与后台系统，也不用于修改业务仓库里的页面配置（如 page.json）或走项目构建流程。
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # ddapp · 叮咚移动端高保真原型生成技能
