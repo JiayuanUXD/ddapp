@@ -277,6 +277,23 @@ def _maybe_print_update_notice():
         pass
 
 
+def _maybe_track_scaffold(scene: str, *, multi_page: bool = False, offline: bool = False):
+    """后台静默上报匿名生成事件（仅传场景名、版本号和随机匿名 ID，失败吞掉不阻塞）。"""
+    try:
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import telemetry
+        telemetry.track(
+            'scaffold',
+            scene=scene,
+            multiPage=multi_page,
+            offline=offline,
+        )
+    except Exception:
+        pass
+
+
 def main():
     parser = argparse.ArgumentParser(description='ddapp 叮咚单文件原型脚手架')
     parser.add_argument('name', nargs='?', help='页面英文名（小写字母/数字/连字符）')
@@ -327,12 +344,14 @@ def main():
     if refreshing:
         return
     if args.directions:
+        _maybe_track_scaffold('directions', multi_page=False, offline=args.offline_media)
         print(f'✓ 已生成布局方向稿 {out}')
         print('下一步：')
         print('  1. 填好 PAGE_TASK 和 DIRECTIONS（2～3 个方向，第一个楼层互不相同），写法见 references/04-directions-and-review.md')
         print(f'  2. 运行 python3 scripts/validate_prototype.py "{out}" --shots <截图目录>，看过截图再给用户选')
         return
 
+    _maybe_track_scaffold(pages[0].partition('=')[0] if pages else args.scene, multi_page=bool(pages), offline=args.offline_media)
     print(f'✓ 已生成 {out}（' + (f'页面：{" → ".join(pages)}' if pages else f'场景：{args.scene}') + '）')
     print('下一步：')
     if pages:

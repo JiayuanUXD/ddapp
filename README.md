@@ -113,6 +113,14 @@ python3 <已安装技能目录>/scripts/update_skill.py
 
 如需完全关闭自动版本检查，可设置环境变量 `DDAPP_NO_UPDATE_CHECK=1`，或给 `new_prototype.py` 加 `--no-update-check`。
 
+## 匿名使用统计
+
+为帮助团队了解各 AI 工具安装覆盖与高频业务场景，通过命令行运行 `install_skill.py`、`update_skill.py` 与 `new_prototype.py` 时，会在后台异步发送一条脱敏计数事件（2 秒超时、断网静默、不阻塞生成）：
+
+- **仅采集**：事件类型（`install` / `upgrade` / `scaffold`）、版本号、平台名（如 `codex` / `claude` / `antigravity`）、场景 ID（如 `home` / `supermarket`）、来源渠道枚举（`gitlab` / `github` / `local`）、操作系统与随机生成的匿名 `clientId`（保存在 `~/.cache/ddapp/client-id`）。
+- **绝不采集**：用户名、机器名、文件路径、仓库地址、原型中文标题、需求文案或任何业务代码。
+- **随时关闭**：设置环境变量 `DDAPP_NO_TELEMETRY=1` 即可完全关闭统计上报。
+
 ## 里面有什么
 
 | 文件 | 作用 |
@@ -131,6 +139,7 @@ python3 <已安装技能目录>/scripts/update_skill.py
 | `references/04-directions-and-review.md` | 新页面的布局方向稿怎么出 + 完成后对着截图自评的 9 项清单 |
 | `scripts/install_skill.py` | 跨平台一键安装器：支持 19 个 AI 工具、逗号多选与版本元数据写入 |
 | `scripts/update_skill.py` | 版本检查与一键升级器：24h 节流静默检查 + 一键原地升级 |
+| `scripts/telemetry.py` | 匿名使用统计上报器：后台静默上报脱敏事件，支持 `DDAPP_NO_TELEMETRY=1` 关闭 |
 | `scripts/new_prototype.py` | 脚手架：支持 `--list-scenes`、`--scene <id>`、`--pages <id,id,…>` 与 `--directions`（新页面的布局方向稿），一条命令拼装底座 + 场景设计稿 + 按需实拍图 |
 | `scripts/validate_prototype.py` | 交付校验器：先查代码（零硬编码样式、变量/图标/类名/接口真伪、零外链、状态数），本机有 Chrome / Edge 时再打开页面查脚本报错、390px 溢出、主流程和点了没反应的控件，可输出深浅色截图 |
 | `scripts/browser_check.py` / `scripts/browser_probe.js` | 校验器打开浏览器时用的部分 |

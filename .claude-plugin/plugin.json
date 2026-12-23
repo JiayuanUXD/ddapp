@@ -1,7 +1,7 @@
 {
   "name": "ddapp",
   "description": "ddapp · 叮咚移动端高保真单文件 HTML 原型生成器。内置 22 个业务场景、深浅主题、DdmcSans 价格字体和离线兜底素材，支持从图库按需取图与内联。",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "repository": "https://git.ddxq.mobi/liujiayuan/ddapp",
   "keywords": [
     "ddapp",

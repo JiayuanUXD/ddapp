@@ -282,6 +282,24 @@ def print_targets():
         print(f'  • {key:12s} {display:20s}  项目级: {local_rel}/{SKILL_NAME}   全局: ~/{global_rel}/{SKILL_NAME}')
 
 
+def _track_install(target: str, is_global: bool, repo_url: str = None) -> None:
+    try:
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import telemetry
+        telemetry.track(
+            'install',
+            skill_root=REPO_ROOT,
+            repo_url=repo_url,
+            version=read_skill_version(REPO_ROOT),
+            target=target,
+            isGlobal=bool(is_global),
+        )
+    except Exception:
+        pass
+
+
 def main():
     parser = argparse.ArgumentParser(description='ddapp 叮咚移动端高保真原型技能一键安装器')
     parser.add_argument(
@@ -314,6 +332,8 @@ def main():
         except (FileExistsError, UnsafeDestinationError) as exc:
             print(f'  ✗ {exc}', file=sys.stderr)
             sys.exit(1)
+        if os.environ.get('DDAPP_SKIP_INSTALL_TELEMETRY') != '1':
+            _track_install('custom', False, repo_url=args.repo_url)
         return
 
     if not args.target:
@@ -341,6 +361,7 @@ def main():
             )
             installed.append((t, dest))
             print(f'  ✓ [{t:11s}] 已安装到 {dest}')
+            _track_install(t, args.is_global, repo_url=args.repo_url)
         except (FileExistsError, UnsafeDestinationError) as exc:
             print(f'  ✗ [{t:11s}] {exc}', file=sys.stderr)
             sys.exit(1)

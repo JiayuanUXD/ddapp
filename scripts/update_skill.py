@@ -273,7 +273,7 @@ def upgrade_skill(
             capture_output=True,
             text=True,
             timeout=timeout,
-            env=_git_env(),
+            env={**_git_env(), 'DDAPP_SKIP_INSTALL_TELEMETRY': '1'},
         )
         if inst_res.returncode != 0:
             err = (inst_res.stderr or inst_res.stdout).strip()
@@ -340,6 +340,22 @@ def main():
     new_short = (info['newCommit'] or 'unknown')[:7]
     print(f'✓ ddapp 升级完成：{info["skillDir"]}')
     print(f'  版本：v{info["oldVersion"]} ({old_short}) → v{info["newVersion"]} ({new_short})')
+    try:
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import telemetry
+        new_meta = load_meta(target_dir)
+        telemetry.track(
+            'upgrade',
+            skill_root=target_dir,
+            repo_url=info.get('repoUrl'),
+            version=info.get('newVersion'),
+            oldVersion=info.get('oldVersion'),
+            target=new_meta.get('target', 'custom'),
+        )
+    except Exception:
+        pass
 
 
 if __name__ == '__main__':
