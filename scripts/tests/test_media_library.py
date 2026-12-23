@@ -99,7 +99,7 @@ class TestMediaLibrary(unittest.TestCase):
 
     def test_gallery_error_and_hash_mismatch_leave_cache_empty(self):
         with self.isolated() as download:
-            download.side_effect = [HTTPError('https://media.example.test', 404, 'missing', {}, None),
+            download.side_effect = [HTTPError('https://media.example.test', 404, 'missing', {}, io.BytesIO()),
                                     self.payloads['egg']]
             bundle = prototype._build_media_bundle("DDMC.media('egg'); DDMC.media('shrimp')")
             self.assertEqual(bundle, {})
